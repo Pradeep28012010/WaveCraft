@@ -1668,7 +1668,7 @@ export default function YouTubeEmbed() {
       // Delay background pre-caching until current track has buffered so it never steals active stream bandwidth
       eagerPreloadedNextTrackIdRef.current = null;
       hasCheckedLookaheadRef.current = false;
-      const precacheTrackId = currentTrack.id;
+      const precacheTrackId = track.id;
       setTimeout(() => {
         if (usePlayerStore.getState().currentTrack?.id !== precacheTrackId) return;
         const settingsSnap = useSettingsStore.getState();
