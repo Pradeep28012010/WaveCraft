@@ -322,7 +322,7 @@ const TrackRow = memo(({
 
   return (
     <div
-      className="relative rounded-2xl group/row select-none"
+      className="relative rounded-2xl group/row select-none contain-track-row"
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >
@@ -330,6 +330,8 @@ const TrackRow = memo(({
       {activeVisual && (
         <motion.div
           layoutId="wavecraft-track-liquid-glass-pill"
+          layout="position"
+          initial={false}
           transition={{
             type: 'spring',
             stiffness: 440,

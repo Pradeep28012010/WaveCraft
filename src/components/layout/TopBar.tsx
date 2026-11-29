@@ -936,10 +936,10 @@ export default function TopBar() {
                   : 'Search songs, artists, lyrics, or moods...'
               }
               className={`w-full liquid-glass rounded-full py-2.5 pl-11 ${
-                searchQuery.trim() ? 'pr-20' : 'pr-11'
+                searchQuery.trim() ? 'pr-20' : 'pr-24'
               } text-sm text-white placeholder-white/40 focus:outline-none focus:border-white/30 transition-all duration-300`}
             />
-            <div className="absolute right-2.5 inset-y-0 flex items-center gap-2">
+            <div className="absolute right-2.5 inset-y-0 flex items-center gap-1.5">
               {searchQuery ? (
                 <button
                   type="button"
@@ -953,7 +953,19 @@ export default function TopBar() {
                     <line x1="6" y1="6" x2="18" y2="18" />
                   </svg>
                 </button>
-              ) : null}
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerAndroidHaptic('light');
+                    useStudioStore.getState().setCommandPaletteOpen(true);
+                  }}
+                  title="Open Command Palette (Ctrl+K)"
+                  className="hidden md:inline-flex items-center px-2 py-0.5 rounded-md bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-[10px] font-mono font-bold text-white/55 hover:text-white transition cursor-pointer"
+                >
+                  ⌘K
+                </button>
+              )}
               <button
                 type="button"
                 onClick={toggleVoiceSearch}
