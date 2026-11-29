@@ -161,9 +161,9 @@ export default function LibraryPage() {
   return (
     <div className="pb-48 sm:pb-32 pt-2 text-white min-h-screen">
       {/* Editorial Liquid Glass Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-7 sm:mb-9">
-        <div>
-          <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/50 mb-2">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-6 sm:mb-7">
+        <div className="min-w-0">
+          <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/50 mb-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse" />
             <span>Your Collection</span>
             <span className="text-white/25">•</span>
@@ -175,17 +175,17 @@ export default function LibraryPage() {
               </>
             )}
           </div>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-[-0.03em] leading-tight text-white">
+          <h1 className="text-3xl sm:text-4xl font-black tracking-[-0.03em] leading-tight text-white">
             Your Library
           </h1>
-          <p className="text-xs sm:text-sm text-white/55 mt-1.5 font-medium">
+          <p className="text-xs sm:text-sm text-white/55 mt-1 font-medium">
             Liked songs, smart shelves, offline vault, and live auto-syncing mixes
           </p>
         </div>
 
-        {/* Action Pills Bar */}
+        {/* Unified Single-Row Liquid Glass Action Strip */}
         <div
-          className="flex items-center gap-2 overflow-x-auto no-scrollbar py-2 -my-1 px-0.5 sm:pb-0 lg:flex-wrap lg:justify-end"
+          className="flex items-center gap-1.5 p-1.5 rounded-full liquid-glass ring-1 ring-white/10 overflow-x-auto no-scrollbar max-w-full flex-shrink-0 self-start xl:self-auto"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
           {livePlaylistsCount > 0 && (
@@ -193,61 +193,66 @@ export default function LibraryPage() {
               type="button"
               onClick={() => syncAllLivePlaylists()}
               disabled={isAnySyncing}
-              className="px-3.5 py-2 rounded-full text-xs font-extrabold glass-button-cyan text-white flex items-center gap-1.5 cursor-pointer whitespace-nowrap disabled:opacity-60 flex-shrink-0"
+              className="px-3 py-1.5 rounded-full text-xs font-bold glass-button-cyan text-white flex items-center gap-1.5 cursor-pointer whitespace-nowrap disabled:opacity-60 flex-shrink-0"
+              title="Sync all live playlists now"
             >
               <span className={isAnySyncing ? 'animate-spin inline-block' : ''}>↻</span>
-              <span>{isAnySyncing ? 'Syncing Live...' : `Sync Live (${livePlaylistsCount})`}</span>
+              <span>{isAnySyncing ? 'Syncing...' : `Sync (${livePlaylistsCount})`}</span>
             </button>
           )}
           <button
             type="button"
             onClick={() => openImportModal('live')}
-            className="px-3.5 py-2 rounded-full text-xs font-extrabold glass-button-emerald text-white flex items-center gap-2 cursor-pointer whitespace-nowrap flex-shrink-0"
+            className="px-3 py-1.5 rounded-full text-xs font-bold glass-button-emerald text-emerald-100 flex items-center gap-1.5 cursor-pointer whitespace-nowrap flex-shrink-0"
           >
-            <span className="w-2 h-2 rounded-full bg-emerald-300 animate-ping" />
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-ping" />
             <span>Live Sync</span>
           </button>
           <button
             type="button"
-            onClick={() => exportFullLibraryJSON(playlists, likedSongs)}
-            className="px-3.5 py-2 rounded-full text-xs font-bold glass-button text-white/80 hover:text-white flex items-center gap-1.5 cursor-pointer whitespace-nowrap flex-shrink-0"
-            title="Export full library backup (playlists & liked songs) to JSON"
+            onClick={() => openImportModal('url')}
+            className="px-3 py-1.5 rounded-full text-xs font-bold glass-button text-white/85 hover:text-white flex items-center gap-1 cursor-pointer whitespace-nowrap flex-shrink-0"
           >
-            <span>📦</span>
-            <span>Backup</span>
+            <span>↓</span>
+            <span>Import</span>
           </button>
-          <GlassButton size="sm" onClick={() => openImportModal('url')} className="flex-shrink-0">
-            ↓ Import
-          </GlassButton>
           <button
             type="button"
             onClick={handleOpenCreateFolder}
-            className="px-3.5 py-2 rounded-full text-xs font-bold glass-button text-indigo-300 hover:text-white flex items-center gap-1.5 cursor-pointer whitespace-nowrap border-0 flex-shrink-0"
+            className="px-3 py-1.5 rounded-full text-xs font-bold glass-button text-indigo-200 hover:text-white flex items-center gap-1 cursor-pointer whitespace-nowrap flex-shrink-0"
           >
             <span>📁</span>
             <span>+ Folder</span>
           </button>
-          <GlassButton variant="primary" size="sm" onClick={() => setIsCreateModalOpen(true)} className="flex-shrink-0">
-            + New Playlist
-          </GlassButton>
+          <button
+            type="button"
+            onClick={() => exportFullLibraryJSON(playlists, likedSongs)}
+            className="w-8 h-8 rounded-full text-xs font-bold glass-button text-white/75 hover:text-white flex items-center justify-center cursor-pointer flex-shrink-0"
+            title="Export full library backup (playlists & liked songs) to JSON"
+            aria-label="Export library backup"
+          >
+            📦
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsCreateModalOpen(true)}
+            className="px-3.5 py-1.5 rounded-full text-xs font-black glass-button-primary text-white flex items-center gap-1 cursor-pointer whitespace-nowrap flex-shrink-0 shadow-md"
+          >
+            <span>+ New Playlist</span>
+          </button>
         </div>
       </div>
 
       {/* Quick Access Liquid Glass Deck */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 md:gap-5 mb-7 sm:mb-9">
-        <Link to="/liked" className="group block">
-          <GlassCard
-            variant="liquid"
-            padding="sm"
-            hover
-            className="relative flex items-center gap-4 h-full overflow-hidden p-4 rounded-3xl ring-1 ring-white/10 hover:ring-rose-400/35 transition-all"
-          >
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6 sm:mb-7 items-stretch">
+        <Link to="/liked" className="group block h-full">
+          <div className="relative flex items-center gap-3.5 h-full overflow-hidden p-3.5 sm:p-4 rounded-2xl liquid-glass ring-1 ring-white/10 hover:ring-rose-400/40 hover:bg-white/[0.06] transition-all">
             <div
-              className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full blur-2xl opacity-25 group-hover:opacity-45 transition-opacity"
+              className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full blur-2xl opacity-20 group-hover:opacity-45 transition-opacity"
               style={{ background: 'radial-gradient(circle, #f43f5e, transparent 70%)' }}
             />
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-rose-500 via-pink-600 to-purple-700 flex items-center justify-center flex-shrink-0 shadow-lg shadow-rose-500/25 group-hover:scale-105 transition-transform">
-              <svg className="w-7 h-7 sm:w-8 sm:h-8 text-white drop-shadow-md" fill="currentColor" viewBox="0 0 24 24">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-rose-500 via-pink-600 to-purple-700 flex items-center justify-center flex-shrink-0 shadow-lg shadow-rose-500/25 group-hover:scale-105 transition-transform">
+              <svg className="w-6 h-6 sm:w-7 sm:h-7 text-white drop-shadow-md" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
               </svg>
             </div>
@@ -255,27 +260,23 @@ export default function LibraryPage() {
               <div className="text-[10px] font-black uppercase tracking-widest text-rose-300/80 mb-0.5">
                 Favorites
               </div>
-              <h2 className="text-base sm:text-lg font-black truncate text-white">Liked Songs</h2>
+              <h2 className="text-base font-black truncate text-white">Liked Songs</h2>
               <p className="text-xs text-white/60 truncate mt-0.5 font-medium">
                 {likedSongs.length} {likedSongs.length === 1 ? 'track' : 'tracks'}
               </p>
             </div>
-          </GlassCard>
+            <span className="text-white/30 group-hover:text-white/75 group-hover:translate-x-0.5 transition-all text-base flex-shrink-0">›</span>
+          </div>
         </Link>
 
-        <Link to="/recent" className="group block">
-          <GlassCard
-            variant="liquid"
-            padding="sm"
-            hover
-            className="relative flex items-center gap-4 h-full overflow-hidden p-4 rounded-3xl ring-1 ring-white/10 hover:ring-cyan-400/35 transition-all"
-          >
+        <Link to="/recent" className="group block h-full">
+          <div className="relative flex items-center gap-3.5 h-full overflow-hidden p-3.5 sm:p-4 rounded-2xl liquid-glass ring-1 ring-white/10 hover:ring-cyan-400/40 hover:bg-white/[0.06] transition-all">
             <div
-              className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full blur-2xl opacity-25 group-hover:opacity-45 transition-opacity"
+              className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full blur-2xl opacity-20 group-hover:opacity-45 transition-opacity"
               style={{ background: 'radial-gradient(circle, #38bdf8, transparent 70%)' }}
             />
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-indigo-500 via-blue-600 to-cyan-500 flex items-center justify-center flex-shrink-0 shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
-              <svg className="w-7 h-7 sm:w-8 sm:h-8 text-white drop-shadow-md" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-indigo-500 via-blue-600 to-cyan-500 flex items-center justify-center flex-shrink-0 shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
+              <svg className="w-6 h-6 sm:w-7 sm:h-7 text-white drop-shadow-md" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
@@ -283,38 +284,35 @@ export default function LibraryPage() {
               <div className="text-[10px] font-black uppercase tracking-widest text-cyan-300/80 mb-0.5">
                 History
               </div>
-              <h2 className="text-base sm:text-lg font-black truncate text-white">Recently Played</h2>
+              <h2 className="text-base font-black truncate text-white">Recently Played</h2>
               <p className="text-xs text-white/60 truncate mt-0.5 font-medium">
                 {recentlyPlayed.length} {recentlyPlayed.length === 1 ? 'track' : 'tracks'}
               </p>
             </div>
-          </GlassCard>
+            <span className="text-white/30 group-hover:text-white/75 group-hover:translate-x-0.5 transition-all text-base flex-shrink-0">›</span>
+          </div>
         </Link>
 
-        <Link to="/downloads" className="group block">
-          <GlassCard
-            variant="liquid"
-            padding="sm"
-            hover
-            className="relative flex items-center gap-4 h-full overflow-hidden p-4 rounded-3xl ring-1 ring-white/10 hover:ring-emerald-400/35 transition-all"
-          >
+        <Link to="/downloads" className="group block h-full">
+          <div className="relative flex items-center gap-3.5 h-full overflow-hidden p-3.5 sm:p-4 rounded-2xl liquid-glass ring-1 ring-white/10 hover:ring-emerald-400/40 hover:bg-white/[0.06] transition-all">
             <div
-              className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full blur-2xl opacity-25 group-hover:opacity-45 transition-opacity"
+              className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full blur-2xl opacity-20 group-hover:opacity-45 transition-opacity"
               style={{ background: 'radial-gradient(circle, #10b981, transparent 70%)' }}
             />
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-700 flex items-center justify-center flex-shrink-0 shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
-              <span className="text-2xl sm:text-3xl">⚡</span>
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-700 flex items-center justify-center flex-shrink-0 shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+              <span className="text-xl sm:text-2xl">⚡</span>
             </div>
             <div className="min-w-0 flex-1">
               <div className="text-[10px] font-black uppercase tracking-widest text-emerald-300/80 mb-0.5">
                 Local Cache
               </div>
-              <h2 className="text-base sm:text-lg font-black truncate text-white">Offline Vault</h2>
+              <h2 className="text-base font-black truncate text-white">Offline Vault</h2>
               <p className="text-xs text-white/60 truncate mt-0.5 font-medium">
                 {offlineTracks.length} {offlineTracks.length === 1 ? 'track' : 'tracks'} • 320k
               </p>
             </div>
-          </GlassCard>
+            <span className="text-white/30 group-hover:text-white/75 group-hover:translate-x-0.5 transition-all text-base flex-shrink-0">›</span>
+          </div>
         </Link>
       </div>
 
