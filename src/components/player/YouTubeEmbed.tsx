@@ -69,15 +69,14 @@ function applyAudioQualityToUrl(url: string, quality: AudioQuality): string {
 }
 
 function getYtQualityForSetting(quality: AudioQuality): string {
+  // Hidden background iframe only needs audio; lowest video tier avoids video-bandwidth buffering pauses
   switch (quality) {
-    case 'high':
-      return 'large';
-    case 'medium':
-      return 'medium';
     case 'low':
-      return 'small';
+      return 'tiny';
+    case 'medium':
+    case 'high':
     default:
-      return 'default';
+      return 'small';
   }
 }
 
@@ -500,6 +499,7 @@ export default function YouTubeEmbed() {
 
     const onCanPlay = () => {
       if (getActiveEngine() === 'audio') {
+        clearNativeAudioTimers();
         setIsLoading(false);
         if (audio) {
           if (isCrossfadeTransitionRef.current && crossfadeDurationRef.current > 0) {
@@ -643,7 +643,8 @@ export default function YouTubeEmbed() {
 
     const onWaiting = () => {
       if (getActiveEngine() !== 'audio') return;
-      // Debounce loading indicator so transient network micro-buffers (e.g. 100-300ms) do NOT flash the UI
+      if (!usePlayerStore.getState().isPlaying) return;
+      // Debounce loading indicator so transient network micro-buffers (e.g. 100-450ms) do NOT flash the UI
       if (!audioLoadingDebounceTimerRef.current) {
         audioLoadingDebounceTimerRef.current = setTimeout(() => {
           audioLoadingDebounceTimerRef.current = null;
@@ -651,6 +652,38 @@ export default function YouTubeEmbed() {
             setIsLoading(true);
           }
         }, 450);
+      }
+
+      // Gently nudge playback if buffer hangs silently in waiting state
+      if (!audioStallNudgeTimerRef.current) {
+        audioStallNudgeTimerRef.current = setTimeout(() => {
+          audioStallNudgeTimerRef.current = null;
+          if (getActiveEngine() === 'audio' && usePlayerStore.getState().isPlaying && audio.readyState < 3) {
+            if (audio.paused) {
+              audio.play().catch(() => {});
+            }
+          }
+        }, 2500);
+      }
+
+      // Adaptive bitrate step-down (320kbps -> 160kbps) or stream recovery if waiting persists > 5.5s
+      if (!audioStallHardRecoveryTimerRef.current) {
+        audioStallHardRecoveryTimerRef.current = setTimeout(() => {
+          audioStallHardRecoveryTimerRef.current = null;
+          if (getActiveEngine() === 'audio' && usePlayerStore.getState().isPlaying && audio.readyState < 3) {
+            const curSrc = audio.currentSrc || audio.src || '';
+            if (curSrc.includes('saavncdn.com') && /_320\.mp4\b/i.test(curSrc)) {
+              const downgradedUrl = curSrc.replace(/_320\.mp4\b/i, '_160.mp4');
+              const resumePos = audio.currentTime || 0;
+              console.warn('[WaveCraft] 320kbps stream buffering > 5.5s, stepping down to 160kbps for smooth playback');
+              const curId = usePlayerStore.getState().currentTrack?.id;
+              if (curId) patchTrackInStore(curId, { audioUrl: downgradedUrl, quality: '160kbps Adaptive AAC' });
+              playNativeAudio(downgradedUrl, true, resumePos);
+              return;
+            }
+            onError();
+          }
+        }, 5500);
       }
     };
 
@@ -1632,18 +1665,21 @@ export default function YouTubeEmbed() {
       setProgress(0, 0);
       resetAutoMixerFilters();
 
-      // Pre-cache upcoming songs in queue for zero-gap playback and offline continuity
-      const settingsSnap = useSettingsStore.getState();
-      if (!settingsSnap.offlineModeOnly) {
+      // Delay background pre-caching until current track has buffered so it never steals active stream bandwidth
+      eagerPreloadedNextTrackIdRef.current = null;
+      hasCheckedLookaheadRef.current = false;
+      const precacheTrackId = currentTrack.id;
+      setTimeout(() => {
+        if (usePlayerStore.getState().currentTrack?.id !== precacheTrackId) return;
+        const settingsSnap = useSettingsStore.getState();
+        if (settingsSnap.offlineModeOnly) return;
         const { queue: currentQueue, queueIndex: currentIdx } = usePlayerStore.getState();
         const nextSong = currentQueue[currentIdx + 1];
         if (nextSong && !isTrackOffline(nextSong.id)) {
           precacheTrack(nextSong);
         }
-        predictivePrecacheQueue(currentQueue, currentIdx, 3);
-      }
-      eagerPreloadedNextTrackIdRef.current = null;
-      hasCheckedLookaheadRef.current = false;
+        predictivePrecacheQueue(currentQueue, currentIdx, 1);
+      }, 4000);
     }
 
     const getLiveShouldPlay = () => Boolean(usePlayerStore.getState().isPlaying && !userInitiatedPauseRef.current);
