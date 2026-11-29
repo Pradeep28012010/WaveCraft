@@ -309,11 +309,21 @@ export default function SonicGalaxyPage() {
 
     const entries = Array.from(map.values());
     const clusterBuckets: number[] = new Array(CLUSTERS.length).fill(0);
+    const maxPerSector = Math.max(2, Math.ceil(entries.length / CLUSTERS.length));
 
     const rawNodes = entries.map(({ track, source }, idx) => {
       getCachedAlbumImage(track.thumbnail || track.thumbnailUrl);
 
-      const { dna, clusterIndex } = analyzeTrackSonicDNA(track);
+      const { dna, clusterIndex: primaryCluster } = analyzeTrackSonicDNA(track);
+      let clusterIndex = primaryCluster;
+      if (entries.length >= CLUSTERS.length && clusterBuckets[primaryCluster] >= maxPerSector) {
+        const rankedSectors = CLUSTERS.map((c, i) => ({
+          i,
+          score: computeDnaCosineSimilarity(dna, c.centroidDna)
+        })).sort((a, b) => b.score - a.score);
+        const available = rankedSectors.find((s) => clusterBuckets[s.i] < maxPerSector);
+        if (available) clusterIndex = available.i;
+      }
       const cluster = CLUSTERS[clusterIndex];
       const rankInCluster = clusterBuckets[clusterIndex]++;
 
@@ -368,32 +378,33 @@ export default function SonicGalaxyPage() {
       let z = 0;
 
       if (galaxyLayout === 'rings') {
-        // Concentric Radar Rings across all 8 sectors
-        const normalizedDist = Math.max(0.16, ((100 - affinityScore) / 42) * 0.78);
+        // Concentric Radar Rings evenly distributed across 0.28..1.12 so stars never clump in the core
+        const ringT = (idx + 0.5) / Math.max(1, entries.length);
+        const normalizedDist = 0.28 + Math.sqrt(ringT) * 0.84;
         const angle = idx * 2.39996 + clusterIndex * (Math.PI / 4);
         x = Math.cos(angle) * normalizedDist;
         z = Math.sin(angle) * normalizedDist;
-        y = (((h % 100) / 100) - 0.5) * 0.22;
+        y = (((h % 100) / 100) - 0.5) * 0.34;
       } else if (galaxyLayout === 'spiral') {
         // Majestic Logarithmic 8-Arm Spiral Galaxy
         const armOffset = clusterIndex * (Math.PI / 4);
         const spiralProgress = (rankInCluster + 1) / Math.max(2, entries.length / CLUSTERS.length);
-        const armAngle = armOffset + spiralProgress * Math.PI * 2.2;
-        const radius = 0.14 + Math.sqrt(spiralProgress) * 0.72;
-        const spreadJitter = (((h % 100) / 100) - 0.5) * 0.08;
+        const armAngle = armOffset + spiralProgress * Math.PI * 2.3;
+        const radius = 0.24 + Math.sqrt(spiralProgress) * 0.92;
+        const spreadJitter = (((h % 100) / 100) - 0.5) * 0.14;
         x = Math.cos(armAngle) * (radius + spreadJitter);
         z = Math.sin(armAngle) * (radius + spreadJitter);
         // Galactic disk thickness tapers outward
-        const diskThickness = 0.16 * (1 - radius * 0.65) + 0.03;
+        const diskThickness = 0.24 * (1 - Math.min(0.8, radius * 0.55)) + 0.05;
         y = (((h >> 4) % 100) / 100 - 0.5) * diskThickness;
       } else {
-        // 8-Sector Constellations: golden-angle spiral around each sector centroid covering all 8 sides
+        // 8-Sector Constellations: wide golden-angle spiral around expanded sector centroids
         const goldenAngle = rankInCluster * 2.39996 + clusterIndex * 0.785;
-        const ringStep = 0.08 + Math.sqrt(rankInCluster + 1) * 0.055;
-        const spreadZ = (((h >> 4) % 100) / 100 - 0.5) * 0.32;
-        x = cluster.cx + Math.cos(goldenAngle) * Math.min(0.24, ringStep);
-        y = cluster.cy + Math.sin(goldenAngle) * Math.min(0.22, ringStep);
-        z = cluster.cz + spreadZ;
+        const ringStep = 0.14 + Math.sqrt(rankInCluster + 1) * 0.09;
+        const spreadZ = (((h >> 4) % 100) / 100 - 0.5) * 0.42;
+        x = cluster.cx * 1.45 + Math.cos(goldenAngle) * Math.min(0.46, ringStep);
+        y = cluster.cy * 1.45 + Math.sin(goldenAngle) * Math.min(0.42, ringStep);
+        z = cluster.cz * 1.3 + spreadZ;
       }
 
       // High-affinity stars (> 90%) or core favorites earn planetary rings
@@ -410,7 +421,7 @@ export default function SonicGalaxyPage() {
         x,
         y,
         z,
-        baseRadius: isLiked ? 15.5 : isRecent ? 13.8 : 12.2,
+        baseRadius: isLiked ? 11.5 : isRecent ? 10.2 : 9.0,
         orbitSpeed: 0.1 + (h % 8) * 0.015,
         phase: (h % 628) / 100,
         affinityScore,
@@ -480,6 +491,7 @@ export default function SonicGalaxyPage() {
   const selectedStarRef = useRef<StarNode3D | null>(selectedStar);
   const hoveredStarIdRef = useRef<string | null>(hoveredStarId);
   const activeClusterFilterRef = useRef<number | null>(activeClusterFilter);
+  const rosterSearchRef = useRef<string>(rosterSearch);
   const galaxyLayoutRef = useRef<'quadrants' | 'rings' | 'spiral'>(galaxyLayout);
   const zoomRef = useRef<number>(zoom);
   const autoOrbitRef = useRef<boolean>(autoOrbit);
@@ -495,6 +507,7 @@ export default function SonicGalaxyPage() {
   selectedStarRef.current = selectedStar;
   hoveredStarIdRef.current = hoveredStarId;
   activeClusterFilterRef.current = activeClusterFilter;
+  rosterSearchRef.current = rosterSearch;
   galaxyLayoutRef.current = galaxyLayout;
   zoomRef.current = zoom;
   autoOrbitRef.current = autoOrbit;
@@ -645,8 +658,8 @@ export default function SonicGalaxyPage() {
         const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
         const scale = dist / cameraRef.current.initialPinchDist;
         const nextZoom = Math.max(
-          0.65,
-          Math.min(1.95, +(cameraRef.current.initialPinchZoom * scale).toFixed(2))
+          0.55,
+          Math.min(3.6, +(cameraRef.current.initialPinchZoom * scale).toFixed(2))
         );
         setZoom(nextZoom);
         return;
@@ -760,8 +773,8 @@ export default function SonicGalaxyPage() {
 
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      const delta = e.deltaY < 0 ? 0.08 : -0.08;
-      setZoom((z) => Math.max(0.65, Math.min(1.95, +(z + delta).toFixed(2))));
+      const delta = e.deltaY < 0 ? 0.12 : -0.12;
+      setZoom((z) => Math.max(0.55, Math.min(3.6, +(z + delta).toFixed(2))));
     };
 
     const onDblClick = (e: MouseEvent) => {
@@ -1173,11 +1186,19 @@ export default function SonicGalaxyPage() {
         });
       }
 
-      // 5. Project all visible 3D StarNodes
+      // 5. Project all visible 3D StarNodes (filtering by active sector & search query)
       projectedMap.clear();
-      const visibleNodes = currentStars.filter(
-        (s) => clusterFilter === null || s.clusterIndex === clusterFilter
-      );
+      const searchQ = rosterSearchRef.current.trim().toLowerCase();
+      const visibleNodes = currentStars.filter((s) => {
+        if (clusterFilter !== null && s.clusterIndex !== clusterFilter) return false;
+        if (searchQ) {
+          const title = (s.track.title || '').toLowerCase();
+          const artist = (s.track.artist || '').toLowerCase();
+          const sector = (s.clusterName || '').toLowerCase();
+          if (!title.includes(searchQ) && !artist.includes(searchQ) && !sector.includes(searchQ)) return false;
+        }
+        return true;
+      });
 
       const lerpSpeed = Math.min(1, dt * 14);
       for (const node of visibleNodes) {
