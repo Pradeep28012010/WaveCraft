@@ -26,29 +26,40 @@ export function preloadRoute(path: string): void {
 }
 
 /**
- * Pre-warms the most frequently accessed routes during browser idle time
- * after the initial page load & LCP have settled.
+ * Pre-warms all core routes and heavy studio/player modals during browser idle time
+ * right after initial page load so navigation feels instantaneous.
  */
 export function prewarmCoreRoutes(): void {
   if (typeof window === 'undefined') return;
-  const prewarm = () => {
+  const prewarmWave1 = () => {
     preloadRoute('/search');
     preloadRoute('/library');
     preloadRoute('/liked');
-    // Pre-warm Fullscreen NowPlaying & Queue in background
     import('../components/player/NowPlaying').catch(() => {});
     import('../components/player/QueuePanel').catch(() => {});
+    import('../components/player/StudioFXModal').catch(() => {});
+  };
+
+  const prewarmWave2 = () => {
+    preloadRoute('/recent');
+    preloadRoute('/downloads');
+    preloadRoute('/stats');
+    preloadRoute('/settings');
+    preloadRoute('/galaxy');
+    preloadRoute('/jam');
   };
 
   const scheduleIdlePrewarm = () => {
     setTimeout(() => {
       if ('requestIdleCallback' in window) {
-        (window as unknown as { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number })
-          .requestIdleCallback(prewarm, { timeout: 3000 });
+        const ric = (window as unknown as { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+        ric(prewarmWave1, { timeout: 2000 });
+        setTimeout(() => ric(prewarmWave2, { timeout: 3000 }), 1200);
       } else {
-        prewarm();
+        prewarmWave1();
+        setTimeout(prewarmWave2, 1200);
       }
-    }, 4500);
+    }, 1500);
   };
 
   if (document.readyState === 'complete') {

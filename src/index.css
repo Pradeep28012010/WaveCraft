@@ -157,13 +157,15 @@ body,
   will-change: transform, opacity;
 }
 
-/* High-FPS Rendering Optimization - safe containment without breaking layouts */
+/* High-FPS Rendering Optimization - skip layout/paint for offscreen rows & cards */
 .contain-track-row {
-  contain: none;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
 }
 
 .contain-card {
-  contain: none;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
 }
 
 /* Liquid Glass Blooming Menu & Panel Style */
@@ -897,20 +899,20 @@ textarea,
   transform-origin: center top;
 }
 
-/* 2. Visual Motion Blur - applied strictly to artwork during active scrolling with pure rAF spring interpolation (never idle blur(0px) memory leaks) */
+/* 2. Visual Motion Blur - kept GPU-light so scrolling stays 120fps without per-frame filter repaints */
 [data-scrolling="true"] .scroll-motion-blur-page img,
 [data-scrolling="true"] .scroll-motion-blur-page .album-artwork,
 [data-scrolling="true"] .scroll-motion-blur-page .track-artwork,
 [data-scrolling="true"] .scroll-motion-blur-artwork img,
 [data-scrolling="true"] .scroll-motion-blur-artwork .track-artwork,
 [data-scrolling="true"] .scroll-motion-blur-artwork .album-artwork {
-  filter: blur(var(--scroll-blur, 0px));
+  filter: none;
 }
 
-/* 3. Glass Velocity Pulse for TopBar, MiniPlayer & Mobile Nav */
+/* 3. Glass Velocity Pulse for TopBar, MiniPlayer & Mobile Nav - static blur radius avoids 60fps backdrop re-blurring */
 .glass-velocity-pulse {
-  backdrop-filter: blur(calc(24px + var(--scroll-glass-blur, 0px))) saturate(calc(140% + var(--scroll-glass-sat, 0%))) !important;
-  -webkit-backdrop-filter: blur(calc(24px + var(--scroll-glass-blur, 0px))) saturate(calc(140% + var(--scroll-glass-sat, 0%))) !important;
+  backdrop-filter: blur(24px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -232,8 +232,8 @@ export default function MainLayout() {
                   <motion.div
                     key={location.pathname}
                     initial={false}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.12, ease: 'easeOut' }}
                     className="w-full min-w-0"
                   >
                     <Suspense fallback={<RouteLoadingFallback />}>
