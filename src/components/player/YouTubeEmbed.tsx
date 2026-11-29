@@ -1513,7 +1513,6 @@ export default function YouTubeEmbed() {
 
     if (audio.src !== effectiveStreamUrl) {
       audio.src = effectiveStreamUrl;
-      audio.load();
     }
     if (startTimeSec > 0) {
       try {
@@ -1563,7 +1562,20 @@ export default function YouTubeEmbed() {
           })
           .catch((err) => {
             if (err?.name === 'AbortError') {
-              // Expected interruption when rapid track switching interrupts in-flight play()
+              // Retry once on next microtask if this track is still active and intended to play
+              setTimeout(() => {
+                if (playToken !== resolvingTokenRef.current) return;
+                if (targetTrackId && usePlayerStore.getState().currentTrack?.id !== targetTrackId) return;
+                if (userInitiatedPauseRef.current || !usePlayerStore.getState().isPlaying) {
+                  setIsLoading(false);
+                  return;
+                }
+                if (audio.paused && audio.src === effectiveStreamUrl) {
+                  audio.play().catch(() => setIsLoading(false));
+                } else {
+                  setIsLoading(false);
+                }
+              }, 80);
               return;
             }
             if (playToken !== resolvingTokenRef.current) return;
@@ -1656,9 +1668,11 @@ export default function YouTubeEmbed() {
       trackTransitionIntentRef.current = true;
       userInitiatedPauseRef.current = !shouldPlay;
 
-      // Cleanly and immediately silence both engines to prevent prior song bleed
+      // Silence YouTube engine and pause native audio without clearing src (clearing src revokes mobile background audio focus)
       killYouTubeEngine();
-      killNativeAudioEngine();
+      if (audio && !audio.paused) {
+        try { audio.pause(); } catch {}
+      }
 
       activeLoadedYtIdRef.current = null;
       setIsLoading(true);
@@ -1670,10 +1684,26 @@ export default function YouTubeEmbed() {
       hasCheckedLookaheadRef.current = false;
       const precacheTrackId = track.id;
       setTimeout(() => {
-        if (usePlayerStore.getState().currentTrack?.id !== precacheTrackId) return;
+        const live = usePlayerStore.getState();
+        if (live.currentTrack?.id !== precacheTrackId) return;
         const settingsSnap = useSettingsStore.getState();
         if (settingsSnap.offlineModeOnly) return;
-        const { queue: currentQueue, queueIndex: currentIdx } = usePlayerStore.getState();
+
+        // Pre-resolve direct audio for current track if playing via YouTube so mobile background handoff is instant
+        if (getActiveEngine() === 'youtube' && !live.currentTrack.audioUrl) {
+          const effYt =
+            live.currentTrack.youtubeId ||
+            (live.currentTrack.id.startsWith('yt_') ? live.currentTrack.id.replace('yt_', '') : '');
+          resolveDirectAudio(live.currentTrack.title, live.currentTrack.artist, live.currentTrack.duration, effYt)
+            .then((directUrl) => {
+              if (isPlayableAudioStreamUrl(directUrl)) {
+                patchTrackInStore(precacheTrackId, { audioUrl: applyAudioQualityToUrl(directUrl, audioQualityRef.current) });
+              }
+            })
+            .catch(() => {});
+        }
+
+        const { queue: currentQueue, queueIndex: currentIdx } = live;
         const nextSong = currentQueue[currentIdx + 1];
         if (nextSong && !isTrackOffline(nextSong.id)) {
           precacheTrack(nextSong);
