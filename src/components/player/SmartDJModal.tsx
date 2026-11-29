@@ -127,9 +127,14 @@ export const SmartDJModal = memo(({ isOpen, onClose }: SmartDJModalProps) => {
   return createPortal(
     <AnimatePresence>
       {isOpen && (
-        <div
+        <motion.div
+          key="smart-dj-modal-root"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, pointerEvents: 'none' }}
+          transition={{ duration: 0.15 }}
           onClick={onClose}
-          className="fixed inset-0 z-[9995] flex items-end sm:items-center justify-center p-0 sm:p-5 bg-black/75 backdrop-blur-xl animate-in fade-in duration-200"
+          className="fixed inset-0 z-[9995] flex items-end sm:items-center justify-center p-0 sm:p-5 bg-black/75 backdrop-blur-xl"
         >
           <motion.div
             role="dialog"
@@ -554,7 +559,7 @@ export const SmartDJModal = memo(({ isOpen, onClose }: SmartDJModalProps) => {
               </div>
             </div>
           </motion.div>
-        </div>
+        </motion.div>
       )}
     </AnimatePresence>,
     document.body

@@ -43,7 +43,7 @@ const GlassModal = ({ isOpen, onClose, title, children, size = 'md' }: GlassModa
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={{ opacity: 0, pointerEvents: 'none' }}
             transition={MODAL_TRANSITION}
             onClick={onClose}
             className="absolute inset-0 pointer-events-auto modal-backdrop-blur backdrop-blur-xl backdrop-saturate-150"

@@ -279,7 +279,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
           } else {
             const track = state.currentTrack;
             const prevIdx = state.queueIndex;
-            set({ isPlaying: false, isLoading: false, progress: 0, currentTime: 0 });
+            set({ isLoading: true, progress: 0, currentTime: 0 });
             savePlayerSessionSync(get());
             getSmartRecommendations(track, queue, 8)
               .then((recommended) => {
@@ -309,9 +309,17 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
                     playTriggerId: Date.now()
                   });
                   savePlayerSessionSync(get());
+                } else {
+                  set({ isPlaying: false, isLoading: false });
+                  savePlayerSessionSync(get());
                 }
               })
-              .catch(() => {});
+              .catch(() => {
+                const currentStore = get();
+                if (currentStore.currentTrack?.id === track.id && currentStore.queueIndex === prevIdx) {
+                  set({ isPlaying: false, isLoading: false });
+                }
+              });
             return;
           }
         }

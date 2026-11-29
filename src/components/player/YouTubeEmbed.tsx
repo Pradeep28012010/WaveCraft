@@ -657,37 +657,39 @@ export default function YouTubeEmbed() {
     const onStalled = () => {
       if (getActiveEngine() !== 'audio') return;
       if (!usePlayerStore.getState().isPlaying) return;
+      // If buffered data is already ready (readyState >= 2), browser simply paused prefetching — do not interrupt playback
+      if (audio.readyState >= 2) return;
 
       if (!audioLoadingDebounceTimerRef.current) {
         audioLoadingDebounceTimerRef.current = setTimeout(() => {
           audioLoadingDebounceTimerRef.current = null;
-          if (getActiveEngine() === 'audio' && audio.readyState < 3) {
+          if (getActiveEngine() === 'audio' && audio.readyState < 2) {
             setIsLoading(true);
           }
-        }, 450);
+        }, 600);
       }
 
-      // Step 1: After 2s of stalling, gently prompt play without seeking (avoids aborting in-flight HTTP buffer)
+      // Step 1: After 2.5s of genuine starvation, gently prompt play without seeking
       if (!audioStallNudgeTimerRef.current) {
         audioStallNudgeTimerRef.current = setTimeout(() => {
           audioStallNudgeTimerRef.current = null;
-          if (getActiveEngine() === 'audio' && usePlayerStore.getState().isPlaying && audio.readyState < 3) {
+          if (getActiveEngine() === 'audio' && usePlayerStore.getState().isPlaying && audio.readyState < 2) {
             if (audio.paused) {
               audio.play().catch(() => {});
             }
           }
-        }, 2000);
+        }, 2500);
       }
 
-      // Step 2: After 2.8s of persistent stall on native audio, switch to fallback stream
+      // Step 2: After 6.0s of persistent empty-buffer stall on native audio, switch to fallback stream
       if (!audioStallHardRecoveryTimerRef.current) {
         audioStallHardRecoveryTimerRef.current = setTimeout(() => {
           audioStallHardRecoveryTimerRef.current = null;
-          if (getActiveEngine() === 'audio' && usePlayerStore.getState().isPlaying && audio.readyState < 3) {
-            console.warn('[WaveCraft] Persistent native audio stall after 2.8s, initiating stream recovery');
+          if (getActiveEngine() === 'audio' && usePlayerStore.getState().isPlaying && audio.readyState < 2) {
+            console.warn('[WaveCraft] Persistent native audio stall after 6s, initiating stream recovery');
             onError();
           }
-        }, 2800);
+        }, 6000);
       }
     };
 
@@ -1126,8 +1128,32 @@ export default function YouTubeEmbed() {
                   clearTimeout(autoResumeTimerRef.current);
                   autoResumeTimerRef.current = null;
                 }
-                if (!document.hidden) {
-                  usePlayerStore.setState({ isPlaying: false, isLoading: false });
+                const liveTrack = usePlayerStore.getState().currentTrack;
+                if (liveTrack && !userInitiatedPauseRef.current) {
+                  const resumePos = e.target.getCurrentTime?.() || 0;
+                  const fallbackYtId =
+                    activeLoadedYtIdRef.current ||
+                    liveTrack.youtubeId ||
+                    (liveTrack.id.startsWith('yt_') ? liveTrack.id.replace('yt_', '') : '');
+                  resolveDirectAudio(liveTrack.title, liveTrack.artist, liveTrack.duration, fallbackYtId)
+                    .then((directUrl) => {
+                      if (
+                        isPlayableAudioStreamUrl(directUrl) &&
+                        !userInitiatedPauseRef.current &&
+                        usePlayerStore.getState().currentTrack?.id === liveTrack.id
+                      ) {
+                        const qUrl = applyAudioQualityToUrl(directUrl, audioQualityRef.current);
+                        patchTrackInStore(liveTrack.id, { audioUrl: qUrl });
+                        playNativeAudio(qUrl, true, resumePos);
+                      } else if (!document.hidden) {
+                        usePlayerStore.setState({ isPlaying: false, isLoading: false });
+                      }
+                    })
+                    .catch(() => {
+                      if (!document.hidden) {
+                        usePlayerStore.setState({ isPlaying: false, isLoading: false });
+                      }
+                    });
                 }
                 return;
               }
@@ -1254,6 +1280,7 @@ export default function YouTubeEmbed() {
   }, [hasTrack]);
 
   // Helper to fallback or play on YouTube IFrame
+  const ytReadyRetryCountRef = useRef(0);
   const fallbackToYouTube = (_track: Track, effectiveYtId: string, shouldPlay: boolean, startSeconds = 0) => {
     fallbackToYouTubeRef.current = fallbackToYouTube;
     updateMediaSessionMetadata(_track);
@@ -1265,19 +1292,23 @@ export default function YouTubeEmbed() {
       if (ytReadyRetryTimerRef.current) {
         clearTimeout(ytReadyRetryTimerRef.current);
       }
-      const retryToken = resolvingTokenRef.current;
-      ytReadyRetryTimerRef.current = setTimeout(() => {
-        ytReadyRetryTimerRef.current = null;
-        if (retryToken !== resolvingTokenRef.current) return;
-        if (usePlayerStore.getState().currentTrack?.id !== _track.id) return;
-        const retryPlayer = getPlayer();
-        if (retryPlayer && (window.ytPlayerReady || typeof retryPlayer.loadVideoById === 'function')) {
+      if (ytReadyRetryCountRef.current < 25) {
+        ytReadyRetryCountRef.current++;
+        const retryToken = resolvingTokenRef.current;
+        ytReadyRetryTimerRef.current = setTimeout(() => {
+          ytReadyRetryTimerRef.current = null;
+          if (retryToken !== resolvingTokenRef.current) return;
+          if (usePlayerStore.getState().currentTrack?.id !== _track.id) return;
           const liveShouldPlay = Boolean(usePlayerStore.getState().isPlaying && !userInitiatedPauseRef.current);
           fallbackToYouTube(_track, effectiveYtId, liveShouldPlay, startSeconds);
-        }
-      }, 200);
+        }, 200);
+      } else {
+        ytReadyRetryCountRef.current = 0;
+        usePlayerStore.getState().setIsLoading(false);
+      }
       return;
     }
+    ytReadyRetryCountRef.current = 0;
 
     try {
       ytPlayer.setPlaybackQuality?.(getYtQualityForSetting(audioQualityRef.current));

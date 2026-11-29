@@ -356,24 +356,31 @@ function QueuePanelContent({ onClose }: { onClose: () => void }) {
   const artSrc = currentTrack?.thumbnailLarge || currentTrack?.thumbnail || DEFAULT_THUMBNAIL;
 
   return (
-    <>
+    <motion.div
+      key="queue-panel-root"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, pointerEvents: 'none' }}
+      transition={{ duration: 0.16 }}
+      className="fixed inset-0 z-[105] pointer-events-none"
+    >
       {/* Translucent Spatial Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={{ opacity: 0, pointerEvents: 'none' }}
             transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 z-[105] bg-black/50 backdrop-blur-sm"
+            className="fixed inset-0 z-[105] pointer-events-auto bg-black/50 backdrop-blur-sm"
           />
 
           {/* Floating Liquid Glass Queue Studio Drawer / Mobile Sheet */}
           <motion.aside
             initial={isPhone ? { y: '100%', opacity: 0.4, filter: 'blur(10px)' } : { x: '104%', opacity: 0.4, filter: 'blur(10px)' }}
             animate={isPhone ? { y: 0, opacity: 1, filter: 'blur(0px)' } : { x: 0, opacity: 1, filter: 'blur(0px)' }}
-            exit={isPhone ? { y: '100%', opacity: 0, filter: 'blur(10px)' } : { x: '104%', opacity: 0, filter: 'blur(10px)' }}
+            exit={isPhone ? { y: '100%', opacity: 0, filter: 'blur(10px)', pointerEvents: 'none' } : { x: '104%', opacity: 0, filter: 'blur(10px)', pointerEvents: 'none' }}
             transition={{ type: 'spring', damping: 30, stiffness: 320, mass: 0.65 }}
-            className={`fixed z-[110] flex flex-col overflow-hidden text-white select-none ${
+            className={`fixed z-[110] pointer-events-auto flex flex-col overflow-hidden text-white select-none ${
               isPhone
                 ? 'inset-x-0 bottom-0 max-h-[88vh] rounded-t-[32px] glass-heavy liquid-glass border-0 shadow-[0_-20px_60px_rgba(0,0,0,0.95)]'
                 : 'top-2.5 bottom-2.5 right-2.5 w-[calc(100vw-20px)] max-w-[435px] rounded-3xl glass-heavy liquid-glass border-0 shadow-[0_30px_90px_rgba(0,0,0,0.88)]'
@@ -955,7 +962,7 @@ function QueuePanelContent({ onClose }: { onClose: () => void }) {
             </div>
 
           </motion.aside>
-    </>
+    </motion.div>
   );
 }
 

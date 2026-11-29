@@ -1174,11 +1174,18 @@ export default function WaveCardModal({
   return createPortal(
     <AnimatePresence>
       {isOpen && (
-      <div className="fixed inset-0 z-[9999] pointer-events-none flex items-center justify-center p-3 sm:p-4">
+      <motion.div
+        key="wave-card-modal-root"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0, pointerEvents: 'none' }}
+        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed inset-0 z-[9999] pointer-events-none flex items-center justify-center p-3 sm:p-4"
+      >
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          exit={{ opacity: 0, pointerEvents: 'none' }}
           transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
           className="absolute inset-0 pointer-events-auto modal-backdrop-blur backdrop-blur-xl backdrop-saturate-150"
           onClick={onClose}
@@ -1675,7 +1682,7 @@ export default function WaveCardModal({
 
           <canvas ref={canvasRef} className="hidden" />
         </motion.div>
-      </div>
+      </motion.div>
       )}
     </AnimatePresence>,
     document.body

@@ -1129,7 +1129,7 @@ function ContextMenuInner() {
         key="context-menu-phone"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        exit={{ opacity: 0, pointerEvents: 'none' }}
         transition={{ duration: 0.14 }}
         className="fixed inset-0 z-[99999] select-none flex flex-col justify-end"
         onClick={closeMenu}
@@ -1141,7 +1141,7 @@ function ContextMenuInner() {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          exit={{ opacity: 0, pointerEvents: 'none' }}
           transition={{ duration: 0.16 }}
           className="fixed inset-0 bg-black/75 backdrop-blur-sm"
         />
@@ -1186,7 +1186,7 @@ function ContextMenuInner() {
       key="context-menu-desktop"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+      exit={{ opacity: 0, pointerEvents: 'none' }}
       transition={{ duration: 0.12 }}
       className="fixed inset-0 z-[99999] select-none"
       onClick={closeMenu}
