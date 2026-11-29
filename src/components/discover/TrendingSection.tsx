@@ -153,7 +153,9 @@ function TrendingSection({
                 {isSelected && (
                   <motion.div
                     layoutId="trending-category-pill"
-                    transition={{ type: 'spring', bounce: 0.15, duration: 0.32 }}
+                    layout="position"
+                    initial={false}
+                    transition={{ type: 'spring', stiffness: 450, damping: 34, mass: 0.5 }}
                     className="absolute inset-0 rounded-full liquid-sliding-pill-emerald -z-0 pointer-events-none"
                   />
                 )}

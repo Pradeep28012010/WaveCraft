@@ -591,7 +591,9 @@ export default function DownloadsPage() {
                 {isSelected && (
                   <motion.div
                     layoutId="downloads-filter-liquid-pill"
-                    transition={{ type: 'spring', bounce: 0.15, duration: 0.32 }}
+                    layout="position"
+                    initial={false}
+                    transition={{ type: 'spring', stiffness: 450, damping: 34, mass: 0.5 }}
                     className="absolute inset-0 rounded-lg liquid-sliding-pill -z-0 pointer-events-none"
                   />
                 )}

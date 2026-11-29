@@ -219,8 +219,9 @@ export default function MainLayout() {
           </RouteErrorBoundary>
 
           <div className="relative flex-1 overflow-hidden min-h-0">
-            <main
+            <motion.main
               ref={mainRef}
+              layoutScroll
               className="h-full overflow-y-auto overflow-x-hidden overscroll-y-contain flex flex-col"
             >
               <div className={`flex-1 w-full max-w-7xl mx-auto min-w-0 ${contentMotionClasses} ${
@@ -242,7 +243,7 @@ export default function MainLayout() {
                   </motion.div>
                 </RouteErrorBoundary>
               </div>
-            </main>
+            </motion.main>
 
           </div>
         </div>

@@ -597,7 +597,9 @@ export default function ImportPlaylistModal({
                 {isActive && (
                   <motion.div
                     layoutId="import-modal-tab-pill"
-                    transition={{ type: 'spring', bounce: 0.15, duration: 0.32 }}
+                    layout="position"
+                    initial={false}
+                    transition={{ type: 'spring', stiffness: 450, damping: 34, mass: 0.5 }}
                     className={`absolute inset-0 rounded-lg shadow-md border ${
                       m.id === 'live'
                         ? 'bg-emerald-500/30 border-emerald-400/40'

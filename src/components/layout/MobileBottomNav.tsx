@@ -114,7 +114,9 @@ function MobileBottomNav() {
               {isActive && (
                 <motion.div
                   layoutId="mobile-bottom-nav-pill"
-                  transition={{ type: 'spring', bounce: 0.15, duration: 0.32 }}
+                  layout="position"
+                  initial={false}
+                  transition={{ type: 'spring', stiffness: 450, damping: 34, mass: 0.5 }}
                   className="absolute inset-x-1.5 inset-y-1 rounded-2xl liquid-sliding-pill pointer-events-none"
                 />
               )}

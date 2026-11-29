@@ -790,7 +790,9 @@ function StudioFXModalContent({ onClose }: { onClose: () => void }) {
                 {isActive && (
                   <motion.div
                     layoutId="studio-fx-liquid-glass-tab-pill"
-                    transition={{ type: 'spring', bounce: 0.15, duration: 0.32 }}
+                    layout="position"
+                    initial={false}
+                    transition={{ type: 'spring', stiffness: 450, damping: 34, mass: 0.5 }}
                     className="absolute inset-0 rounded-xl liquid-sliding-pill pointer-events-none -z-0"
                   />
                 )}

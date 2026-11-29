@@ -358,7 +358,9 @@ export default function LibraryPage() {
               {selectedTagFilter === 'all' && (
                 <motion.div
                   layoutId="library-smart-tag-pill"
-                  transition={{ type: 'spring', bounce: 0.15, duration: 0.32 }}
+                  layout="position"
+                  initial={false}
+                  transition={{ type: 'spring', stiffness: 450, damping: 34, mass: 0.5 }}
                   className="absolute inset-0 rounded-full liquid-sliding-pill -z-0 pointer-events-none"
                 />
               )}
@@ -388,7 +390,9 @@ export default function LibraryPage() {
                   {isSelected && (
                     <motion.div
                       layoutId="library-smart-tag-pill"
-                      transition={{ type: 'spring', bounce: 0.15, duration: 0.32 }}
+                      layout="position"
+                      initial={false}
+                      transition={{ type: 'spring', stiffness: 450, damping: 34, mass: 0.5 }}
                       className="absolute inset-0 rounded-full liquid-sliding-pill -z-0 pointer-events-none"
                     />
                   )}
@@ -466,7 +470,9 @@ export default function LibraryPage() {
               {viewMode === 'grid' && (
                 <motion.div
                   layoutId="library-view-mode-pill"
-                  transition={{ type: 'spring', bounce: 0.15, duration: 0.32 }}
+                  layout="position"
+                  initial={false}
+                  transition={{ type: 'spring', stiffness: 450, damping: 34, mass: 0.5 }}
                   className="absolute inset-0 rounded-lg liquid-sliding-pill-neutral -z-0 pointer-events-none"
                 />
               )}
@@ -495,7 +501,9 @@ export default function LibraryPage() {
               {viewMode === 'list' && (
                 <motion.div
                   layoutId="library-view-mode-pill"
-                  transition={{ type: 'spring', bounce: 0.15, duration: 0.32 }}
+                  layout="position"
+                  initial={false}
+                  transition={{ type: 'spring', stiffness: 450, damping: 34, mass: 0.5 }}
                   className="absolute inset-0 rounded-lg liquid-sliding-pill-neutral -z-0 pointer-events-none"
                 />
               )}
