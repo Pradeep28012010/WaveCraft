@@ -403,351 +403,363 @@ export default function PlaylistView() {
         <span className="text-white/80 font-bold truncate max-w-[200px] sm:max-w-md">{playlist.name}</span>
       </div>
 
-      {/* Editorial Playlist Hero */}
-      <div className="relative z-10 flex flex-col sm:flex-row gap-5 sm:gap-6 items-start sm:items-end mb-5">
-        {/* Compact Squircle Cover Artwork with 3D Specular Sheen */}
-        {smartMatch ? (
-          <div className={`relative w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 flex-shrink-0 rounded-2xl sm:rounded-3xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8)] bg-gradient-to-br ${smartMatch.gradient} p-4 sm:p-5 flex flex-col justify-between select-none`}>
-            <div className="flex items-center justify-between">
-              <span className="px-2.5 py-0.5 rounded-full bg-black/50 border-0 text-[10px] font-black uppercase tracking-wider text-white">
-                {smartMatch.badge}
-              </span>
-              <span className="text-2xl sm:text-3xl drop-shadow">{smartMatch.icon}</span>
-            </div>
-            <div>
-              <span className="text-xs sm:text-sm font-extrabold text-white drop-shadow line-clamp-1">{smartMatch.tagline}</span>
-              <span className="text-[11px] text-white/70 block mt-0.5 font-bold">
-                {tracks.length} {tracks.length === 1 ? 'track' : 'tracks'}
-              </span>
-            </div>
-          </div>
-        ) : (
-          <div className="relative w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 flex-shrink-0 rounded-2xl sm:rounded-3xl overflow-hidden shadow-[0_16px_36px_rgba(0,0,0,0.6)] bg-white/10 [clip-path:inset(0_round_1.25rem)] [-webkit-clip-path:inset(0_round_1.25rem)] group/cover">
-            <PlaylistArtwork
-              playlist={playlist}
-              imgClassName="group-hover/cover:scale-105 transition-transform duration-700"
-            />
-            {/* Subtle Top-Light Specular Sheen */}
-            <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/20 to-transparent pointer-events-none" />
+      {/* Editorial Liquid Glass Playlist Stage */}
+      <div className="relative z-20 rounded-3xl liquid-glass ring-1 ring-white/12 p-5 sm:p-7 mb-6 overflow-visible">
+        <div
+          className="pointer-events-none absolute -top-16 -left-16 w-64 h-64 rounded-full blur-[110px] opacity-25"
+          style={{
+            background: playlist.isLiveSync
+              ? 'radial-gradient(circle, #10b981, transparent 70%)'
+              : 'radial-gradient(circle, var(--color-accent, #fa2d48), transparent 70%)'
+          }}
+        />
 
-            {playlist.isLiveSync && (
-              <div className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-emerald-500/30 flex items-center gap-1 shadow-lg">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-[9px] font-black text-emerald-300 tracking-wider whitespace-nowrap">
-                  LIVE SYNC
+        <div className="relative z-10 flex flex-col sm:flex-row gap-5 sm:gap-7 items-start sm:items-center">
+          {/* Compact Squircle Cover Artwork with Specular Sheen */}
+          {smartMatch ? (
+            <div className={`relative w-36 h-36 sm:w-44 sm:h-44 flex-shrink-0 rounded-3xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.75)] ring-1 ring-white/15 bg-gradient-to-br ${smartMatch.gradient} p-4 sm:p-5 flex flex-col justify-between select-none`}>
+              <div className="flex items-center justify-between">
+                <span className="px-2.5 py-0.5 rounded-full bg-black/50 text-[10px] font-black uppercase tracking-wider text-white">
+                  {smartMatch.badge}
+                </span>
+                <span className="text-2xl sm:text-3xl drop-shadow">{smartMatch.icon}</span>
+              </div>
+              <div>
+                <span className="text-xs sm:text-sm font-extrabold text-white drop-shadow line-clamp-1">{smartMatch.tagline}</span>
+                <span className="text-[11px] text-white/75 block mt-0.5 font-bold">
+                  {tracks.length} {tracks.length === 1 ? 'track' : 'tracks'}
                 </span>
               </div>
-            )}
-          </div>
-        )}
+            </div>
+          ) : (
+            <div className="relative w-36 h-36 sm:w-44 sm:h-44 flex-shrink-0 rounded-3xl overflow-hidden shadow-[0_20px_48px_rgba(0,0,0,0.65)] ring-1 ring-white/15 bg-white/10 group/cover">
+              <PlaylistArtwork
+                playlist={playlist}
+                imgClassName="group-hover/cover:scale-105 transition-transform duration-700"
+              />
+              <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/20 to-transparent pointer-events-none" />
 
-        <div className="flex flex-col gap-1.5 flex-grow min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="uppercase text-[11px] font-black tracking-widest text-white/50 whitespace-nowrap">
-              {smartMatch ? '🧠 Smart Dynamic Playlist' : playlist.isLiveSync ? 'Live Synced Playlist' : 'Playlist'}
-            </span>
-            {smartMatch && (
-              <span className="px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-extrabold border border-rose-500/30 flex items-center gap-1 whitespace-nowrap">
-                <span>{smartMatch.icon}</span> {smartMatch.badge}
-              </span>
-            )}
-            {playlist.sourcePlatform && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#1ed760]/15 text-[#1ed760] border border-[#1ed760]/25 whitespace-nowrap">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#1ed760] animate-pulse" />
-                {playlist.sourcePlatform}
-              </span>
-            )}
-            {playlist.isPinned && (
-              <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-500/30 flex items-center gap-1 whitespace-nowrap">
-                <span>📌</span> Pinned
-              </span>
-            )}
-            {/* Folder Dropdown */}
-            {!isSmartId && (
-              <div ref={folderDropdownRef} className="relative">
-                <button
-                  type="button"
-                  onClick={() => setShowFolderDropdown(!showFolderDropdown)}
-                  className="px-2.5 py-0.5 rounded-full glass-button text-white/80 hover:text-white text-[10px] font-bold flex items-center gap-1.5 cursor-pointer transition-all"
-                >
-                  <span>{currentFolder ? currentFolder.icon || '📁' : '📁'}</span>
-                  <span>{currentFolder ? currentFolder.name : 'Add to Folder'}</span>
-                  <span className="text-[9px] opacity-60">▼</span>
-                </button>
+              {playlist.isLiveSync && (
+                <div className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/65 backdrop-blur-md border border-emerald-400/35 flex items-center gap-1.5 shadow-lg">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="text-[9px] font-black text-emerald-300 tracking-wider whitespace-nowrap">
+                    LIVE SYNC
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
 
-                {showFolderDropdown && (
-                  <div className="absolute top-full left-0 mt-1.5 w-56 rounded-2xl glass-heavy liquid-glass border-0 p-1.5 shadow-[0_24px_64px_rgba(0,0,0,0.92)] z-50 space-y-0.5">
-                    <div className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-white/40">
-                      Select Folder
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        movePlaylistToFolder(playlist.id, undefined);
-                        setShowFolderDropdown(false);
-                      }}
-                      className={`w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
-                        !playlist.folderId
-                          ? 'glass-button-primary text-white shadow-sm'
-                          : 'text-white/75 hover:bg-white/[0.08] hover:text-white'
-                      }`}
-                    >
-                      <span>📁</span> <span>None (Unorganized)</span>
-                    </button>
-                    {folders.map((f) => (
+          <div className="flex flex-col gap-2 flex-grow min-w-0 w-full">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="uppercase text-[10px] font-black tracking-[0.18em] text-white/55 whitespace-nowrap">
+                {smartMatch ? '🧠 Smart Dynamic Playlist' : playlist.isLiveSync ? 'Live Synced Playlist' : 'Playlist'}
+              </span>
+              {smartMatch && (
+                <span className="px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-extrabold border border-rose-500/30 flex items-center gap-1 whitespace-nowrap">
+                  <span>{smartMatch.icon}</span> {smartMatch.badge}
+                </span>
+              )}
+              {playlist.sourcePlatform && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#1ed760]/15 text-[#1ed760] border border-[#1ed760]/25 whitespace-nowrap">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#1ed760] animate-pulse" />
+                  {playlist.sourcePlatform}
+                </span>
+              )}
+              {playlist.isPinned && (
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-500/30 flex items-center gap-1 whitespace-nowrap">
+                  <span>📌</span> Pinned
+                </span>
+              )}
+              {!isSmartId && (
+                <div ref={folderDropdownRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setShowFolderDropdown(!showFolderDropdown)}
+                    className="px-2.5 py-0.5 rounded-full glass-button text-white/80 hover:text-white text-[10px] font-bold flex items-center gap-1.5 cursor-pointer transition-all"
+                  >
+                    <span>{currentFolder ? currentFolder.icon || '📁' : '📁'}</span>
+                    <span>{currentFolder ? currentFolder.name : 'Folder'}</span>
+                    <span className="text-[9px] opacity-60">▼</span>
+                  </button>
+
+                  {showFolderDropdown && (
+                    <div className="absolute top-full left-0 mt-1.5 w-56 rounded-2xl glass-heavy liquid-glass border border-white/15 p-1.5 shadow-[0_24px_64px_rgba(0,0,0,0.92)] z-50 space-y-0.5">
+                      <div className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-white/40">
+                        Select Folder
+                      </div>
                       <button
-                        key={f.id}
                         type="button"
                         onClick={() => {
-                          movePlaylistToFolder(playlist.id, f.id);
+                          movePlaylistToFolder(playlist.id, undefined);
                           setShowFolderDropdown(false);
                         }}
                         className={`w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
-                          playlist.folderId === f.id
+                          !playlist.folderId
                             ? 'glass-button-primary text-white shadow-sm'
                             : 'text-white/75 hover:bg-white/[0.08] hover:text-white'
                         }`}
                       >
-                        <span>{f.icon || '📁'}</span> <span className="truncate">{f.name}</span>
+                        <span>📁</span> <span>None (Unorganized)</span>
                       </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+                      {folders.map((f) => (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => {
+                            movePlaylistToFolder(playlist.id, f.id);
+                            setShowFolderDropdown(false);
+                          }}
+                          className={`w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
+                            playlist.folderId === f.id
+                              ? 'glass-button-primary text-white shadow-sm'
+                              : 'text-white/75 hover:bg-white/[0.08] hover:text-white'
+                          }`}
+                        >
+                          <span>{f.icon || '📁'}</span> <span className="truncate">{f.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <h1
+              className={`text-3xl sm:text-5xl font-black tracking-[-0.03em] leading-tight text-white transition-colors truncate ${
+                isSmartId ? '' : 'cursor-pointer hover:text-[var(--color-accent)]'
+              }`}
+              onClick={isSmartId ? undefined : () => setIsEditModalOpen(true)}
+              title={isSmartId ? undefined : 'Click to edit playlist'}
+            >
+              {playlist.name}
+            </h1>
+
+            {playlist.description && (
+              <p className="text-white/60 text-xs sm:text-sm max-w-2xl font-medium leading-relaxed line-clamp-2">
+                {playlist.description}
+              </p>
             )}
-          </div>
 
-          <h1
-            className={`text-3xl sm:text-4xl lg:text-5xl font-black tracking-[-0.03em] leading-tight text-white transition-colors truncate ${
-              isSmartId ? '' : 'cursor-pointer hover:text-[var(--color-accent)]'
-            }`}
-            onClick={isSmartId ? undefined : () => setIsEditModalOpen(true)}
-            title={isSmartId ? undefined : 'Click to edit playlist'}
-          >
-            {playlist.name}
-          </h1>
-
-          {playlist.description && (
-            <p className="text-white/60 text-xs sm:text-sm max-w-2xl font-medium leading-relaxed line-clamp-2">
-              {playlist.description}
-            </p>
-          )}
-
-          {/* Smart Mood Tags */}
-          {!isSmartId && (
-            <div className="flex flex-wrap items-center gap-1.5 mt-1">
-              {(playlist.tags || []).map((t) => (
-                <span
-                  key={t}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/25 text-indigo-200 text-xs font-medium"
-                >
-                  #{t}
+            {/* Stats, Live Sync Status & Mood Tags */}
+            <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-white/60 font-medium pt-0.5">
+              <span className="font-bold text-white whitespace-nowrap">
+                {tracks.length} {tracks.length === 1 ? 'song' : 'songs'}
+              </span>
+              <span className="text-white/30">•</span>
+              <span className="whitespace-nowrap">{formattedPlaylistDuration}</span>
+              {playlist.sourceUrl && (
+                <>
+                  <span className="text-white/30">•</span>
                   <button
                     type="button"
-                    onClick={() => removePlaylistTag(playlist.id, t)}
-                    className="hover:text-white ml-0.5 cursor-pointer text-indigo-300 text-xs"
-                    title="Remove tag"
+                    onClick={handleManualSync}
+                    disabled={isSyncing}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 transition-all cursor-pointer disabled:opacity-60"
+                    title={`Live Synced with ${playlist.sourcePlatform || 'Source'}. Click to sync now.`}
                   >
-                    ×
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full bg-emerald-400 ${
+                        isSyncing ? 'animate-spin' : 'animate-pulse'
+                      }`}
+                    />
+                    <span>{isSyncing ? 'Syncing...' : `Synced ${lastSyncFormatted}`}</span>
+                    <span className="text-[11px] opacity-75">↻</span>
                   </button>
-                </span>
-              ))}
+                </>
+              )}
+            </div>
 
-              {isAddingTag ? (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (newTagInput.trim()) {
-                      addPlaylistTag(playlist.id, newTagInput);
-                      setNewTagInput('');
-                    }
-                    setIsAddingTag(false);
-                  }}
-                  className="inline-flex items-center gap-1"
-                >
-                  <input
-                    type="text"
-                    autoFocus
-                    placeholder="tag name..."
-                    value={newTagInput}
-                    onChange={(e) => setNewTagInput(e.target.value)}
-                    onBlur={() => {
+            {!isSmartId && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                {(playlist.tags || []).map((t) => (
+                  <span
+                    key={t}
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/25 text-indigo-200 text-[11px] font-medium"
+                  >
+                    #{t}
+                    <button
+                      type="button"
+                      onClick={() => removePlaylistTag(playlist.id, t)}
+                      className="hover:text-white ml-0.5 cursor-pointer text-indigo-300 text-xs"
+                      title="Remove tag"
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+
+                {isAddingTag ? (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
                       if (newTagInput.trim()) {
                         addPlaylistTag(playlist.id, newTagInput);
                         setNewTagInput('');
                       }
                       setIsAddingTag(false);
                     }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Escape') {
+                    className="inline-flex items-center gap-1"
+                  >
+                    <input
+                      type="text"
+                      autoFocus
+                      placeholder="tag name..."
+                      value={newTagInput}
+                      onChange={(e) => setNewTagInput(e.target.value)}
+                      onBlur={() => {
+                        if (newTagInput.trim()) {
+                          addPlaylistTag(playlist.id, newTagInput);
+                          setNewTagInput('');
+                        }
                         setIsAddingTag(false);
-                      }
-                    }}
-                    className="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-xs text-white placeholder:text-white/40 w-24 outline-none"
-                  />
-                </form>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setIsAddingTag(true)}
-                  className="px-2.5 py-0.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-[11px] font-bold text-white/70 hover:text-white cursor-pointer transition-all"
-                >
-                  + Add Tag
-                </button>
-              )}
-            </div>
-          )}
-
-          {/* Clean Stats Bar (Zero Double-Bullet Glitch) */}
-          <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-white/55 mt-1.5 font-medium">
-            <span className="font-bold text-white whitespace-nowrap">
-              {tracks.length} {tracks.length === 1 ? 'song' : 'songs'}
-            </span>
-            <span>•</span>
-            <span className="whitespace-nowrap">{formattedPlaylistDuration}</span>
-            {playlist.sourceUrl && (
-              <>
-                <span>•</span>
-                <button
-                  type="button"
-                  onClick={handleManualSync}
-                  disabled={isSyncing}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 transition-all cursor-pointer shadow-sm disabled:opacity-60"
-                  title={`Live Synced with ${playlist.sourcePlatform || 'Source'}. Click to sync now.`}
-                >
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full bg-emerald-400 ${
-                      isSyncing ? 'animate-spin' : 'animate-pulse'
-                    }`}
-                  />
-                  <span>{isSyncing ? 'Syncing...' : `Synced ${lastSyncFormatted}`}</span>
-                  <span className="text-[11px] opacity-75">↻</span>
-                </button>
-              </>
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') {
+                          setIsAddingTag(false);
+                        }
+                      }}
+                      className="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-xs text-white placeholder:text-white/40 w-24 outline-none"
+                    />
+                  </form>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setIsAddingTag(true)}
+                    className="px-2.5 py-0.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-[11px] font-bold text-white/65 hover:text-white cursor-pointer transition-all"
+                  >
+                    + Add Tag
+                  </button>
+                )}
+              </div>
             )}
           </div>
         </div>
-      </div>
 
-      {/* Primary Action Ribbon */}
-      <div className="relative z-30 flex items-center gap-2.5 sm:gap-3.5 mb-5 pt-1">
-        {/* Big Play All Button */}
-        <button
-          onClick={handlePlayAll}
-          className="w-12 h-12 sm:w-14 sm:h-14 p-0 rounded-full bg-[var(--color-accent)] text-white flex items-center justify-center hover:scale-105 active:scale-95 shadow-[0_8px_24px_rgba(250,45,72,0.4)] transition-all disabled:opacity-40 disabled:hover:scale-100 cursor-pointer flex-shrink-0"
-          disabled={tracks.length === 0}
-          title="Play All"
-        >
-          <svg className="w-6 h-6 sm:w-7 sm:h-7 ml-0.5 block fill-current" viewBox="0 0 24 24">
-            <path d="M8 5v14l11-7z" />
-          </svg>
-        </button>
-
-        {/* Shuffle Button */}
-        <button
-          onClick={handleShuffleAll}
-          disabled={tracks.length === 0}
-          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center glass-button text-white/80 hover:text-white transition-all cursor-pointer active:scale-90 disabled:opacity-40 flex-shrink-0"
-          title="Shuffle"
-        >
-          <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
-          </svg>
-        </button>
-
-        {/* 1-Click Batch Playlist Download to Offline Vault */}
-        <button
-          type="button"
-          onClick={handleDownloadAll}
-          disabled={tracks.length === 0 || isCurrentDownloading}
-          className={`h-10 sm:h-11 px-3.5 sm:px-4 rounded-full text-xs font-bold transition-all flex items-center gap-2 cursor-pointer flex-shrink-0 ${
-            isCurrentDownloading
-              ? 'glass-button text-cyan-200 shadow-[0_0_16px_rgba(6,182,212,0.3)]'
-              : isAllOffline
-              ? 'glass-button-emerald text-emerald-200'
-              : 'glass-button text-white/85 hover:text-white'
-          }`}
-          title={
-            isAllOffline
-              ? 'All songs downloaded in Offline Audio Vault'
-              : 'Download entire playlist with 1 click for zero-latency offline playback'
-          }
-        >
-          {isCurrentDownloading && activeDownloadJob ? (
-            <>
-              <div className="w-3.5 h-3.5 border-2 border-cyan-300 border-t-transparent rounded-full animate-spin flex-shrink-0" />
-              <span>
-                Downloading {activeDownloadJob.completed}/{activeDownloadJob.total} (
-                {Math.round(
-                  (activeDownloadJob.completed / Math.max(1, activeDownloadJob.total)) * 100
-                )}
-                %)
-              </span>
-            </>
-          ) : isAllOffline ? (
-            <>
-              <svg
-                className="w-4 h-4 text-emerald-300 flex-shrink-0"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-              </svg>
-              <span>
-                <span className="hidden sm:inline">Offline Ready </span>({offlineCount})
-              </span>
-            </>
-          ) : (
-            <>
-              <svg
-                className="w-4 h-4 text-cyan-300 flex-shrink-0"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                />
-              </svg>
-              <span>
-                <span className="hidden sm:inline">Download All </span>({Math.max(0, tracks.length - offlineCount)})
-              </span>
-            </>
-          )}
-        </button>
-
-        {/* Toggle Pin to Top Button */}
-        {!isSmartId && (
+        {/* Integrated Liquid Glass Action Bar */}
+        <div className="relative z-30 flex flex-wrap items-center gap-2.5 sm:gap-3 pt-5 mt-5 border-t border-white/[0.08]">
+          {/* Play Pill */}
           <button
             type="button"
-            onClick={() => togglePin(playlist.id)}
-            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all cursor-pointer flex-shrink-0 ${
-              playlist.isPinned
-                ? 'glass-button-primary text-amber-300'
-                : 'glass-button text-white/70 hover:text-white'
+            onClick={handlePlayAll}
+            disabled={tracks.length === 0}
+            className="h-10 sm:h-11 px-5 sm:px-6 rounded-full glass-button-primary text-white text-xs sm:text-sm font-black flex items-center gap-2 hover:scale-[1.03] active:scale-95 shadow-[0_8px_24px_rgba(250,45,72,0.35)] transition-all disabled:opacity-40 disabled:hover:scale-100 cursor-pointer flex-shrink-0"
+            title="Play All"
+          >
+            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <span>Play</span>
+          </button>
+
+          {/* Shuffle Pill */}
+          <button
+            type="button"
+            onClick={handleShuffleAll}
+            disabled={tracks.length === 0}
+            className="h-10 sm:h-11 px-4 rounded-full flex items-center gap-2 glass-button text-xs sm:text-sm font-bold text-white/85 hover:text-white transition-all cursor-pointer active:scale-95 disabled:opacity-40 flex-shrink-0"
+            title="Shuffle"
+          >
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+            </svg>
+            <span>Shuffle</span>
+          </button>
+
+          {/* 1-Click Batch Playlist Download to Offline Vault */}
+          <button
+            type="button"
+            onClick={handleDownloadAll}
+            disabled={tracks.length === 0 || isCurrentDownloading}
+            className={`h-10 sm:h-11 px-4 rounded-full text-xs font-bold transition-all flex items-center gap-2 cursor-pointer flex-shrink-0 ${
+              isCurrentDownloading
+                ? 'glass-button text-cyan-200 shadow-[0_0_16px_rgba(6,182,212,0.3)]'
+                : isAllOffline
+                ? 'glass-button-emerald text-emerald-200'
+                : 'glass-button text-white/85 hover:text-white'
             }`}
-            title={playlist.isPinned ? 'Unpin from top' : 'Pin to top of library'}
+            title={
+              isAllOffline
+                ? 'All songs downloaded in Offline Audio Vault'
+                : 'Download entire playlist with 1 click for zero-latency offline playback'
+            }
           >
-            <span>📌</span>
+            {isCurrentDownloading && activeDownloadJob ? (
+              <>
+                <div className="w-3.5 h-3.5 border-2 border-cyan-300 border-t-transparent rounded-full animate-spin flex-shrink-0" />
+                <span>
+                  Downloading {activeDownloadJob.completed}/{activeDownloadJob.total} (
+                  {Math.round(
+                    (activeDownloadJob.completed / Math.max(1, activeDownloadJob.total)) * 100
+                  )}
+                  %)
+                </span>
+              </>
+            ) : isAllOffline ? (
+              <>
+                <svg
+                  className="w-4 h-4 text-emerald-300 flex-shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                </svg>
+                <span>
+                  <span className="hidden sm:inline">Offline Ready </span>({offlineCount})
+                </span>
+              </>
+            ) : (
+              <>
+                <svg
+                  className="w-4 h-4 text-cyan-300 flex-shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                  />
+                </svg>
+                <span>
+                  <span className="hidden sm:inline">Download All </span>({Math.max(0, tracks.length - offlineCount)})
+                </span>
+              </>
+            )}
           </button>
-        )}
 
-        {smartMatch && (
-          <button
-            type="button"
-            onClick={handleSaveSmartToLibrary}
-            className="h-10 sm:h-11 px-4 rounded-full text-xs font-black glass-button-primary text-white flex items-center gap-1.5 cursor-pointer flex-shrink-0 hover:scale-105 active:scale-95 transition-all shadow-lg"
-            title="Duplicate this dynamic mix into your permanent playlists"
-          >
-            <span>+ Save to Library</span>
-          </button>
-        )}
+          {/* Toggle Pin to Top Button */}
+          {!isSmartId && (
+            <button
+              type="button"
+              onClick={() => togglePin(playlist.id)}
+              className={`h-10 sm:h-11 px-3.5 rounded-full flex items-center gap-1.5 text-xs font-bold transition-all cursor-pointer flex-shrink-0 ${
+                playlist.isPinned
+                  ? 'glass-button-primary text-amber-200'
+                  : 'glass-button text-white/75 hover:text-white'
+              }`}
+              title={playlist.isPinned ? 'Unpin from top' : 'Pin to top of library'}
+            >
+              <span>📌</span>
+              <span className="hidden md:inline">{playlist.isPinned ? 'Pinned' : 'Pin'}</span>
+            </button>
+          )}
 
-        <div className="flex-grow" />
+          {smartMatch && (
+            <button
+              type="button"
+              onClick={handleSaveSmartToLibrary}
+              className="h-10 sm:h-11 px-4 rounded-full text-xs font-black glass-button-primary text-white flex items-center gap-1.5 cursor-pointer flex-shrink-0 hover:scale-105 active:scale-95 transition-all shadow-lg"
+              title="Duplicate this dynamic mix into your permanent playlists"
+            >
+              <span>+ Save to Library</span>
+            </button>
+          )}
+
+          <div className="flex-grow" />
 
         {/* Unified More Options (•••) Dropdown */}
         <div ref={optionsMenuRef} className="relative z-40 flex-shrink-0">
@@ -922,6 +934,7 @@ export default function PlaylistView() {
               </motion.div>
             )}
           </AnimatePresence>
+        </div>
         </div>
       </div>
 
