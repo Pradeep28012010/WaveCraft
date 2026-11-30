@@ -298,7 +298,13 @@ export default function YouTubeEmbed() {
     const anchor = audioAnchorRef.current;
     if (!anchor) return;
     const pState = usePlayerStore.getState();
-    if (pState.isPlaying && pState.currentTrack && getActiveEngine() === 'youtube') {
+    const needsAnchor =
+      pState.isPlaying &&
+      pState.currentTrack &&
+      (getActiveEngine() === 'youtube' ||
+        isSwitchingTrackRef.current ||
+        Boolean(audioRef.current?.paused));
+    if (needsAnchor) {
       anchor.volume = 0.001;
       anchor.loop = true;
       if (!anchor.src || (!anchor.src.startsWith('blob:') && !anchor.src.startsWith('data:audio/wav'))) {
@@ -867,6 +873,34 @@ export default function YouTubeEmbed() {
       skipFailedTrack(expectedTrackId);
     };
 
+    const onPause = () => {
+      if (getActiveEngine() !== 'audio') return;
+      if (userInitiatedPauseRef.current || isSwitchingTrackRef.current) return;
+      const storeNow = usePlayerStore.getState();
+      if (!storeNow.isPlaying || !storeNow.currentTrack || audio.ended) return;
+
+      // OS or browser paused <audio> on minimize / window switch / audio-focus transient; force-resume
+      syncAudioAnchor();
+      resumeAudioContextIfNeeded();
+      audio.play().catch(() => {
+        setTimeout(() => {
+          const latest = usePlayerStore.getState();
+          if (
+            getActiveEngine() === 'audio' &&
+            !userInitiatedPauseRef.current &&
+            !isSwitchingTrackRef.current &&
+            latest.isPlaying &&
+            audio.paused &&
+            audio.src &&
+            !audio.ended
+          ) {
+            resumeAudioContextIfNeeded();
+            audio.play().catch(() => {});
+          }
+        }, 150);
+      });
+    };
+
     audio.addEventListener('loadedmetadata', onLoadedMetadata);
     audio.addEventListener('canplay', onCanPlay);
     audio.addEventListener('timeupdate', onTimeUpdate);
@@ -874,6 +908,7 @@ export default function YouTubeEmbed() {
     audio.addEventListener('waiting', onWaiting);
     audio.addEventListener('stalled', onStalled);
     audio.addEventListener('playing', onPlaying);
+    audio.addEventListener('pause', onPause);
     audio.addEventListener('error', onError);
 
     return () => {
@@ -885,6 +920,7 @@ export default function YouTubeEmbed() {
       audio.removeEventListener('waiting', onWaiting);
       audio.removeEventListener('stalled', onStalled);
       audio.removeEventListener('playing', onPlaying);
+      audio.removeEventListener('pause', onPause);
       audio.removeEventListener('error', onError);
     };
   }, [setDuration, setIsLoading, setProgress]);
@@ -1600,7 +1636,30 @@ export default function YouTubeEmbed() {
             const livePlay = Boolean(usePlayerStore.getState().isPlaying && !userInitiatedPauseRef.current);
             const fallbackAllowed = useSettingsStore.getState().streamFallbackEngine ?? true;
             if (err?.name === 'NotAllowedError') {
-              usePlayerStore.setState({ isPlaying: false, isLoading: false });
+              const isHiddenNow = typeof document !== 'undefined' && document.hidden;
+              if (isHiddenNow && livePlay) {
+                // In background/minimized state, keep playing intent alive and retry instead of killing playback
+                syncAudioAnchor();
+                setTimeout(() => {
+                  const latest = usePlayerStore.getState();
+                  if (
+                    playToken === resolvingTokenRef.current &&
+                    !userInitiatedPauseRef.current &&
+                    latest.isPlaying &&
+                    audio.paused &&
+                    audio.src
+                  ) {
+                    resumeAudioContextIfNeeded();
+                    audio.play().catch(() => {});
+                  }
+                }, 180);
+                const ytP = getPlayer();
+                if (effectiveYtId && ytP && typeof ytP.playVideo === 'function') {
+                  try { ytP.playVideo(); } catch {}
+                }
+              } else {
+                usePlayerStore.setState({ isPlaying: false, isLoading: false });
+              }
             } else if (
               curNow &&
               fallbackAllowed &&
@@ -1684,17 +1743,13 @@ export default function YouTubeEmbed() {
       setProgress(0, 0);
       resetAutoMixerFilters();
 
-      // Delay background pre-caching until current track has buffered so it never steals active stream bandwidth
-      eagerPreloadedNextTrackIdRef.current = null;
-      hasCheckedLookaheadRef.current = false;
+      // Pre-resolve direct audio quickly for YouTube tracks so minimizing/switching windows hands off instantly
       const precacheTrackId = track.id;
       setTimeout(() => {
         const live = usePlayerStore.getState();
         if (live.currentTrack?.id !== precacheTrackId) return;
         const settingsSnap = useSettingsStore.getState();
         if (settingsSnap.offlineModeOnly) return;
-
-        // Pre-resolve direct audio for current track if playing via YouTube so mobile background handoff is instant
         if (getActiveEngine() === 'youtube' && !live.currentTrack.audioUrl) {
           const effYt =
             live.currentTrack.youtubeId ||
@@ -1707,6 +1762,16 @@ export default function YouTubeEmbed() {
             })
             .catch(() => {});
         }
+      }, 500);
+
+      // Delay background pre-caching until current track has buffered so it never steals active stream bandwidth
+      eagerPreloadedNextTrackIdRef.current = null;
+      hasCheckedLookaheadRef.current = false;
+      setTimeout(() => {
+        const live = usePlayerStore.getState();
+        if (live.currentTrack?.id !== precacheTrackId) return;
+        const settingsSnap = useSettingsStore.getState();
+        if (settingsSnap.offlineModeOnly) return;
 
         const { queue: currentQueue, queueIndex: currentIdx } = live;
         const nextSong = currentQueue[currentIdx + 1];
@@ -2454,16 +2519,18 @@ export default function YouTubeEmbed() {
   }, [isPlaying, currentTrack?.id]);
 
   // Seamless Background Continuity:
-  // When app is minimized or phone screen is locked, verify playback continues uninterrupted
+  // When app is minimized, window loses focus, or phone screen is locked, verify playback continues uninterrupted
   useEffect(() => {
     const ensureBackgroundPlayback = () => {
       const storeNow = usePlayerStore.getState();
       if (storeNow.isPlaying && !userInitiatedPauseRef.current) {
+        syncAudioAnchor();
+        resumeAudioContextIfNeeded();
         const engine = getActiveEngine();
         if (engine === 'audio' && audioRef.current) {
           killYouTubeEngine();
           const audio = audioRef.current;
-          if (audio.paused && audio.src) {
+          if (audio.paused && audio.src && !audio.ended && !isSwitchingTrackRef.current) {
             resumeAudioContextIfNeeded();
             audio.play().catch(() => {});
           }
@@ -2477,6 +2544,12 @@ export default function YouTubeEmbed() {
               playNativeAudio(applyAudioQualityToUrl(curTrack.audioUrl, audioQualityRef.current), true, curTime);
               return;
             } else {
+              if (ytPlayer && typeof ytPlayer.getPlayerState === 'function') {
+                const s = ytPlayer.getPlayerState();
+                if (s === window.YT?.PlayerState?.PAUSED || s === window.YT?.PlayerState?.CUED) {
+                  try { ytPlayer.playVideo?.(); } catch {}
+                }
+              }
               const effectiveId =
                 activeLoadedYtIdRef.current ||
                 curTrack.youtubeId ||
@@ -2536,6 +2609,8 @@ export default function YouTubeEmbed() {
     };
 
     document.addEventListener('visibilitychange', scheduleBackgroundCheck);
+    window.addEventListener('blur', scheduleBackgroundCheck);
+    window.addEventListener('focus', ensureBackgroundPlayback);
 
     let isDisposed = false;
     let capHandle: { remove: () => void } | null = null;
@@ -2560,6 +2635,8 @@ export default function YouTubeEmbed() {
     return () => {
       isDisposed = true;
       document.removeEventListener('visibilitychange', scheduleBackgroundCheck);
+      window.removeEventListener('blur', scheduleBackgroundCheck);
+      window.removeEventListener('focus', ensureBackgroundPlayback);
       visTimers.forEach((id) => clearTimeout(id));
       if (capHandle) {
         try { capHandle.remove(); } catch {}
