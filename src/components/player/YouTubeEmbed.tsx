@@ -103,6 +103,10 @@ function getSilentAudioUrl(): string {
     view.setUint16(34, 16, true);
     view.setUint32(36, 0x64617461, false); // "data"
     view.setUint32(40, numFrames * 2, true);
+    // Write sub-audible -90dB dither (1 LSB alternating) so browsers recognize active PCM energy and never freeze background MediaSession
+    for (let i = 0; i < numFrames; i++) {
+      view.setInt16(44 + i * 2, i % 2 === 0 ? 1 : -1, true);
+    }
 
     const blob = new Blob([buffer], { type: 'audio/wav' });
     cachedSilentAudioUrl = URL.createObjectURL(blob);
@@ -116,6 +120,7 @@ export default function YouTubeEmbed() {
   const containerRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioAnchorRef = useRef<HTMLAudioElement | null>(null);
+  const pendingNativeSeekRef = useRef<number>(0);
   const lastRecordedTrackId = useRef<string | null>(null);
   const isFetchingAutoplay = useRef<boolean>(false);
   const trackTransitionIntentRef = useRef<boolean>(false);
@@ -200,6 +205,20 @@ export default function YouTubeEmbed() {
             }
           })
           .catch(() => {});
+      }
+      // Also synchronously unlock primary audioRef on first user gesture for mobile Safari/Chrome background play
+      if (audioRef.current && !audioRef.current.src) {
+        try {
+          audioRef.current.src = getSilentAudioUrl();
+          audioRef.current
+            .play()
+            .then(() => {
+              if (!usePlayerStore.getState().isPlaying && audioRef.current?.src === getSilentAudioUrl()) {
+                audioRef.current.pause();
+              }
+            })
+            .catch(() => {});
+        } catch {}
       }
       window.removeEventListener('pointerdown', unlockOnInteraction);
       window.removeEventListener('touchstart', unlockOnInteraction);
@@ -465,6 +484,12 @@ export default function YouTubeEmbed() {
     const onLoadedMetadata = () => {
       if (getActiveEngine() !== 'audio') return;
       lastReportedTime = -1;
+      if (pendingNativeSeekRef.current > 0) {
+        try {
+          audio.currentTime = pendingNativeSeekRef.current;
+        } catch {}
+        pendingNativeSeekRef.current = 0;
+      }
       const dur = audio.duration;
       const curTrack = usePlayerStore.getState().currentTrack;
       const expectedDur = curTrack?.duration || 0;
@@ -1184,7 +1209,6 @@ export default function YouTubeEmbed() {
                       }
                     })
                     .catch(() => {});
-                  if (isHidden) return;
                 }
               }
 
@@ -1553,11 +1577,15 @@ export default function YouTubeEmbed() {
     }
 
     if (audio.src !== effectiveStreamUrl) {
+      pendingNativeSeekRef.current = startTimeSec > 0 ? startTimeSec : 0;
       audio.src = effectiveStreamUrl;
+    } else {
+      pendingNativeSeekRef.current = 0;
     }
-    if (startTimeSec > 0) {
+    if (startTimeSec > 0 && audio.readyState >= 1) {
       try {
         audio.currentTime = startTimeSec;
+        pendingNativeSeekRef.current = 0;
       } catch {}
     }
     applyStudioFXToAudio(audio, useStudioStore.getState().fxMode, playbackSpeed || 1);
@@ -1711,6 +1739,7 @@ export default function YouTubeEmbed() {
   // Helper to load and start playing a track with automatic HD stream resolution
   const startTrackPlayback = (track: Track, shouldPlay: boolean, isNewTrack: boolean = true) => {
     updateMediaSessionMetadata(track);
+    if (shouldPlay) syncAudioAnchor();
     const audio = audioRef.current;
 
     // Immediately increment resolving token to discard in-flight async operations
@@ -1999,7 +2028,7 @@ export default function YouTubeEmbed() {
                   patchTrackInStore(track.id, { audioUrl: qualityUrl, quality: qualityLabel });
                   const shouldHotswapNow =
                     getLiveShouldPlay() &&
-                    (isMobileClient || (typeof document !== 'undefined' && document.hidden));
+                    getActiveEngine() === 'youtube';
                   if (shouldHotswapNow) {
                     const yt = getPlayer();
                     const curTime = (yt && typeof yt.getCurrentTime === 'function' ? yt.getCurrentTime() : 0) || 0;
@@ -2618,6 +2647,20 @@ export default function YouTubeEmbed() {
     window.addEventListener('blur', scheduleBackgroundCheck);
     window.addEventListener('focus', ensureBackgroundPlayback);
 
+    const bgWatchdogInterval = isPlaying
+      ? setInterval(() => {
+          const st = usePlayerStore.getState();
+          if (!st.isPlaying || userInitiatedPauseRef.current) return;
+          const engine = getActiveEngine();
+          if (
+            (engine === 'audio' && audioRef.current?.paused && !audioRef.current.ended && !isSwitchingTrackRef.current) ||
+            (typeof document !== 'undefined' && document.hidden)
+          ) {
+            ensureBackgroundPlayback();
+          }
+        }, 1500)
+      : null;
+
     let isDisposed = false;
     let capHandle: { remove: () => void } | null = null;
     if (Capacitor.isNativePlatform()) {
@@ -2643,6 +2686,7 @@ export default function YouTubeEmbed() {
       document.removeEventListener('visibilitychange', scheduleBackgroundCheck);
       window.removeEventListener('blur', scheduleBackgroundCheck);
       window.removeEventListener('focus', ensureBackgroundPlayback);
+      if (bgWatchdogInterval) clearInterval(bgWatchdogInterval);
       visTimers.forEach((id) => clearTimeout(id));
       if (capHandle) {
         try { capHandle.remove(); } catch {}
