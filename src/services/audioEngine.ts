@@ -195,11 +195,21 @@ export function setSmoothOutputGain(
   targetGain: number,
   timeConstant = 0.035
 ): void {
+  const safeGain = Math.max(0, Number.isFinite(targetGain) ? targetGain : 0.8);
   if (audioCtx && gainNode) {
-    if (audio) audio.volume = 1.0;
-    gainNode.gain.setTargetAtTime(Math.max(0, targetGain), audioCtx.currentTime, timeConstant);
+    if (audio) {
+      audio.muted = false;
+      audio.volume = 1.0;
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+      gainNode.gain.value = safeGain;
+    } else {
+      gainNode.gain.setTargetAtTime(safeGain, audioCtx.currentTime, timeConstant);
+    }
   } else if (audio) {
-    audio.volume = Math.max(0, Math.min(1, targetGain));
+    audio.muted = false;
+    audio.volume = Math.max(0, Math.min(1, safeGain));
   }
 }
 
@@ -1578,13 +1588,15 @@ export function attachAudioEngineSubscriptions(): void {
 
 // Automatic gesture unlock without touching stores during module evaluation
 if (typeof window !== 'undefined') {
-  const GESTURE_EVENTS = ['click', 'touchstart', 'pointerdown', 'keydown'] as const;
+  const GESTURE_EVENTS = ['click', 'touchend', 'touchstart', 'pointerdown', 'keydown'] as const;
   const unlockOnGesture = () => {
     unlockAudioEngine();
     attachAudioEngineSubscriptions();
-    GESTURE_EVENTS.forEach((evt) => {
-      window.removeEventListener(evt, unlockOnGesture);
-    });
+    if (audioCtx && audioCtx.state === 'running') {
+      GESTURE_EVENTS.forEach((evt) => {
+        window.removeEventListener(evt, unlockOnGesture);
+      });
+    }
   };
   GESTURE_EVENTS.forEach((evt) => {
     window.addEventListener(evt, unlockOnGesture, { passive: true });

@@ -735,6 +735,8 @@ export default function YouTubeEmbed() {
       failedTrackIdsInPassRef.current.clear();
       retryAttemptRef.current = 0;
       if (getActiveEngine() === 'audio') {
+        resumeAudioContextIfNeeded();
+        audio.muted = false;
         setIsLoading(false);
         if (isCrossfadeTransitionRef.current && crossfadeDurationRef.current > 0) {
           const rampSec = Math.min(2.5, crossfadeDurationRef.current * 0.5);
@@ -1066,10 +1068,13 @@ export default function YouTubeEmbed() {
 
               // Restore normalized YouTube output volume without clobbering active crossfade ramp
               const pState = usePlayerStore.getState();
-              if (!pState.isMuted && !rampTimerRef.current) {
+              if (!pState.isMuted) {
                 try {
                   e.target.unMute?.();
-                  e.target.setVolume?.(getYoutubeTargetVolume());
+                  if (!rampTimerRef.current) {
+                    const vol = getYoutubeTargetVolume();
+                    e.target.setVolume?.(vol > 0 ? vol : 80);
+                  }
                 } catch {}
               }
               const dur = e.target.getDuration?.();
