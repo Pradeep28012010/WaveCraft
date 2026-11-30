@@ -78,6 +78,10 @@ function createAnalogSaturationCurve(driveAmount: number): Float32Array<ArrayBuf
   return curve;
 }
 
+const isMobileWeb = (): boolean =>
+  typeof navigator !== 'undefined' &&
+  /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
 export function setHtmlAudioElement(el: HTMLAudioElement | null): void {
   htmlAudioElement = el;
   if (!el) {
@@ -99,7 +103,7 @@ export function setHtmlAudioElement(el: HTMLAudioElement | null): void {
     }
     connectedAudioElement = el;
   }
-  if (audioCtx && preGainNode && !sourceNode) {
+  if (audioCtx && preGainNode && !sourceNode && !isMobileWeb()) {
     try {
       sourceNode = audioCtx.createMediaElementSource(el);
       sourceNode.connect(preGainNode);
@@ -152,7 +156,7 @@ export function setActiveEngine(engine: 'audio' | 'youtube'): void {
 }
 
 export function hasWebAudioGain(): boolean {
-  return Boolean(audioCtx && gainNode);
+  return Boolean(audioCtx && gainNode && sourceNode);
 }
 
 export function getAnalyserNode(): AnalyserNode | null {
@@ -196,7 +200,7 @@ export function setSmoothOutputGain(
   timeConstant = 0.035
 ): void {
   const safeGain = Math.max(0, Number.isFinite(targetGain) ? targetGain : 0.8);
-  if (audioCtx && gainNode) {
+  if (audioCtx && gainNode && sourceNode) {
     if (audio) {
       audio.muted = false;
       audio.volume = 1.0;
@@ -852,13 +856,15 @@ export function initAudioGraph(
       }
       connectedAudioElement = audio;
     }
-    if (!sourceNode) {
+    if (!sourceNode && !isMobileWeb()) {
       try {
         sourceNode = audioCtx.createMediaElementSource(audio);
         sourceNode.connect(preGainNode);
         htmlAudioElement = audio;
         audio.volume = 1.0;
       } catch {}
+    } else if (isMobileWeb()) {
+      htmlAudioElement = audio;
     }
   }
 

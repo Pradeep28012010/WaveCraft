@@ -1969,8 +1969,11 @@ export default function YouTubeEmbed() {
       }
 
       // C. Foreground Fast Race for Studio Lossless
+      const isMobileClient =
+        typeof navigator !== 'undefined' &&
+        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
       const directAudioPromise = resolveDirectAudio(track.title, track.artist, track.duration, effectiveYtId);
-      const fastRaceTimeout = new Promise<null>((res) => setTimeout(() => res(null), 450));
+      const fastRaceTimeout = new Promise<null>((res) => setTimeout(() => res(null), isMobileClient ? 1200 : 450));
 
       Promise.race([directAudioPromise, fastRaceTimeout])
         .then((directUrl) => {
@@ -1994,7 +1997,10 @@ export default function YouTubeEmbed() {
                   const qualityUrl = applyAudioQualityToUrl(bgUrl, audioQualityRef.current);
                   const qualityLabel = formatQualityLabel(qualityUrl);
                   patchTrackInStore(track.id, { audioUrl: qualityUrl, quality: qualityLabel });
-                  if (typeof document !== 'undefined' && document.hidden && getLiveShouldPlay()) {
+                  const shouldHotswapNow =
+                    getLiveShouldPlay() &&
+                    (isMobileClient || (typeof document !== 'undefined' && document.hidden));
+                  if (shouldHotswapNow) {
                     const yt = getPlayer();
                     const curTime = (yt && typeof yt.getCurrentTime === 'function' ? yt.getCurrentTime() : 0) || 0;
                     playNativeAudio(qualityUrl, true, curTime);
