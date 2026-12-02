@@ -157,14 +157,28 @@ const GURMUKHI_CONSONANTS: Record<string, string> = {
   'ਟ': 'ta', 'ਠ': 'tha', 'ਡ': 'da', 'ਢ': 'dha', 'ਣ': 'na',
   'ਤ': 'ta', 'ਥ': 'tha', 'ਦ': 'da', 'ਧ': 'dha', 'ਨ': 'na',
   'ਪ': 'pa', 'ਫ': 'pha', 'ਬ': 'ba', 'ਭ': 'bha', 'ਮ': 'ma',
-  'ਯ': 'ya', 'ਰ': 'ra', 'ਲ': 'la', 'ਵ': 'va', 'ੜ': 'ra',
-  'ਸ': 'sa', 'ਹ': 'ha', 'ਖ਼': 'kha', 'ਗ਼': 'ga', 'ਜ਼': 'za', 'ਫ਼': 'fa'
+  'ਯ': 'ya', 'ਰ': 'ra', 'ਲ': 'la', 'ਲ਼': 'la', 'ਵ': 'va', 'ੜ': 'ra',
+  'ਸ': 'sa', 'ਸ਼': 'sha', 'ਹ': 'ha', 'ਖ਼': 'kha', 'ਗ਼': 'gha', 'ਜ਼': 'za', 'ਫ਼': 'fa',
+  'ੲ': 'i', 'ੳ': 'u'
+};
+
+const GURMUKHI_NUKTA_MAP: Record<string, string> = {
+  'ਸ': 'sha',
+  'ਖ': 'kha',
+  'ਗ': 'gha',
+  'ਜ': 'za',
+  'ਫ': 'fa',
+  'ਲ': 'la',
+  'ਢ': 'dha',
+  'ਡ': 'ra'
 };
 
 const GURMUKHI_MATRAS: Record<string, string> = {
   'ਾ': 'aa', 'ਿ': 'i', 'ੀ': 'ee', 'ੁ': 'u', 'ੂ': 'oo',
-  'ੇ': 'e', 'ੈ': 'ai', 'ੋ': 'o', 'ੌ': 'au', 'ਂ': 'n', 'ੰ': 'n', 'ੱ': ''
+  'ੇ': 'e', 'ੈ': 'ai', 'ੋ': 'o', 'ੌ': 'au'
 };
+
+const GURMUKHI_NASALS = new Set(['\u0A01', '\u0A02', '\u0A70']); // Adak Bindi, Bindi, Tippi
 
 // Gujarati Unicode mapping [0x0A80 - 0x0AFF]
 const GUJARATI_VOWELS: Record<string, string> = {
@@ -460,14 +474,46 @@ export function romanizeIndicText(text: string): string {
 
     // Gurmukhi / Punjabi range [0x0A00, 0x0A7F]
     if (code >= 0x0A00 && code <= 0x0A7F) {
+      // Adhak (ੱ \u0A71): geminate the following consonant if present
+      if (ch === '\u0A71') {
+        const nextCh = i + 1 < len ? cleanText[i + 1] : '';
+        const nextBase = GURMUKHI_CONSONANTS[nextCh];
+        if (nextBase && nextBase.length > 0) {
+          out += nextBase[0];
+        }
+        i++;
+        continue;
+      }
+      if (GURMUKHI_NASALS.has(ch)) {
+        out += 'n';
+        i++;
+        continue;
+      }
+      if (ch === '\u0A03') {
+        out += 'h';
+        i++;
+        continue;
+      }
       if (GURMUKHI_VOWELS[ch]) {
         out += GURMUKHI_VOWELS[ch];
         i++;
         continue;
       }
-      if (GURMUKHI_CONSONANTS[ch]) {
-        const base = GURMUKHI_CONSONANTS[ch];
-        const next = i + 1 < len ? cleanText[i + 1] : '';
+
+      let curCh = ch;
+      let next = i + 1 < len ? cleanText[i + 1] : '';
+      let isGurmukhiNukta = false;
+      if (next === '\u0A3C') {
+        if (GURMUKHI_NUKTA_MAP[curCh]) {
+          curCh = GURMUKHI_NUKTA_MAP[curCh];
+          isGurmukhiNukta = true;
+        }
+        i++;
+        next = i + 1 < len ? cleanText[i + 1] : '';
+      }
+
+      const base = isGurmukhiNukta ? curCh : GURMUKHI_CONSONANTS[curCh];
+      if (base) {
         if (next && VIRAMAS.has(next)) {
           out += base.slice(0, -1);
           i += 2;
@@ -487,6 +533,9 @@ export function romanizeIndicText(text: string): string {
         i++;
         continue;
       }
+      // Skip any remaining unmapped Gurmukhi combining marks
+      i++;
+      continue;
     }
 
     // Gujarati range [0x0A80, 0x0AFF]
@@ -534,8 +583,11 @@ export function romanizeIndicText(text: string): string {
     i++;
   }
 
+  // Strip any stray Indic/combining artifacts so Romanized output is 100% clean Latin
+  const cleanedOut = out.replace(/[\u0900-\u0D7F\u25CC\u0300-\u036F]/g, '');
+
   // Capitalize beginnings of words for pleasing aesthetics
-  const result = out.replace(/\b([a-z])/g, (m) => m.toUpperCase());
+  const result = cleanedOut.replace(/\b([a-z])/g, (m) => m.toUpperCase());
 
   if (ROMANIZE_CACHE.size >= MAX_CACHE_ENTRIES) {
     const firstKey = ROMANIZE_CACHE.keys().next().value;

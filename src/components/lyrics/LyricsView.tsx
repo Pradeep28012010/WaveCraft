@@ -72,17 +72,17 @@ const LyricRow = memo(
       ? 0.16
       : 0.26;
 
-    const targetScale = isCurrent ? 1.035 : distance === 1 ? 0.985 : 0.96;
-    const targetX = isCurrent ? 8 : 0;
+    const targetScale = isCurrent ? 1.015 : distance === 1 ? 0.99 : 0.97;
+    const targetX = isCurrent ? 4 : 0;
 
     // Static lightweight optical depth class instead of per-frame JS blur rasterization
     const depthBlurClass = isCurrent
       ? 'blur-none'
       : distance === 1
-      ? 'blur-[0.3px] hover:blur-none'
+      ? 'blur-[0.25px] hover:blur-none'
       : distance === 2
-      ? 'blur-[0.8px] hover:blur-none'
-      : 'blur-[1.4px] hover:blur-none';
+      ? 'blur-[0.7px] hover:blur-none'
+      : 'blur-[1.2px] hover:blur-none';
 
     const isLongBridge = isCurrent && nextLineTime - line.time >= 6;
 
@@ -98,9 +98,9 @@ const LyricRow = memo(
             opacity: targetOpacity
           }}
           whileHover={{
-            scale: isCurrent ? 1.045 : 1.01,
-            x: isCurrent ? 10 : 4,
-            opacity: 0.96
+            scale: isCurrent ? 1.02 : 1.005,
+            x: isCurrent ? 6 : 3,
+            opacity: 0.98
           }}
           transition={{
             type: 'spring',
@@ -108,12 +108,15 @@ const LyricRow = memo(
             damping: 30,
             mass: 0.65
           }}
-          className={`group relative py-2.5 px-4 rounded-2xl cursor-pointer select-text origin-left ${depthBlurClass} ${
+          className={`group relative py-3 px-4 sm:px-5 rounded-2xl cursor-pointer select-text origin-left overflow-hidden ${depthBlurClass} ${
             isCurrent
-              ? 'bg-white/[0.09] border-0 shadow-[0_12px_32px_rgba(0,0,0,0.35)]'
+              ? 'bg-gradient-to-r from-white/[0.14] via-white/[0.06] to-white/[0.02] ring-1 ring-white/20 backdrop-blur-md shadow-[0_14px_38px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)]'
               : 'hover:bg-white/[0.04] border-0'
           }`}
         >
+          {isCurrent && (
+            <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-[var(--color-accent)] shadow-[0_0_12px_var(--color-accent)] pointer-events-none" />
+          )}
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0 flex-1">
               <p
