@@ -144,85 +144,95 @@ export default function CreatePlaylist({ isOpen, onClose, editPlaylist }: Create
       size="md"
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 text-white select-none">
-        {/* ── Liquid Glass Hero Artwork & Title Card ── */}
-        <div className="relative flex flex-col sm:flex-row items-center sm:items-start gap-4 p-4 sm:p-5 rounded-3xl liquid-glass ring-1 ring-white/10 overflow-hidden shadow-lg">
-          {/* Cover Artwork Preview */}
-          <div className="relative group flex-shrink-0">
-            <div
-              className={`w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-gradient-to-br ${
-                useCustomUrl && coverUrl ? 'bg-black' : selectedGradient
-              } ring-1 ring-white/20 flex items-center justify-center overflow-hidden shadow-[0_14px_36px_rgba(0,0,0,0.55)] transition-all`}
-            >
-              {useCustomUrl && coverUrl ? (
-                <img
-                  src={coverUrl}
-                  alt="Playlist Cover"
-                  className="w-full h-full object-cover"
-                  onError={() => setUseCustomUrl(false)}
-                />
-              ) : (
-                <div className="flex flex-col items-center justify-center p-2 text-center">
-                  <span className="text-4xl font-black text-white drop-shadow-md">
-                    {name ? name.charAt(0).toUpperCase() : '♪'}
-                  </span>
-                  <span className="text-[10px] font-bold text-white/65 tracking-widest uppercase mt-1">
-                    PLAYLIST
-                  </span>
+        {/* ── Spatial Cover Stage & Identity Split ── */}
+        <div className="relative p-5 rounded-3xl bg-gradient-to-br from-white/[0.07] via-white/[0.02] to-transparent ring-1 ring-white/15 overflow-hidden shadow-[0_24px_48px_rgba(0,0,0,0.45)]">
+          {/* Specular Top Edge */}
+          <div className="absolute inset-x-6 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/45 to-transparent pointer-events-none" />
+          {/* Ambient Artwork Color Bleed */}
+          <div
+            className={`absolute -top-12 -left-12 w-56 h-56 rounded-full bg-gradient-to-br ${selectedGradient} opacity-25 blur-3xl pointer-events-none transition-all duration-500`}
+          />
+
+          <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-stretch gap-5">
+            {/* Cover Artwork Stage */}
+            <div className="flex flex-col items-center gap-3 flex-shrink-0">
+              <div
+                className={`relative w-32 h-32 sm:w-36 sm:h-36 rounded-2xl bg-gradient-to-br ${
+                  useCustomUrl && coverUrl ? 'bg-black' : selectedGradient
+                } ring-1 ring-white/25 flex items-center justify-center overflow-hidden shadow-[0_18px_40px_rgba(0,0,0,0.65)] transition-all duration-300`}
+              >
+                {/* Glass Sheen */}
+                <div className="absolute inset-0 bg-gradient-to-tr from-black/25 via-transparent to-white/25 pointer-events-none" />
+                {useCustomUrl && coverUrl ? (
+                  <img
+                    src={coverUrl}
+                    alt="Playlist Cover"
+                    className="w-full h-full object-cover"
+                    onError={() => setUseCustomUrl(false)}
+                  />
+                ) : (
+                  <div className="relative z-10 flex flex-col items-center justify-center p-2 text-center">
+                    <span className="text-5xl font-black text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.45)]">
+                      {name ? name.charAt(0).toUpperCase() : '♪'}
+                    </span>
+                    <span className="text-[9px] font-bold text-white/75 tracking-[0.22em] uppercase mt-1.5">
+                      {tags[0] ? `#${tags[0]}` : 'MIX'}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {!useCustomUrl && (
+                <div className="flex items-center gap-1.5 p-1.5 rounded-full bg-black/30 ring-1 ring-white/10">
+                  {GRADIENT_PALETTES.map((pal) => (
+                    <button
+                      key={pal.id}
+                      type="button"
+                      onClick={() => {
+                        triggerAndroidHaptic('light');
+                        setSelectedGradient(pal.gradient);
+                      }}
+                      title={pal.label}
+                      className={`w-4 h-4 rounded-full bg-gradient-to-br ${pal.gradient} transition-all cursor-pointer ${
+                        selectedGradient === pal.gradient
+                          ? 'ring-2 ring-white scale-115 shadow-md'
+                          : 'opacity-65 hover:opacity-100 hover:scale-110'
+                      }`}
+                    />
+                  ))}
                 </div>
               )}
             </div>
 
-            {/* Subtle Gradient Swatch Dots */}
-            {!useCustomUrl && (
-              <div className="flex items-center justify-center gap-2 mt-2.5">
-                {GRADIENT_PALETTES.map((pal) => (
-                  <button
-                    key={pal.id}
-                    type="button"
-                    onClick={() => {
-                      triggerAndroidHaptic('light');
-                      setSelectedGradient(pal.gradient);
-                    }}
-                    title={pal.label}
-                    className={`w-4.5 h-4.5 rounded-full bg-gradient-to-br ${pal.gradient} transition-transform cursor-pointer ${
-                      selectedGradient === pal.gradient
-                        ? 'ring-2 ring-white scale-125 shadow-md'
-                        : 'opacity-70 hover:opacity-100 hover:scale-110'
-                    }`}
-                  />
-                ))}
+            {/* Title & Description */}
+            <div className="flex flex-col justify-center gap-3 flex-1 w-full min-w-0">
+              <div className="p-3.5 rounded-2xl bg-black/25 ring-1 ring-white/10 focus-within:ring-white/30 transition-all">
+                <label className="block text-[10px] font-bold uppercase tracking-widest text-white/45 mb-1">
+                  Title <span className="text-rose-400">*</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder="Midnight Resonance..."
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full bg-transparent text-base sm:text-lg text-white font-black tracking-tight placeholder:text-white/25 focus:outline-none"
+                  required
+                  autoFocus
+                />
               </div>
-            )}
-          </div>
 
-          {/* Title & Description Fields */}
-          <div className="flex flex-col gap-3 flex-1 w-full min-w-0">
-            <div>
-              <label className="block text-[10px] font-bold uppercase tracking-widest text-white/55 mb-1.5">
-                Playlist Name <span className="text-rose-400">*</span>
-              </label>
-              <input
-                type="text"
-                placeholder="Give your playlist a title..."
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-2xl bg-black/25 hover:bg-black/35 focus:bg-black/45 ring-1 ring-white/10 focus:ring-cyan-400/70 text-sm text-white font-semibold placeholder:text-white/35 focus:outline-none transition-all shadow-inner"
-                required
-                autoFocus
-              />
-            </div>
-
-            <div>
-              <label className="block text-[10px] font-bold uppercase tracking-widest text-white/55 mb-1.5">
-                Description
-              </label>
-              <textarea
-                placeholder="Add an optional description or vibe..."
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                rows={2}
-                className="w-full p-3 rounded-2xl bg-black/25 hover:bg-black/35 focus:bg-black/45 ring-1 ring-white/10 focus:ring-cyan-400/70 text-xs text-white placeholder:text-white/35 focus:outline-none transition-all resize-none shadow-inner"
-              />
+              <div className="p-3.5 rounded-2xl bg-black/25 ring-1 ring-white/10 focus-within:ring-white/30 transition-all flex-1">
+                <label className="block text-[10px] font-bold uppercase tracking-widest text-white/45 mb-1">
+                  Liner Notes
+                </label>
+                <textarea
+                  placeholder="Describe the mood, tempo, or story behind this mix..."
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  rows={2}
+                  className="w-full bg-transparent text-xs text-white/90 placeholder:text-white/30 focus:outline-none resize-none leading-relaxed"
+                />
+              </div>
             </div>
           </div>
         </div>

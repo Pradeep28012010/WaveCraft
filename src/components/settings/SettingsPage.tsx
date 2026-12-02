@@ -405,127 +405,139 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto pt-4 pb-48 sm:pb-32 px-3 sm:px-6 flex flex-col gap-6 text-white select-none">
+    <div className="w-full max-w-6xl mx-auto pt-4 pb-48 sm:pb-32 px-3 sm:px-6 flex flex-col gap-6 text-white select-none">
       {/* ===================================================================== */}
-      {/* EDITORIAL LIQUID GLASS HERO & SEARCH BAR                              */}
+      {/* STUDIO CONTROL CENTER — COMPACT COMMAND DECK                          */}
       {/* ===================================================================== */}
-      <div className="relative rounded-3xl liquid-glass ring-1 ring-white/10 p-5 sm:p-6 overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.45)] flex flex-col gap-5">
+      <div className="relative rounded-3xl bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent ring-1 ring-white/15 p-5 sm:p-6 overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.5)]">
+        {/* Specular Top Rim */}
+        <div className="absolute inset-x-8 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none" />
         {/* Ambient Accent Glow */}
         <div
-          className="absolute -top-24 -right-24 w-72 h-72 rounded-full opacity-25 blur-3xl pointer-events-none"
+          className="absolute -top-28 -right-20 w-80 h-80 rounded-full opacity-25 blur-3xl pointer-events-none"
           style={{ background: 'radial-gradient(circle, var(--color-accent) 0%, transparent 70%)' }}
         />
 
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="flex flex-col gap-1.5">
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/50">
-              <span className="w-2 h-2 rounded-full bg-[var(--color-accent)] shadow-[0_0_10px_var(--color-accent)]" />
-              <span>Studio Control Center</span>
+            <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-white/45">
+              <span className="w-2 h-2 rounded-full bg-[var(--color-accent)] shadow-[0_0_12px_var(--color-accent)]" />
+              <span>WaveCraft Studio Architecture</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white flex flex-wrap items-center gap-3">
-              <span>Settings & Station</span>
-              <span className="text-[11px] font-mono font-bold px-3 py-1 rounded-full bg-[var(--color-accent)]/20 ring-1 ring-[var(--color-accent)]/35 text-[var(--color-accent)]">
-                Pro Studio
-              </span>
+            <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+              Settings & Station
             </h1>
-            <p className="text-xs sm:text-sm text-white/55 max-w-2xl">
-              Fine-tune Web Audio DSP acoustics, gapless streaming, liquid glass visuals, lyrics & offline vault
+            <p className="text-xs sm:text-sm text-white/55 max-w-xl">
+              Web Audio DSP acoustics, lossless streaming, spatial visuals, live lyrics & offline vault
             </p>
           </div>
 
-          {/* Live Studio Telemetry Chips */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="px-3 py-1.5 rounded-full bg-white/[0.06] ring-1 ring-white/10 text-[11px] font-semibold text-white/85 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              <span>{settings.audioQuality === 'high' ? '320kbps AAC' : settings.audioQuality === 'medium' ? '160kbps AAC' : '96kbps Saver'}</span>
+          {/* Search + Live Telemetry Strip */}
+          <div className="flex flex-col sm:items-end gap-3 w-full lg:w-auto lg:min-w-[360px]">
+            <div className="relative w-full">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Jump to any setting (eq, crossfade, vault...)"
+                className="w-full h-11 px-4 pl-10 pr-9 rounded-2xl bg-black/35 hover:bg-black/45 focus:bg-black/55 ring-1 ring-white/15 focus:ring-[var(--color-accent)] text-white text-xs sm:text-sm outline-none transition-all placeholder:text-white/35 shadow-inner"
+              />
+              <svg className="w-4 h-4 absolute left-3.5 top-3.5 text-white/45 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-3 top-3 text-white/50 hover:text-white text-xs p-1 cursor-pointer"
+                >
+                  ✕
+                </button>
+              )}
             </div>
-            <Link
-              to="/downloads"
-              className="px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.1] ring-1 ring-white/10 text-[11px] font-semibold text-cyan-300 flex items-center gap-1.5 transition-colors"
-            >
-              <span>⚡ {offlineTracks.length} Offline</span>
-              <span className="text-white/40">•</span>
-              <span className="text-white/75">{offlineStorageLabel}</span>
-            </Link>
-            <div className="px-3 py-1.5 rounded-full bg-white/[0.06] ring-1 ring-white/10 text-[11px] font-mono text-white/65">
-              v{currentVersion}
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-2.5 py-1 rounded-full bg-white/[0.06] ring-1 ring-white/10 text-[11px] font-semibold text-white/85 flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                {settings.audioQuality === 'high' ? '320kbps AAC' : settings.audioQuality === 'medium' ? '160kbps AAC' : '96kbps Saver'}
+              </span>
+              <Link
+                to="/downloads"
+                className="px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] ring-1 ring-white/10 text-[11px] font-semibold text-cyan-300 flex items-center gap-1.5 transition-colors"
+              >
+                <span>{offlineTracks.length} Offline</span>
+                <span className="text-white/35">•</span>
+                <span className="text-white/75">{offlineStorageLabel}</span>
+              </Link>
+              <span className="px-2.5 py-1 rounded-full bg-white/[0.06] ring-1 ring-white/10 text-[11px] font-mono text-white/60">
+                v{currentVersion}
+              </span>
             </div>
           </div>
         </div>
-
-        {/* Real-time Settings Search Bar */}
-        <div className="relative z-10 w-full">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search all settings (e.g., crossfade, eq, cache, lyrics, haptics, quality)..."
-            className="w-full px-4 py-3 pl-11 pr-10 rounded-2xl bg-black/25 hover:bg-black/35 focus:bg-black/45 ring-1 ring-white/10 focus:ring-[var(--color-accent)] text-white text-xs sm:text-sm outline-none transition-all placeholder:text-white/40 shadow-inner"
-          />
-          <svg className="w-4 h-4 absolute left-4 top-3.5 text-white/45 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              className="absolute right-3.5 top-3 text-white/50 hover:text-white text-xs p-1 cursor-pointer"
-            >
-              ✕
-            </button>
-          )}
-        </div>
-
-        {/* Single-Row Horizontal Category Filter Capsule */}
-        <div className="relative z-10 flex flex-nowrap items-center gap-1.5 p-1.5 rounded-2xl bg-black/25 ring-1 ring-white/10 overflow-x-auto no-scrollbar">
-          <LayoutGroup id="settings-category-tabs">
-            {[
-              { id: 'all', label: 'All Settings' },
-              { id: 'eq', label: '10-Band EQ & DSP' },
-              { id: 'streaming', label: 'Audio & Playback' },
-              { id: 'appearance', label: 'Liquid Glass' },
-              { id: 'lyrics', label: 'Live Lyrics' },
-              { id: 'controls', label: 'Gestures & Haptics' },
-              { id: 'storage', label: 'Storage & Vault' },
-              { id: 'about', label: 'Updates & About' }
-            ].map((cat) => {
-              const isActive = activeCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => {
-                    triggerAndroidHaptic('light');
-                    setActiveCategory(cat.id as SettingsCategory);
-                  }}
-                  className="relative h-8 px-3.5 inline-flex items-center justify-center rounded-xl text-xs font-bold whitespace-nowrap flex-shrink-0 cursor-pointer select-none"
-                >
-                  {isActive && (
-                    <motion.div
-                      layoutId="settings-category-pill"
-                      transition={{
-                        type: 'spring',
-                        stiffness: 480,
-                        damping: 38,
-                        mass: 0.52
-                      }}
-                      className="absolute inset-0 rounded-xl liquid-sliding-pill -z-0 pointer-events-none"
-                    />
-                  )}
-                  <span
-                    className={`relative z-10 transition-colors duration-150 ${
-                      isActive ? 'text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]' : 'text-white/60 hover:text-white'
-                    }`}
-                  >
-                    {cat.label}
-                  </span>
-                </button>
-              );
-            })}
-          </LayoutGroup>
-        </div>
       </div>
+
+      {/* ===================================================================== */}
+      {/* DESKTOP STICKY SIDE RAIL + CONTENT STAGE                              */}
+      {/* ===================================================================== */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Category Rail: Horizontal Capsule on Mobile, Sticky Vertical Rail on Desktop */}
+        <aside className="lg:col-span-3 lg:sticky lg:top-20">
+          <div className="flex lg:flex-col flex-nowrap items-stretch gap-1 p-1.5 lg:p-2 rounded-2xl lg:rounded-3xl bg-white/[0.03] ring-1 ring-white/10 overflow-x-auto lg:overflow-visible no-scrollbar backdrop-blur-2xl">
+            <LayoutGroup id="settings-category-tabs">
+              {[
+                { id: 'all', label: 'All Settings' },
+                { id: 'eq', label: '10-Band EQ & DSP' },
+                { id: 'streaming', label: 'Audio & Playback' },
+                { id: 'appearance', label: 'Liquid Glass' },
+                { id: 'lyrics', label: 'Live Lyrics' },
+                { id: 'controls', label: 'Gestures & Haptics' },
+                { id: 'storage', label: 'Storage & Vault' },
+                { id: 'about', label: 'Updates & About' }
+              ].map((cat) => {
+                const isActive = activeCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      triggerAndroidHaptic('light');
+                      setActiveCategory(cat.id as SettingsCategory);
+                    }}
+                    className="relative h-9 lg:h-10 px-3.5 lg:px-4 inline-flex items-center justify-center lg:justify-between rounded-xl text-xs font-bold whitespace-nowrap flex-shrink-0 cursor-pointer select-none"
+                  >
+                    {isActive && (
+                      <motion.div
+                        layoutId="settings-category-pill"
+                        transition={{
+                          type: 'spring',
+                          stiffness: 480,
+                          damping: 38,
+                          mass: 0.52
+                        }}
+                        className="absolute inset-0 rounded-xl liquid-sliding-pill -z-0 pointer-events-none"
+                      />
+                    )}
+                    <span
+                      className={`relative z-10 transition-colors duration-150 ${
+                        isActive ? 'text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]' : 'text-white/60 hover:text-white'
+                      }`}
+                    >
+                      {cat.label}
+                    </span>
+                    {isActive && (
+                      <span className="hidden lg:inline-block relative z-10 w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_8px_#fff]" />
+                    )}
+                  </button>
+                );
+              })}
+            </LayoutGroup>
+          </div>
+        </aside>
+
+        {/* Main Settings Stage */}
+        <div className="lg:col-span-9 flex flex-col gap-6 min-w-0">
 
       {/* ===================================================================== */}
       {/* 1. 10-BAND REAL-TIME STUDIO EQUALIZER & DSP                           */}
@@ -1698,6 +1710,8 @@ export default function SettingsPage() {
           </div>
         </section>
       )}
+        </div>
+      </div>
 
       {/* Custom Liquid Glass Clear All Data Modal */}
       <GlassModal

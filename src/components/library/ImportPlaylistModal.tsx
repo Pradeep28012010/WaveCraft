@@ -534,45 +534,57 @@ export default function ImportPlaylistModal({
       title="Universal Playlist Importer"
     >
       <div className="flex flex-col gap-4 text-white select-none">
-        {/* ── Liquid Glass Connection Pipeline Banner ── */}
-        <div className="p-3.5 sm:p-4 rounded-3xl liquid-glass ring-1 ring-white/10 flex items-center justify-between gap-2 sm:gap-3 overflow-hidden relative shadow-lg">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-            <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-base sm:text-lg flex-shrink-0 transition-all ${
-              detectedPlatform
-                ? `${detectedPlatform.bgColor} border ${detectedPlatform.borderColor} shadow-md`
-                : 'bg-white/10 ring-1 ring-white/15'
-            }`}>
-              {detectedPlatform ? detectedPlatform.icon : '🌐'}
+        {/* ── Minimalist Signal-Bridge Header with Liquid Light Beam ── */}
+        <div className="relative p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-white/[0.06] via-white/[0.02] to-transparent ring-1 ring-white/15 overflow-hidden shadow-[0_20px_44px_rgba(0,0,0,0.45)]">
+          <div className="absolute inset-x-6 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none" />
+          <div className="relative z-10 flex items-center justify-between gap-3">
+            {/* Source Node */}
+            <div className="flex items-center gap-3 min-w-0">
+              <div
+                className={`w-11 h-11 rounded-2xl flex items-center justify-center text-lg flex-shrink-0 transition-all duration-300 ${
+                  detectedPlatform
+                    ? `${detectedPlatform.bgColor} border ${detectedPlatform.borderColor} shadow-lg`
+                    : 'bg-white/[0.08] ring-1 ring-white/15'
+                }`}
+              >
+                {detectedPlatform ? detectedPlatform.icon : '🌐'}
+              </div>
+              <div className="min-w-0">
+                <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/45 block">
+                  Source
+                </span>
+                <span className="text-xs sm:text-sm font-black tracking-tight text-white truncate block">
+                  {detectedPlatform ? detectedPlatform.name : 'Spotify • YouTube • Apple'}
+                </span>
+              </div>
             </div>
-            <div className="min-w-0 flex-1">
-              <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-white/50 block">
-                SOURCE STREAM
-              </span>
-              <span className="text-xs sm:text-sm font-bold text-white truncate block">
-                {detectedPlatform ? detectedPlatform.name : 'Spotify • YouTube • Apple'}
-              </span>
-            </div>
-          </div>
 
-          <div className="hidden xs:flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-full bg-black/35 ring-1 ring-white/10 flex-shrink-0 shadow-inner">
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-            <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-cyan-300">
-              <span className="hidden sm:inline">Lossless </span>320k Matcher
-            </span>
-            <span className="text-white/40 text-xs">⟶</span>
-          </div>
-
-          <div className="flex items-center gap-2.5 sm:gap-3 flex-shrink-0">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-[var(--color-accent)] to-purple-600 ring-1 ring-white/25 flex items-center justify-center text-white flex-shrink-0 shadow-lg">
-              <span className="text-sm font-black">W</span>
+            {/* Animated Signal Bridge */}
+            <div className="hidden sm:flex items-center flex-1 max-w-[200px] mx-2 relative">
+              <div className="w-full h-[2px] rounded-full bg-white/10 overflow-hidden relative">
+                <div className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-cyan-400 to-transparent animate-pulse" />
+              </div>
+              <span className="mx-2 px-2.5 py-0.5 rounded-full bg-black/50 ring-1 ring-cyan-400/30 text-[9px] font-black uppercase tracking-widest text-cyan-300 whitespace-nowrap shadow-inner">
+                320k Sync
+              </span>
+              <div className="w-full h-[2px] rounded-full bg-white/10 overflow-hidden relative">
+                <div className="absolute inset-y-0 right-0 w-1/2 bg-gradient-to-r from-transparent via-[var(--color-accent)] to-transparent animate-pulse" />
+              </div>
             </div>
-            <div className="min-w-0 hidden sm:block">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-accent)] block">
-                WAVECRAFT
-              </span>
-              <span className="text-xs font-bold text-white truncate block">
-                Library HD
-              </span>
+
+            {/* Destination Node */}
+            <div className="flex items-center gap-3 flex-shrink-0">
+              <div className="min-w-0 hidden sm:block text-right">
+                <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--color-accent)] block">
+                  WaveCraft
+                </span>
+                <span className="text-xs sm:text-sm font-black tracking-tight text-white block">
+                  Lossless Vault
+                </span>
+              </div>
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[var(--color-accent)] to-purple-600 ring-1 ring-white/25 flex items-center justify-center text-white flex-shrink-0 shadow-[0_8px_24px_rgba(250,45,72,0.35)]">
+                <span className="text-sm font-black">W</span>
+              </div>
             </div>
           </div>
         </div>
