@@ -95,6 +95,18 @@ export function decryptSaavnMediaUrl(enc) {
 const LABEL_CHANNEL_REGEX =
   /(?:t-series|aditya|sony|zee|saregama|think|lahari|junglee|tips|yrf|mythri|hombale|vevo|speed|white\s*hill|records|films|movies|music|media|studios|entertainment|international|audio|series|channel|official|ap\s*international)/i;
 
+const LANG_TAG_REGEX =
+  /\b(telugu|tamil|hindi|malayalam|kannada|punjabi|bengali|marathi|gujarati|bhojpuri|odia|assamese|english|korean|japanese|spanish)\b/i;
+
+function extractLanguageTag(...parts) {
+  for (const p of parts) {
+    if (!p) continue;
+    const m = String(p).match(LANG_TAG_REGEX);
+    if (m && m[1]) return m[1].toLowerCase();
+  }
+  return null;
+}
+
 export function isStrictSaavnMatch(
   targetTitle,
   targetArtist,
@@ -126,6 +138,13 @@ export function isStrictSaavnMatch(
   const isTargetInst = BGM_REGEX.test(normTarget) || BGM_REGEX.test(rawTarget);
   const isCandInst = BGM_REGEX.test(candFull);
   if (!isTargetInst && isCandInst) {
+    return false;
+  }
+
+  // Reject explicit language mismatch (e.g. target is Telugu, candidate is Hindi/Tamil)
+  const targetLang = extractLanguageTag(rawTarget, normTarget, targetArtist);
+  const candLang = extractLanguageTag(candFull);
+  if (targetLang && candLang && targetLang !== candLang) {
     return false;
   }
 
@@ -348,7 +367,11 @@ export function cleanTrackQuery(title, artist) {
     .replace(/\s+/g, ' ')
     .trim();
 
+  const targetLang = extractLanguageTag(title, artist);
   const querySet = new Set();
+  if (targetLang && cleanSongCore) {
+    querySet.add(`${cleanSongCore} ${targetLang} ${cleanArtistCore}`.trim());
+  }
   if (cleanArtistCore && cleanSongCore && !LABEL_CHANNEL_REGEX.test(cleanArtistCore)) {
     querySet.add(`${cleanSongCore} ${cleanArtistCore}`.trim());
     querySet.add(`${cleanArtistCore} ${cleanSongCore}`.trim());
@@ -416,6 +439,7 @@ export async function resolveDirectAudioStream(title, artist, clientIp = '103.21
       ? clientIp
       : '103.212.156.1';
 
+  const targetLang = extractLanguageTag(title, artist);
   const relaxedCandidates = [];
   const queryPromises = topQueries.map(async (q) => {
     try {
@@ -436,20 +460,40 @@ export async function resolveDirectAudioStream(title, artist, clientIp = '103.21
         const data = await res.json();
         const results = data?.results || [];
         if (Array.isArray(results) && results.length > 0) {
+          const strictMatches = [];
           for (const item of results) {
             const enc = item?.more_info?.encrypted_media_url;
             if (!enc) continue;
             const directUrl = decryptSaavnMediaUrl(enc);
             if (!directUrl || !directUrl.startsWith('https://')) continue;
             if (isStrictSaavnMatch(songName, detectedArtist || cleanArtist, item.title, item.subtitle, title)) {
-              return {
-                audioUrl: directUrl,
-                quality: '320kbps Studio AAC',
-                title: item.title,
-                artist: item.subtitle
-              };
+              const itemLang = (item.language || '').toLowerCase();
+              const itemMetaLang = extractLanguageTag(item.title, item.subtitle, item.more_info?.album);
+              let score = 0;
+              if (targetLang) {
+                if (itemLang === targetLang || itemMetaLang === targetLang) score += 200;
+                else if ((itemLang && itemLang !== targetLang) || (itemMetaLang && itemMetaLang !== targetLang)) score -= 200;
+              }
+              const plays = parseInt(item.play_count || '0', 10) || 0;
+              score += Math.min(50, Math.log10(Math.max(1, plays)) * 5);
+              strictMatches.push({
+                score,
+                match: {
+                  audioUrl: directUrl,
+                  quality: '320kbps Studio AAC',
+                  title: item.title,
+                  artist: item.subtitle
+                }
+              });
+            } else {
+              relaxedCandidates.push({ item, directUrl });
             }
-            relaxedCandidates.push({ item, directUrl });
+          }
+          if (strictMatches.length > 0) {
+            strictMatches.sort((a, b) => b.score - a.score);
+            if (strictMatches[0].score > -100) {
+              return strictMatches[0].match;
+            }
           }
         }
       }
@@ -473,6 +517,11 @@ export async function resolveDirectAudioStream(title, artist, clientIp = '103.21
   for (const { item, directUrl } of relaxedCandidates) {
     const candText = `${item.title || ''} ${item.subtitle || ''}`.toLowerCase();
     if (!targetIsBgm && BGM_RE.test(candText)) continue;
+    const itemLang = (item.language || '').toLowerCase();
+    const itemMetaLang = extractLanguageTag(item.title, item.subtitle, item.more_info?.album);
+    if (targetLang && ((itemLang && itemLang !== targetLang) || (itemMetaLang && itemMetaLang !== targetLang))) {
+      continue;
+    }
     const candTitleClean = (item.title || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
     const matchedWords = targetWords.filter((w) => candTitleClean.includes(w));
     if (matchedWords.length >= 1 && (targetWords.length <= 2 || matchedWords.length >= 2 || candText.includes((detectedArtist || '').toLowerCase().split(' ')[0] || '___'))) {

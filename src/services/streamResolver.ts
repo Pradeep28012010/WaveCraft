@@ -21,6 +21,18 @@ export function getCachedDirectAudio(title: string, artist: string, videoId?: st
 const LABEL_CHANNEL_REGEX =
   /(?:t-series|aditya|sony|zee|saregama|think|lahari|junglee|tips|yrf|mythri|hombale|vevo|speed|white\s*hill|records|films|movies|music|media|studios|entertainment|international|audio|series|channel|official|ap\s*international)/i;
 
+const LANG_TAG_REGEX =
+  /\b(telugu|tamil|hindi|malayalam|kannada|punjabi|bengali|marathi|gujarati|bhojpuri|odia|assamese|english|korean|japanese|spanish)\b/i;
+
+function extractLanguageTag(...parts: Array<string | undefined>): string | null {
+  for (const p of parts) {
+    if (!p) continue;
+    const m = p.match(LANG_TAG_REGEX);
+    if (m && m[1]) return m[1].toLowerCase();
+  }
+  return null;
+}
+
 export interface CleanQueryDetails {
   cleanTitle: string;
   cleanArtist: string;
@@ -189,6 +201,13 @@ export function isStrictSaavnMatch(
   const isTargetInst = BGM_REGEX.test(normTarget) || BGM_REGEX.test(rawTarget);
   const isCandInst = BGM_REGEX.test(normCand);
   if (!isTargetInst && isCandInst) {
+    return false;
+  }
+
+  // Reject explicit language mismatch (e.g. Telugu vs Hindi/Tamil)
+  const targetLang = extractLanguageTag(rawTarget, normTarget, _targetArtist);
+  const candLang = extractLanguageTag(normCand, candSub);
+  if (targetLang && candLang && targetLang !== candLang) {
     return false;
   }
 
