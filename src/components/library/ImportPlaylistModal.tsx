@@ -1,7 +1,8 @@
 import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import GlassModal from '../ui/GlassModal';
+import { LiquidTabBar } from '../ui/LiquidTabBar';
 import { useLibraryStore, normalizeQueryFingerprint } from '../../stores/libraryStore';
 import { searchTracks } from '../../services/youtube';
 import { parseM3U8String, parseJSONPlaylistString, type ParsedPlaylistFile } from '../../utils/playlistExport';
@@ -589,52 +590,22 @@ export default function ImportPlaylistModal({
           </div>
         </div>
 
-        {/* ── Single-Line Liquid Glass Segmented Control ── */}
-        <LayoutGroup id="import-modal-tabs">
-          <div className="flex items-center p-1.5 rounded-2xl bg-black/25 ring-1 ring-white/15 relative gap-1">
-            {MODES.map((m) => {
-              const isActive = mode === m.id;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => {
-                    triggerAndroidHaptic('light');
-                    setMode(m.id);
-                    setErrorMsg('');
-                  }}
-                  className={`relative flex-1 py-2 px-1.5 sm:px-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 z-10 min-w-0 ${
-                    isActive ? 'text-white' : 'text-white/60 hover:text-white'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.div
-                      layoutId="import-modal-tab-pill"
-                      layout
-                      initial={false}
-                      transition={{ type: 'spring', stiffness: 460, damping: 36, mass: 0.5 }}
-                      className={`absolute inset-0 rounded-xl pointer-events-none ${
-                        m.id === 'live'
-                          ? 'liquid-sliding-pill-emerald'
-                          : 'liquid-sliding-pill'
-                      }`}
-                    />
-                  )}
-                  {m.dot && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse flex-shrink-0 relative z-10" />
-                  )}
-                  <span className="relative z-10 flex items-center gap-1 min-w-0">
-                    <span className="text-xs flex-shrink-0">{m.icon}</span>
-                    <span className="text-[11px] sm:text-xs font-bold truncate">
-                      <span className="hidden sm:inline">{m.label}</span>
-                      <span className="sm:hidden">{m.shortLabel}</span>
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </LayoutGroup>
+        {/* ── Pure-Horizontal 120fps Liquid Glass Segmented Control ── */}
+        <LiquidTabBar
+          tabs={MODES.map((m) => ({
+            id: m.id,
+            label: m.label,
+            shortLabel: m.shortLabel,
+            icon: m.icon,
+            dot: m.dot,
+            pillClassName: m.id === 'live' ? 'liquid-sliding-pill-emerald' : 'liquid-sliding-pill'
+          }))}
+          activeId={mode}
+          onChange={(nextMode) => {
+            setMode(nextMode);
+            setErrorMsg('');
+          }}
+        />
 
         {/* ── Mode Info Card ── */}
         <AnimatePresence mode="wait">

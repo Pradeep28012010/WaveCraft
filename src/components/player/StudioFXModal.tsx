@@ -21,6 +21,7 @@ import {
 import InteractiveEQ from './InteractiveEQ';
 import { triggerAndroidHaptic } from '../../services/nativeAndroid';
 import { LiquidGlassToggle } from '../ui/LiquidGlassToggle';
+import { LiquidTabBar } from '../ui/LiquidTabBar';
 
 type StudioTab = 'eq' | 'spatial' | 'mastering' | 'atmosphere' | 'ambient';
 
@@ -691,18 +692,26 @@ function StudioFXModalContent({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div onPointerDown={unlockAudioEngine} className="flex flex-col h-full max-h-[92vh] sm:max-h-[86vh] overflow-hidden select-none">
+    <div onPointerDown={unlockAudioEngine} className="relative flex flex-col h-full max-h-[92vh] sm:max-h-[86vh] overflow-hidden select-none">
+      {/* Ambient DSP Glow */}
+      <div
+        aria-hidden="true"
+        className="absolute -top-20 left-1/2 -translate-x-1/2 w-96 h-40 rounded-full bg-gradient-to-r from-[var(--color-accent)] via-purple-500 to-cyan-400 opacity-15 blur-3xl pointer-events-none"
+      />
+      {/* Top Specular Liquid Glass Edge Refraction */}
+      <div className="absolute inset-x-12 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/55 to-transparent pointer-events-none z-20" />
+
       {/* iOS Drag Handle */}
       <div
-        className="w-10 h-1.5 rounded-full bg-white/20 mx-auto mt-2.5 sm:hidden flex-shrink-0 cursor-pointer active:opacity-60"
+        className="w-10 h-1.5 rounded-full bg-white/25 mx-auto mt-2.5 sm:hidden flex-shrink-0 cursor-pointer active:opacity-60"
         onClick={onClose}
         title="Tap to close"
       />
 
-      {/* ── Top Apple Floating Window Header ── */}
-      <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-4 border-b border-white/[0.08] flex-shrink-0 bg-white/[0.02]">
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[var(--color-accent)] via-purple-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/25 text-white flex-shrink-0">
+      {/* ── Top Liquid Glass Pro Audio Console Header ── */}
+      <div className="relative z-10 flex items-center justify-between gap-2 px-4 sm:px-6 py-4 border-b border-white/[0.08] flex-shrink-0">
+        <div className="flex items-center gap-3.5 min-w-0 flex-1">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[var(--color-accent)] via-purple-600 to-cyan-500 ring-1 ring-white/25 flex items-center justify-center shadow-[0_10px_28px_rgba(250,45,72,0.3)] text-white flex-shrink-0">
             <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <line x1="4" y1="21" x2="4" y2="14" />
               <line x1="4" y1="10" x2="4" y2="3" />
@@ -717,9 +726,9 @@ function StudioFXModalContent({ onClose }: { onClose: () => void }) {
               <h2 id="studio-fx-modal-title" className="text-base sm:text-lg font-black tracking-tight text-white truncate">
                 Studio FX & Audio EQ
               </h2>
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/25 text-cyan-300 text-[9px] font-black tracking-wider uppercase whitespace-nowrap">
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/15 ring-1 ring-cyan-400/30 text-cyan-300 text-[9px] font-black tracking-wider uppercase whitespace-nowrap">
                 <span className={`w-1.5 h-1.5 rounded-full ${hasCustomDSP ? 'bg-cyan-400 animate-pulse' : 'bg-white/40'}`} />
-                32-Bit Lossless DSP
+                {hasCustomDSP ? 'Active DSP' : '32-Bit DSP'}
               </span>
             </div>
             <p className="text-[11px] text-white/55 font-medium truncate mt-0.5">
@@ -736,7 +745,7 @@ function StudioFXModalContent({ onClose }: { onClose: () => void }) {
                 triggerAndroidHaptic('light');
                 resetToOriginal();
               }}
-              className="px-2.5 sm:px-3 py-1.5 rounded-full border-0 glass-button text-xs font-semibold text-white/90 hover:text-white transition flex items-center gap-1 sm:gap-1.5 cursor-pointer active:scale-95 flex-shrink-0"
+              className="px-3 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.15] ring-1 ring-white/15 text-xs font-semibold text-white/90 hover:text-white transition flex items-center gap-1.5 cursor-pointer active:scale-95 flex-shrink-0"
               title="Reset all effects to flat reference audio"
             >
               <span>↺</span>
@@ -751,7 +760,7 @@ function StudioFXModalContent({ onClose }: { onClose: () => void }) {
               onClose();
             }}
             aria-label="Close Studio FX"
-            className="w-8 h-8 rounded-full glass-button border-0 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer text-xs font-bold active:scale-95 flex-shrink-0"
+            className="w-8 h-8 rounded-full bg-white/[0.08] hover:bg-white/[0.16] ring-1 ring-white/15 flex items-center justify-center text-white/75 hover:text-white transition cursor-pointer text-xs font-bold active:scale-95 flex-shrink-0"
             title="Close (Esc)"
           >
             ✕
@@ -759,57 +768,24 @@ function StudioFXModalContent({ onClose }: { onClose: () => void }) {
         </div>
       </div>
 
-      {/* ── Apple-Grade Segmented Tab Pills ── */}
-      <div className="px-3 sm:px-5 pt-3 pb-1 flex-shrink-0">
-        <div className="flex items-center p-1 rounded-2xl liquid-glass bg-white/[0.04] border-0 relative gap-0.5 sm:gap-1">
-          {[
-            { id: 'eq', label: '10-Band EQ', shortLabel: 'EQ', icon: '📊' },
-            { id: 'spatial', label: 'Spatial Audio', shortLabel: 'Spatial', icon: '🪐' },
-            { id: 'mastering', label: 'Analog Master', shortLabel: 'Master', icon: '🎚️' },
+      {/* ── Pure-Horizontal 120fps Liquid Glass Segmented Tab Bar ── */}
+      <div className="relative z-10 px-3 sm:px-5 pt-3 pb-1 flex-shrink-0">
+        <LiquidTabBar
+          tabs={[
+            { id: 'eq' as StudioTab, label: '10-Band EQ', shortLabel: 'EQ', icon: '📊' },
+            { id: 'spatial' as StudioTab, label: 'Spatial Audio', shortLabel: 'Spatial', icon: '🪐' },
+            { id: 'mastering' as StudioTab, label: 'Analog Master', shortLabel: 'Master', icon: '🎚️' },
             {
-              id: 'atmosphere',
+              id: 'atmosphere' as StudioTab,
               label: 'Atmosphere',
               shortLabel: 'Ambiance',
               icon: '🌧️',
               badge: activeAmbientCount > 0 ? `${activeAmbientCount}` : sleepActive ? '🌙' : null
             }
-          ].map((tab) => {
-            const isActive = activeTab === tab.id || (tab.id === 'atmosphere' && activeTab === 'ambient');
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  triggerAndroidHaptic('light');
-                  setActiveTab(tab.id as StudioTab);
-                }}
-                className={`relative flex-1 py-1.5 px-1 sm:px-2 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer z-10 min-w-0 select-none ${
-                  isActive ? 'text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]' : 'text-white/60 hover:text-white'
-                }`}
-              >
-                {isActive && (
-                  <motion.div
-                    layoutId="studio-fx-liquid-glass-tab-pill"
-                    layout="position"
-                    initial={false}
-                    transition={{ type: 'spring', stiffness: 450, damping: 34, mass: 0.5 }}
-                    className="absolute inset-0 rounded-xl liquid-sliding-pill pointer-events-none -z-0"
-                  />
-                )}
-                <span className="relative z-10 text-xs flex-shrink-0">{tab.icon}</span>
-                <span className="relative z-10 text-[11px] sm:text-xs font-bold truncate">
-                  <span className="hidden sm:inline">{tab.label}</span>
-                  <span className="sm:hidden">{tab.shortLabel}</span>
-                </span>
-                {tab.badge && (
-                  <span className="relative z-10 px-1.5 py-0.2 rounded-full text-[9px] font-black bg-cyan-400 text-black">
-                    {tab.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+          ]}
+          activeId={activeTab === 'ambient' ? 'atmosphere' : activeTab}
+          onChange={(tabId) => setActiveTab(tabId)}
+        />
       </div>
 
       {/* ── Scrollable Tab Content ── */}
@@ -1681,7 +1657,7 @@ export default function StudioFXModal() {
         aria-modal="true"
         aria-labelledby="studio-fx-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className={`relative z-10 w-full max-w-3xl max-h-[92vh] sm:max-h-[88vh] flex flex-col rounded-t-[32px] sm:rounded-[28px] liquid-glass bg-[#080812]/94 backdrop-blur-3xl text-white shadow-[0_32px_100px_rgba(0,0,0,0.85),0_0_60px_rgba(6,182,212,0.14)] overflow-hidden ring-1 ring-white/12 pb-[max(env(safe-area-inset-bottom,0px),0px)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`relative z-10 w-full max-w-3xl max-h-[92vh] sm:max-h-[88vh] flex flex-col rounded-t-[32px] sm:rounded-[28px] modal-glass-panel backdrop-blur-3xl backdrop-saturate-200 text-white overflow-hidden pb-[max(env(safe-area-inset-bottom,0px),0px)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           isVisible
             ? 'opacity-100 scale-100 translate-y-0 filter-none pointer-events-auto'
             : 'opacity-0 scale-95 translate-y-4 blur-[10px] pointer-events-none'
