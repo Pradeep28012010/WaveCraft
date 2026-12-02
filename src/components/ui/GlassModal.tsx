@@ -58,8 +58,10 @@ const GlassModal = ({ isOpen, onClose, title, children, size = 'md' }: GlassModa
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={MODAL_TRANSITION}
             onClick={(e) => e.stopPropagation()}
-            className={`relative z-10 pointer-events-auto ${widthClass} max-h-[90vh] flex flex-col overflow-hidden p-6 sm:p-7 modal-glass-panel backdrop-blur-2xl backdrop-saturate-150`}
+            className={`relative z-10 pointer-events-auto ${widthClass} max-h-[90vh] flex flex-col overflow-hidden p-6 sm:p-7 modal-glass-panel backdrop-blur-3xl backdrop-saturate-200`}
           >
+            {/* Top Specular Liquid Glass Edge Refraction */}
+            <div className="absolute inset-x-10 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/55 to-transparent pointer-events-none" />
             {title && (
               <div className="flex items-center justify-between gap-3 pb-3.5 mb-3.5 border-0 flex-shrink-0">
                 <h2 className="text-base sm:text-lg font-extrabold text-white tracking-tight truncate">
