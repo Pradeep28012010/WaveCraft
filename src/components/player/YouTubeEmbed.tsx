@@ -2010,7 +2010,7 @@ export default function YouTubeEmbed() {
         typeof navigator !== 'undefined' &&
         /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
       const directAudioPromise = resolveDirectAudio(track.title, track.artist, track.duration, effectiveYtId);
-      const fastRaceTimeout = new Promise<null>((res) => setTimeout(() => res(null), isMobileClient ? 1200 : 450));
+      const fastRaceTimeout = new Promise<null>((res) => setTimeout(() => res(null), isMobileClient ? 1800 : 450));
 
       Promise.race([directAudioPromise, fastRaceTimeout])
         .then((directUrl) => {

@@ -408,14 +408,14 @@ export async function resolveDirectAudio(
     const primaryEndpoint = apiUrl(`/api/music?${apiQuery.toString()}`);
     let res: Response | null = await fetch(primaryEndpoint, {
       headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(2800)
+      signal: AbortSignal.timeout(8500)
     }).catch(() => null);
 
     // Fallback to direct PROD_API_ORIGIN if relative endpoint failed on native/Capacitor
     if (!res?.ok && !primaryEndpoint.startsWith('http')) {
       res = await fetch(`${PROD_API_ORIGIN}/api/music?${apiQuery.toString()}`, {
         headers: { Accept: 'application/json' },
-        signal: AbortSignal.timeout(2800)
+        signal: AbortSignal.timeout(8500)
       }).catch(() => null);
     }
 
