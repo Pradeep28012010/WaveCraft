@@ -407,6 +407,32 @@ export default async function handler(req, res) {
             };
           }
         }
+
+        // If primary videoId failed (e.g. LOGIN_REQUIRED on a specific upload), try alternate YouTube uploads
+        if (!streamData?.audioUrl && title) {
+          try {
+            const altMatches = await fetchYouTubeSearch(`${title} ${artist} audio`.trim(), 5);
+            const altIds = (altMatches || [])
+              .map((m) => m?.youtubeId)
+              .filter((id) => id && id !== targetVideoId)
+              .slice(0, 3);
+            for (const altId of altIds) {
+              const altStream = await resolveYouTubeAudioStream(altId);
+              if (altStream?.audioUrl) {
+                const proxiedUrl = altStream.audioUrl.startsWith('/api/music?action=proxy-stream')
+                  ? altStream.audioUrl
+                  : `/api/music?action=proxy-stream&url=${encodeURIComponent(altStream.audioUrl)}`;
+                streamData = {
+                  audioUrl: proxiedUrl,
+                  quality: altStream.quality || '160kbps YouTube Studio',
+                  title: altStream.title || title,
+                  artist: altStream.artist || artist
+                };
+                break;
+              }
+            }
+          } catch {}
+        }
       }
 
       if (streamData?.audioUrl) {

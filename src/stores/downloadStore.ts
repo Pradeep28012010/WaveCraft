@@ -124,6 +124,7 @@ export const useDownloadStore = create<DownloadStore>((set, get) => ({
 
     let completed = alreadyOfflineCount;
     let failed = 0;
+    const failedTracks: Track[] = [];
     const concurrency = 2;
     let queueIdx = 0;
 
@@ -160,10 +161,12 @@ export const useDownloadStore = create<DownloadStore>((set, get) => ({
           if (ok) {
             completed++;
           } else {
+            failedTracks.push(track);
             failed++;
           }
         } catch {
           if (jobControl.cancelled || activeJobControl !== jobControl) break;
+          failedTracks.push(track);
           failed++;
         }
 
@@ -186,6 +189,39 @@ export const useDownloadStore = create<DownloadStore>((set, get) => ({
     );
 
     await Promise.all(workers);
+
+    // Automatic single-pass sequential retry for any transient failures during batch concurrency
+    if (failedTracks.length > 0 && !jobControl.cancelled && activeJobControl === jobControl) {
+      for (const retryTrack of failedTracks) {
+        if (jobControl.cancelled || activeJobControl !== jobControl) break;
+        set((s) => {
+          if (activeJobControl !== jobControl || !s.activeJob || s.activeJob.id !== id) return s;
+          return {
+            activeJob: {
+              ...s.activeJob,
+              currentTrackTitle: `Retrying ${retryTrack.title}`
+            }
+          };
+        });
+        try {
+          const ok = await saveTrackOffline(retryTrack, 'manual');
+          if (ok) {
+            completed++;
+            failed = Math.max(0, failed - 1);
+            set((s) => {
+              if (activeJobControl !== jobControl || !s.activeJob || s.activeJob.id !== id) return s;
+              return {
+                activeJob: {
+                  ...s.activeJob,
+                  completed,
+                  failed
+                }
+              };
+            });
+          }
+        } catch {}
+      }
+    }
 
     const isCancelled = jobControl.cancelled;
     const isOwner = activeJobControl === jobControl;

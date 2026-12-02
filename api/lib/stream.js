@@ -416,6 +416,7 @@ export async function resolveDirectAudioStream(title, artist, clientIp = '103.21
       ? clientIp
       : '103.212.156.1';
 
+  const relaxedCandidates = [];
   const queryPromises = topQueries.map(async (q) => {
     try {
       const saavnUrl = `https://www.jiosaavn.com/api.php?__call=search.getResults&_format=json&_marker=0&api_version=4&ctx=web6dot0&p=1&n=5&q=${encodeURIComponent(q)}`;
@@ -436,21 +437,19 @@ export async function resolveDirectAudioStream(title, artist, clientIp = '103.21
         const results = data?.results || [];
         if (Array.isArray(results) && results.length > 0) {
           for (const item of results) {
-            if (!isStrictSaavnMatch(songName, detectedArtist || cleanArtist, item.title, item.subtitle, title)) {
-              continue;
-            }
             const enc = item?.more_info?.encrypted_media_url;
-            if (enc) {
-              const directUrl = decryptSaavnMediaUrl(enc);
-              if (directUrl && directUrl.startsWith('https://')) {
-                return {
-                  audioUrl: directUrl,
-                  quality: '320kbps Studio AAC',
-                  title: item.title,
-                  artist: item.subtitle
-                };
-              }
+            if (!enc) continue;
+            const directUrl = decryptSaavnMediaUrl(enc);
+            if (!directUrl || !directUrl.startsWith('https://')) continue;
+            if (isStrictSaavnMatch(songName, detectedArtist || cleanArtist, item.title, item.subtitle, title)) {
+              return {
+                audioUrl: directUrl,
+                quality: '320kbps Studio AAC',
+                title: item.title,
+                artist: item.subtitle
+              };
             }
+            relaxedCandidates.push({ item, directUrl });
           }
         }
       }
@@ -461,6 +460,29 @@ export async function resolveDirectAudioStream(title, artist, clientIp = '103.21
   const queryResults = await Promise.all(queryPromises);
   for (const match of queryResults) {
     if (match) return match;
+  }
+
+  // Relaxed second-pass: if strict match missed due to formatting/featuring differences, accept a safe token match
+  const BGM_RE = /\b(instrumental|karaoke|minus\s*one|backing\s*track|bgm)\b/i;
+  const targetIsBgm = BGM_RE.test(title || '');
+  const targetWords = `${songName} ${detectedArtist || cleanArtist || ''}`
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 2);
+  for (const { item, directUrl } of relaxedCandidates) {
+    const candText = `${item.title || ''} ${item.subtitle || ''}`.toLowerCase();
+    if (!targetIsBgm && BGM_RE.test(candText)) continue;
+    const candTitleClean = (item.title || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
+    const matchedWords = targetWords.filter((w) => candTitleClean.includes(w));
+    if (matchedWords.length >= 1 && (targetWords.length <= 2 || matchedWords.length >= 2 || candText.includes((detectedArtist || '').toLowerCase().split(' ')[0] || '___'))) {
+      return {
+        audioUrl: directUrl,
+        quality: '320kbps Studio AAC',
+        title: item.title,
+        artist: item.subtitle
+      };
+    }
   }
 
   return null;
