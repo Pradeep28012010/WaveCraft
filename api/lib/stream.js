@@ -174,6 +174,9 @@ export function isStrictSaavnMatch(
     .replace(/\s+/g, ' ')
     .trim();
 
+  const normVowels = (s) =>
+    (s || '').replace(/aa+/g, 'a').replace(/ee+/g, 'i').replace(/oo+/g, 'u').replace(/ii+/g, 'i');
+
   // Swapped Artist/Title check (e.g. YouTube "Song - Artist" parsed as title=Artist, artist=Song)
   const cleanTargetArtistNoTags = normArtistRaw
     .replace(/\s*[\(\[].*?[\)\]]\s*/g, ' ')
@@ -200,9 +203,6 @@ export function isStrictSaavnMatch(
     .replace(/[^a-z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-
-  const normVowels = (s) =>
-    (s || '').replace(/aa+/g, 'a').replace(/ee+/g, 'i').replace(/oo+/g, 'u').replace(/ii+/g, 'i');
 
   // Dash/Pipe parts from raw title & target
   const dashParts = (rawTargetTitle || targetTitle)
