@@ -13,6 +13,7 @@ import { usePlayerStore } from '../../stores/playerStore';
 import { useLibraryStore } from '../../stores/libraryStore';
 import { unlockAudioEngine } from '../player/YouTubeEmbed';
 import GlassCard from '../ui/GlassCard';
+import { LiquidTabBar } from '../ui/LiquidTabBar';
 import TrackRow from '../ui/TrackRow';
 import Skeleton from '../ui/Skeleton';
 import GenreBrowser from './GenreBrowser';
@@ -96,6 +97,7 @@ export default function SearchResults() {
   const toggleLike = useLibraryStore((state) => state.toggleLike);
 
   const [activeTab, setActiveTab] = useState<'all' | 'songs' | 'artists' | 'playlists' | 'albums'>('all');
+  const [heroInput, setHeroInput] = useState('');
   const [tracks, setTracks] = useState<Track[]>(() => (query ? getCachedSearch(query) || [] : []));
   const [albums, setAlbums] = useState<AlbumResult[]>([]);
   const [artists, setArtists] = useState<ArtistResult[]>([]);
@@ -417,35 +419,81 @@ export default function SearchResults() {
       {!query.trim() ? (
         <div className="space-y-10">
           {/* Search & Discover Header with Quick Vibe Inspiration Chips */}
-          <div className="space-y-4 pt-1">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[var(--color-accent)] animate-pulse" />
-                  <span className="text-[11px] font-black uppercase tracking-widest text-[var(--color-accent)]">
-                    Explore Music
-                  </span>
-                </div>
-                <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">Search & Discover</h1>
-                <p className="text-sm text-white/60 mt-1">
-                  Type any song title, artist, lyric line, or soundscape into the top search bar
-                </p>
+          {/* Editorial Liquid Glass Search & Discover Hero */}
+          <div className="relative rounded-3xl bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent ring-1 ring-white/15 p-5 sm:p-7 overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.45)] space-y-5">
+            <div className="absolute inset-x-8 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none" />
+            <div
+              className="absolute -top-24 -right-24 w-72 h-72 rounded-full opacity-25 blur-3xl pointer-events-none"
+              style={{ background: 'radial-gradient(circle, var(--color-accent) 0%, transparent 70%)' }}
+            />
+
+            <div className="relative z-10 flex flex-col gap-1.5">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[var(--color-accent)] shadow-[0_0_10px_var(--color-accent)]" />
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/50">
+                  Explore Music
+                </span>
               </div>
+              <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+                Search & Discover
+              </h1>
+              <p className="text-xs sm:text-sm text-white/55 max-w-xl">
+                Instant 320kbps search across songs, artists, albums, lyrics & curated soundscapes
+              </p>
             </div>
+
+            {/* Inline Hero Liquid Glass Search Bar */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (heroInput.trim()) {
+                  handleQuickSearch(heroInput.trim());
+                }
+              }}
+              className="relative z-10 flex items-center gap-2 p-1.5 rounded-2xl bg-black/35 ring-1 ring-white/15 focus-within:ring-[var(--color-accent)]/75 transition-all shadow-inner"
+            >
+              <svg className="w-4 h-4 ml-3 text-white/45 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="text"
+                value={heroInput}
+                onChange={(e) => setHeroInput(e.target.value)}
+                placeholder="Search songs, artists, albums, or paste a mood..."
+                className="flex-1 bg-transparent py-2 px-2 text-xs sm:text-sm text-white placeholder:text-white/35 focus:outline-none min-w-0"
+              />
+              {heroInput && (
+                <button
+                  type="button"
+                  onClick={() => setHeroInput('')}
+                  className="w-7 h-7 rounded-full hover:bg-white/10 text-white/50 hover:text-white text-xs flex items-center justify-center cursor-pointer"
+                >
+                  ✕
+                </button>
+              )}
+              <button
+                type="submit"
+                className="px-4 sm:px-5 h-9 rounded-xl glass-button-primary text-xs font-bold text-white cursor-pointer active:scale-95 transition-transform flex-shrink-0"
+              >
+                Search
+              </button>
+            </form>
 
             {/* Quick Inspiration Tags Strip */}
             <div
-              className="flex items-center gap-2 overflow-x-auto no-scrollbar py-3.5 -my-1 px-1.5"
+              className="relative z-10 flex items-center gap-2 overflow-x-auto no-scrollbar py-1"
               style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
             >
-              <span className="text-[10px] font-black uppercase tracking-wider text-white/40 flex-shrink-0">
-                Quick Vibes:
+              <span className="text-[10px] font-black uppercase tracking-widest text-white/40 flex-shrink-0">
+                Quick Vibes
               </span>
               {INSPIRATION_TAGS.map((tag) => (
                 <button
                   key={tag.label}
+                  type="button"
                   onClick={() => handleQuickSearch(tag.query)}
-                  className="px-3.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.12] border-0 text-xs font-semibold text-white/80 hover:text-white transition-all cursor-pointer flex-shrink-0 whitespace-nowrap active:scale-95"
+                  className="px-3.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.14] ring-1 ring-white/10 text-xs font-semibold text-white/85 hover:text-white transition-all cursor-pointer flex-shrink-0 whitespace-nowrap active:scale-95"
                 >
                   {tag.label}
                 </button>
@@ -602,53 +650,22 @@ export default function SearchResults() {
               </h1>
             </div>
 
-            {/* Segmented Filter Pills */}
-            <div
-              className="inline-flex items-center gap-1 p-1.5 rounded-full liquid-glass border-0 overflow-x-auto no-scrollbar max-w-full relative"
-              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-            >
-              {selectedAlbum ? (
-                <button
-                  onClick={() => setSelectedAlbum(null)}
-                  className="px-4 py-1.5 rounded-full glass-button text-xs font-bold text-white hover:bg-white/15 transition-all cursor-pointer flex items-center gap-1.5 flex-shrink-0 shadow-md active:scale-95"
-                >
-                  <span>← Back to “{query}”</span>
-                </button>
-              ) : (
-                tabs.map((tab) => {
-                  const isSelected = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      onClick={() => {
-                        triggerAndroidHaptic('light');
-                        setActiveTab(tab.id);
-                      }}
-                      className="relative px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer flex-shrink-0 whitespace-nowrap select-none"
-                    >
-                      {isSelected && (
-                        <motion.div
-                          layoutId="search-filter-active-pill"
-                          layout="position"
-                          initial={false}
-                          transition={{ type: 'spring', stiffness: 450, damping: 34, mass: 0.5 }}
-                          className="absolute inset-0 rounded-full liquid-sliding-pill -z-0 pointer-events-none"
-                        />
-                      )}
-                      <span
-                        className={`relative z-10 transition-colors duration-150 ${
-                          isSelected
-                            ? 'text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]'
-                            : 'text-white/60 hover:text-white'
-                        }`}
-                      >
-                        {tab.label}
-                      </span>
-                    </button>
-                  );
-                })
-              )}
-            </div>
+            {/* Pure-Horizontal Liquid Glass Filter Pills */}
+            {selectedAlbum ? (
+              <button
+                onClick={() => setSelectedAlbum(null)}
+                className="px-4 py-2 rounded-full glass-button text-xs font-bold text-white hover:bg-white/15 transition-all cursor-pointer flex items-center gap-1.5 flex-shrink-0 shadow-md active:scale-95 self-start sm:self-auto"
+              >
+                <span>← Back to “{query}”</span>
+              </button>
+            ) : (
+              <LiquidTabBar
+                tabs={tabs.map((t) => ({ id: t.id, label: t.label }))}
+                activeId={activeTab}
+                onChange={(id) => setActiveTab(id)}
+                className="w-full sm:w-auto sm:min-w-[380px]"
+              />
+            )}
           </div>
 
           {/* SELECTED ALBUM DETAIL VIEW */}
@@ -810,8 +827,9 @@ export default function SearchResults() {
                           topTrack
                         );
                       }}
-                      className="group relative overflow-hidden rounded-3xl p-6 liquid-glass border-0 transition-all duration-300 shadow-[0_16px_40px_rgba(0,0,0,0.55)] cursor-pointer flex flex-col justify-between flex-1 min-h-[300px]"
+                      className="group relative overflow-hidden rounded-3xl p-6 liquid-glass ring-1 ring-white/15 hover:ring-white/25 transition-all duration-300 shadow-[0_20px_48px_rgba(0,0,0,0.55)] cursor-pointer flex flex-col justify-between flex-1 min-h-[300px]"
                     >
+                      <div className="absolute inset-x-8 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none" />
                       {/* Ambient Bloom Glow */}
                       <div className="absolute -top-12 -left-12 w-48 h-48 rounded-full bg-[var(--color-accent)]/20 blur-3xl pointer-events-none group-hover:scale-125 transition-transform duration-500" />
 

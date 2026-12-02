@@ -2,7 +2,7 @@ import { useState, memo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { GENRE_LIST } from '../../utils/constants';
-import { triggerAndroidHaptic } from '../../services/nativeAndroid';
+import { LiquidTabBar } from '../ui/LiquidTabBar';
 
 interface GenreBrowserProps {
   onSelectGenre?: (query: string) => void;
@@ -58,49 +58,18 @@ function GenreBrowser({
           <p className="text-white/60 text-xs sm:text-sm mt-1">{subtitle}</p>
         </div>
 
-        {/* Filter Pills */}
-        <div
-          className="flex items-center gap-1.5 p-1.5 rounded-full bg-white/[0.05] border-0 backdrop-blur-xl self-start sm:self-auto overflow-x-auto no-scrollbar max-w-full relative"
-          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-        >
-          {(
-            [
-              { id: 'all', label: 'All (16)' },
-              { id: 'regional', label: 'Desi & Cinema' },
-              { id: 'global', label: 'Global Hits' },
-              { id: 'chill', label: 'Chill & Ambient' }
-            ] as const
-          ).map((tab) => {
-            const isSelected = activeFilter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => {
-                  triggerAndroidHaptic('light');
-                  setActiveFilter(tab.id);
-                }}
-                className="relative px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer whitespace-nowrap select-none"
-              >
-                {isSelected && (
-                  <motion.div
-                    layoutId="genre-browser-filter-pill"
-                    layout="position"
-                    initial={false}
-                    transition={{ type: 'spring', stiffness: 450, damping: 34, mass: 0.5 }}
-                    className="absolute inset-0 rounded-full liquid-sliding-pill -z-0 pointer-events-none"
-                  />
-                )}
-                <span
-                  className={`relative z-10 transition-colors duration-150 ${
-                    isSelected ? 'text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]' : 'text-white/60 hover:text-white'
-                  }`}
-                >
-                  {tab.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        {/* Pure-Horizontal Liquid Glass Filter Pills */}
+        <LiquidTabBar
+          tabs={[
+            { id: 'all' as const, label: 'All (16)' },
+            { id: 'regional' as const, label: 'Desi & Cinema' },
+            { id: 'global' as const, label: 'Global Hits' },
+            { id: 'chill' as const, label: 'Chill & Ambient' }
+          ]}
+          activeId={activeFilter}
+          onChange={(tabId) => setActiveFilter(tabId)}
+          className="w-full sm:w-auto sm:min-w-[360px]"
+        />
       </div>
 
       {/* Grid of 16 High-Fidelity Editorial Station Cards */}
@@ -112,7 +81,7 @@ function GenreBrowser({
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: Math.min(0.24, idx * 0.025), duration: 0.25 }}
             onClick={() => handleGenreClick(genre.query || genre.name)}
-            className={`group relative overflow-hidden rounded-2xl h-36 sm:h-40 p-4 sm:p-5 text-left border-0 liquid-glass shadow-xl cursor-pointer hover:scale-[1.025] hover:shadow-[0_20px_40px_rgba(0,0,0,0.65)]  active:scale-[0.97] transition-all duration-300 select-none ${genre.colorClass}`}
+            className={`group relative overflow-hidden rounded-2xl h-36 sm:h-40 p-4 sm:p-5 text-left ring-1 ring-white/15 hover:ring-white/30 liquid-glass shadow-xl cursor-pointer hover:scale-[1.025] hover:shadow-[0_20px_40px_rgba(0,0,0,0.65)] active:scale-[0.97] transition-all duration-300 select-none ${genre.colorClass}`}
           >
             {/* Specular Edge & Gradient Sheen */}
             <div className="absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/50 to-transparent opacity-80" />

@@ -681,7 +681,7 @@ export default function TopBar() {
                   placeholder={
                     isListeningVoice ? '🎙️ Listening...' : 'Search songs, albums, artists...'
                   }
-                  className="w-full h-9.5 liquid-glass rounded-full pl-9 pr-14 text-xs text-white placeholder-white/40 focus:outline-none focus:border-white/30 transition-all shadow-inner"
+                  className="w-full h-9.5 bg-white/[0.06] hover:bg-white/[0.1] focus:bg-black/40 ring-1 ring-white/15 focus:ring-[var(--color-accent)]/70 backdrop-blur-2xl rounded-full pl-9 pr-14 text-xs text-white placeholder-white/40 focus:outline-none transition-all shadow-inner"
                 />
                 <div className="absolute right-1.5 inset-y-0 flex items-center gap-1">
                   {searchQuery ? (
@@ -935,9 +935,9 @@ export default function TopBar() {
                   ? '🎙️ Listening... say a song title, artist, or lyric line...'
                   : 'Search songs, artists, lyrics, or moods...'
               }
-              className={`w-full liquid-glass rounded-full py-2.5 pl-11 ${
+              className={`w-full bg-white/[0.06] hover:bg-white/[0.1] focus:bg-black/40 ring-1 ring-white/15 focus:ring-[var(--color-accent)]/70 backdrop-blur-2xl rounded-full py-2.5 pl-11 ${
                 searchQuery.trim() ? 'pr-20' : 'pr-24'
-              } text-sm text-white placeholder-white/40 focus:outline-none focus:border-white/30 transition-all duration-300`}
+              } text-sm text-white placeholder-white/40 focus:outline-none shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-all duration-300`}
             />
             <div className="absolute right-2.5 inset-y-0 flex items-center gap-1.5">
               {searchQuery ? (
