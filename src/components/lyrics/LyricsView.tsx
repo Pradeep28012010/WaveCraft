@@ -12,6 +12,7 @@ import { usePlayerStore } from '../../stores/playerStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { romanizeIndicText, containsNonLatinScript } from '../../services/transliterate';
 import { formatTime } from '../../utils/formatTime';
+import { LiquidGlassSlider } from '../ui/LiquidGlassSlider';
 import type { LyricLine } from '../../types';
 
 interface LyricsViewProps {
@@ -663,177 +664,180 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}
-            className="overflow-hidden border-0 bg-black/50 backdrop-blur-2xl px-5 py-3 flex flex-col gap-2.5 flex-shrink-0 z-15 text-xs shadow-2xl"
+            className="overflow-hidden flex-shrink-0 z-15 px-3 sm:px-5 pt-2"
           >
-            {/* Top Row: Current Timing status & Quick Nudges */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-extrabold text-white/90">Sync Timing:</span>
-                <span
-                  className={`font-mono font-bold px-2 py-0.5 rounded-full tabular-nums text-[11px] ${
-                    userOffset !== 0
-                      ? userOffset > 0
-                        ? 'bg-amber-500/25 text-amber-300 border-0'
-                        : 'bg-cyan-500/25 text-cyan-300 border-0'
-                      : autoOffset !== 0
-                      ? 'bg-emerald-500/25 text-emerald-200 border-0'
-                      : 'bg-white/10 text-white/70'
-                  }`}
-                >
-                  {userOffset !== 0
-                    ? `${userOffset > 0 ? '+' : ''}${userOffset.toFixed(1)}s (Manual Offset)`
-                    : autoOffset !== 0
-                    ? `⚡ ${autoOffset > 0 ? '+' : ''}${autoOffset.toFixed(1)}s (Intelligent Auto-Sync)`
-                    : '0.0s (In Sync)'}
-                </span>
-                <span className="text-[10px] text-white/50 hidden md:inline">
-                  • Hover any line and tap "Sync Here" to snap timing in 1 click
-                </span>
-              </div>
+            <div className="relative rounded-2xl liquid-glass bg-white/[0.04] ring-1 ring-white/15 backdrop-blur-2xl p-3.5 sm:p-4 flex flex-col gap-3 text-xs shadow-[0_16px_40px_rgba(0,0,0,0.45)] overflow-hidden">
+              <div className="absolute inset-x-6 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/35 to-transparent pointer-events-none" />
 
-              {/* Stepper Buttons */}
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => handleAdjustOffset(-1.0)}
-                  className="px-2 py-1 rounded-lg glass-button text-[11px] font-bold text-white/80 hover:text-white"
-                  title="Delay lyrics by 1.0 second"
-                >
-                  -1s
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleAdjustOffset(-0.5)}
-                  className="px-2 py-1 rounded-lg glass-button text-[11px] font-bold text-white/80 hover:text-white"
-                  title="Delay lyrics by 0.5 second"
-                >
-                  -0.5s
-                </button>
-                <button
-                  type="button"
-                  onClick={handleResetOffset}
-                  disabled={userOffset === 0}
-                  className="px-2.5 py-1 rounded-lg glass-button text-[11px] font-bold text-white/80 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed"
-                  title="Reset offset to default 0.0s"
-                >
-                  Reset
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleAdjustOffset(0.5)}
-                  className="px-2 py-1 rounded-lg glass-button text-[11px] font-bold text-white/80 hover:text-white"
-                  title="Advance lyrics by 0.5 second (show earlier)"
-                >
-                  +0.5s
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleAdjustOffset(1.0)}
-                  className="px-2 py-1 rounded-lg glass-button text-[11px] font-bold text-white/80 hover:text-white"
-                  title="Advance lyrics by 1.0 second (show earlier)"
-                >
-                  +1s
-                </button>
-              </div>
-            </div>
-
-            {/* Middle Row: Quick Presets & Precision Slider */}
-            <div className="flex flex-wrap items-center gap-2 justify-between">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[10px] uppercase font-bold text-white/45 tracking-wider">
-                  Presets:
-                </span>
-                {[-8, -5, -3, -1, 1, 3, 5, 8].map((sec) => (
-                  <button
-                    key={sec}
-                    type="button"
-                    onClick={() => handleSetOffset(sec)}
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
-                      userOffset === sec
-                        ? 'glass-button-primary text-white shadow-sm'
-                        : 'glass-button text-white/70 hover:text-white'
+              {/* Top Row: Current Timing status & Segmented Stepper Capsule */}
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[11px] font-black uppercase tracking-wider text-white/85 flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
+                    Sync Calibration
+                  </span>
+                  <span
+                    className={`font-mono font-bold px-2.5 py-0.5 rounded-full tabular-nums text-[11px] ring-1 ${
+                      userOffset !== 0
+                        ? userOffset > 0
+                          ? 'bg-amber-500/20 text-amber-200 ring-amber-400/35'
+                          : 'bg-cyan-500/20 text-cyan-200 ring-cyan-400/35'
+                        : autoOffset !== 0
+                        ? 'bg-emerald-500/20 text-emerald-200 ring-emerald-400/35'
+                        : 'bg-white/[0.08] text-white/80 ring-white/15'
                     }`}
                   >
-                    {sec > 0 ? `+${sec}s` : `${sec}s`}
+                    {userOffset !== 0
+                      ? `${userOffset > 0 ? '+' : ''}${userOffset.toFixed(1)}s • Manual`
+                      : autoOffset !== 0
+                      ? `⚡ ${autoOffset > 0 ? '+' : ''}${autoOffset.toFixed(1)}s • Auto`
+                      : '0.0s • In Sync'}
+                  </span>
+                  <span className="text-[10px] text-white/45 hidden md:inline">
+                    Hover any line & tap &ldquo;Sync Here&rdquo; to snap
+                  </span>
+                </div>
+
+                {/* Unified Segmented Stepper Capsule */}
+                <div className="inline-flex items-center p-0.5 rounded-xl bg-black/35 ring-1 ring-white/10 gap-0.5">
+                  <button
+                    type="button"
+                    onClick={() => handleAdjustOffset(-1.0)}
+                    className="px-2.5 py-1 rounded-lg hover:bg-white/10 text-[11px] font-bold text-white/80 hover:text-white transition-colors cursor-pointer"
+                    title="Delay lyrics by 1.0 second"
+                  >
+                    -1s
                   </button>
-                ))}
+                  <button
+                    type="button"
+                    onClick={() => handleAdjustOffset(-0.5)}
+                    className="px-2.5 py-1 rounded-lg hover:bg-white/10 text-[11px] font-bold text-white/80 hover:text-white transition-colors cursor-pointer"
+                    title="Delay lyrics by 0.5 second"
+                  >
+                    -0.5s
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResetOffset}
+                    disabled={userOffset === 0}
+                    className="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/15 text-[11px] font-bold text-white/85 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    title="Reset offset to default 0.0s"
+                  >
+                    Reset
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleAdjustOffset(0.5)}
+                    className="px-2.5 py-1 rounded-lg hover:bg-white/10 text-[11px] font-bold text-white/80 hover:text-white transition-colors cursor-pointer"
+                    title="Advance lyrics by 0.5 second (show earlier)"
+                  >
+                    +0.5s
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleAdjustOffset(1.0)}
+                    className="px-2.5 py-1 rounded-lg hover:bg-white/10 text-[11px] font-bold text-white/80 hover:text-white transition-colors cursor-pointer"
+                    title="Advance lyrics by 1.0 second (show earlier)"
+                  >
+                    +1s
+                  </button>
+                </div>
               </div>
 
-              {/* Normal Fine Timing Offset Slider */}
-              <div className="flex items-center gap-2.5 w-full sm:w-56">
-                <span className="text-[10px] text-white/45 font-mono select-none">-15s</span>
-                <div className="relative flex-1 flex flex-col items-center">
-                  <span className="text-[11px] font-mono font-black text-cyan-300 leading-none mb-1">
-                    {userOffset > 0 ? `+${userOffset.toFixed(1)}s` : `${userOffset.toFixed(1)}s`}
+              {/* Middle Row: Quick Presets & Liquid Glass Fine Calibration Slider */}
+              <div className="flex flex-wrap items-center gap-3 justify-between pt-1 border-t border-white/[0.06]">
+                <div className="flex items-center gap-1 flex-wrap">
+                  <span className="text-[10px] uppercase font-bold text-white/45 tracking-widest mr-1">
+                    Presets
                   </span>
-                  <input
-                    type="range"
+                  {[-8, -5, -3, -1, 1, 3, 5, 8].map((sec) => (
+                    <button
+                      key={sec}
+                      type="button"
+                      onClick={() => handleSetOffset(sec)}
+                      className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
+                        userOffset === sec
+                          ? 'bg-cyan-500/25 ring-1 ring-cyan-400/50 text-cyan-200 shadow-sm'
+                          : 'bg-white/[0.05] hover:bg-white/[0.12] text-white/70 hover:text-white'
+                      }`}
+                    >
+                      {sec > 0 ? `+${sec}s` : `${sec}s`}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Liquid Glass Fine Timing Offset Slider */}
+                <div className="flex items-center gap-2.5 w-full sm:w-64">
+                  <span className="text-[10px] text-white/40 font-mono select-none">-15s</span>
+                  <LiquidGlassSlider
+                    value={userOffset}
                     min={-15}
                     max={15}
                     step={0.1}
-                    value={userOffset}
-                    onChange={(e) => handleSetOffset(parseFloat(e.target.value))}
-                    className="w-full h-1.5 bg-white/20 rounded-full appearance-none cursor-pointer accent-cyan-400 hover:accent-cyan-300 transition-all"
-                    aria-label="Fine timing offset"
+                    defaultValue={0}
+                    accentColor="cyan"
+                    formattedValue={`${userOffset > 0 ? '+' : ''}${userOffset.toFixed(1)}s`}
+                    onChange={(val) => handleSetOffset(val)}
+                    className="flex-1"
                   />
+                  <span className="text-[10px] text-white/40 font-mono select-none">+15s</span>
                 </div>
-                <span className="text-[10px] text-white/45 font-mono select-none">+15s</span>
               </div>
-            </div>
 
-            {/* Bottom Row: Version & Script Switcher (Devanagari vs Romanized vs Album cut) */}
-            {result?.candidates && result.candidates.length > 1 && (
-              <div className="flex flex-wrap items-center gap-2 pt-2 border-0">
-                <span className="text-[10px] uppercase font-bold text-white/45 tracking-wider">
-                  Versions:
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {result.candidates.map((cand) => {
-                    const isCandActive =
-                      String(cand.id) === String(result.activeCandidateId);
-                    return (
-                      <button
-                        key={cand.id}
-                        type="button"
-                        onClick={() => {
-                          handleSwitchCandidate(cand);
-                          if (cand.scriptType === 'Latin') {
-                            setLyricsShowRomanization(true);
-                          } else {
-                            setLyricsShowRomanization(false);
-                          }
-                        }}
-                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold tracking-tight transition-all cursor-pointer flex items-center gap-1.5 ${
-                          isCandActive
-                            ? 'glass-button-primary text-white border-white/40 shadow-sm'
-                            : 'bg-white/[0.05] hover:bg-white/[0.12] text-white/70 hover:text-white border-0'
-                        }`}
-                        title={`${cand.trackName} by ${cand.artistName} (${cand.duration ? `${cand.duration}s` : 'Unknown duration'})`}
-                      >
-                        <span>
-                          {cand.languageLabel ||
-                            (cand.scriptType === 'Devanagari'
-                              ? '🇮🇳 Devanagari'
-                              : cand.scriptType === 'Native'
-                              ? '🌐 Native'
-                              : '🔤 Romanized')}
-                        </span>
-                        {cand.duration ? (
-                          <span className="opacity-60 tabular-nums">
-                            {formatTime(cand.duration)}
+              {/* Bottom Row: Version & Script Switcher (Devanagari vs Romanized vs Album cut) */}
+              {result?.candidates && result.candidates.length > 1 && (
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/[0.06]">
+                  <span className="text-[10px] uppercase font-bold text-white/45 tracking-widest">
+                    Versions
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {result.candidates.map((cand) => {
+                      const isCandActive =
+                        String(cand.id) === String(result.activeCandidateId);
+                      return (
+                        <button
+                          key={cand.id}
+                          type="button"
+                          onClick={() => {
+                            handleSwitchCandidate(cand);
+                            if (cand.scriptType === 'Latin') {
+                              setLyricsShowRomanization(true);
+                            } else {
+                              setLyricsShowRomanization(false);
+                            }
+                          }}
+                          className={`px-2.5 py-1 rounded-full text-[10px] font-bold tracking-tight transition-all cursor-pointer flex items-center gap-1.5 ${
+                            isCandActive
+                              ? 'glass-button-primary text-white ring-1 ring-white/30 shadow-sm'
+                              : 'bg-white/[0.06] hover:bg-white/[0.14] text-white/75 hover:text-white'
+                          }`}
+                          title={`${cand.trackName} by ${cand.artistName} (${cand.duration ? `${cand.duration}s` : 'Unknown duration'})`}
+                        >
+                          <span>
+                            {cand.languageLabel ||
+                              (cand.scriptType === 'Devanagari'
+                                ? '🇮🇳 Devanagari'
+                                : cand.scriptType === 'Native'
+                                ? '🌐 Native'
+                                : '🔤 Romanized')}
                           </span>
-                        ) : null}
-                        {cand.durationDiff !== undefined && cand.durationDiff <= 5 && (
-                          <span className="px-1 py-0.2 rounded bg-emerald-500/30 text-emerald-200 text-[9px] font-black">
-                            Match
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
+                          {cand.duration ? (
+                            <span className="opacity-60 tabular-nums">
+                              {formatTime(cand.duration)}
+                            </span>
+                          ) : null}
+                          {cand.durationDiff !== undefined && cand.durationDiff <= 5 && (
+                            <span className="px-1 py-0.2 rounded bg-emerald-500/30 text-emerald-200 text-[9px] font-black">
+                              Match
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -846,89 +850,97 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}
-            className="overflow-hidden border-0 bg-black/60 backdrop-blur-2xl px-5 py-3 flex flex-col gap-2.5 flex-shrink-0 z-15 text-xs shadow-2xl"
+            className="overflow-hidden flex-shrink-0 z-15 px-3 sm:px-5 pt-2"
           >
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleManualSearch();
-              }}
-              className="flex items-center gap-2"
-            >
-              <div className="relative flex-1">
-                <input
-                  type="text"
-                  value={manualQuery}
-                  onChange={(e) => setManualQuery(e.target.value)}
-                  placeholder={`Search lyrics (e.g. "${title || 'Song'} ${artist || ''}")`}
-                  className="w-full h-8 pl-8 pr-3 rounded-xl bg-white/[0.08] border-0 text-xs text-white placeholder-white/40 focus:outline-none focus:border-[var(--color-accent)]"
-                />
-                <svg className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-white/45" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="11" cy="11" r="8" />
-                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                </svg>
-              </div>
-              <button
-                type="submit"
-                disabled={isSearchingManual}
-                className="px-3.5 h-8 rounded-xl glass-button-primary text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            <div className="relative rounded-2xl liquid-glass bg-white/[0.04] ring-1 ring-white/15 backdrop-blur-2xl p-3 flex flex-col gap-2.5 text-xs shadow-[0_16px_40px_rgba(0,0,0,0.45)]">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleManualSearch();
+                }}
+                className="flex flex-wrap sm:flex-nowrap items-center gap-2"
               >
-                {isSearchingManual ? 'Searching...' : 'Find'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowPasteModal((v) => !v)}
-                className="px-3 h-8 rounded-xl glass-button text-xs font-bold text-white/80 hover:text-white cursor-pointer"
-                title="Paste plain lyrics directly"
-              >
-                Paste
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowSyncDrawer((v) => !v)}
-                className={`px-3 h-8 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                  showSyncDrawer
-                    ? 'glass-button-primary text-white'
-                    : 'glass-button text-white/80 hover:text-white'
-                }`}
-                title="Calibrate lyrics sync timing offset and versions"
-              >
-                ⏱️ Timing {userOffset !== 0 ? `(${userOffset > 0 ? '+' : ''}${userOffset.toFixed(1)}s)` : ''}
-              </button>
-            </form>
-
-            {searchError && (
-              <p className="text-[11px] text-amber-300 font-medium">{searchError}</p>
-            )}
-
-            {showPasteModal && (
-              <div className="flex flex-col gap-2 pt-1 border-0">
-                <textarea
-                  rows={4}
-                  value={pastedPlainLyrics}
-                  onChange={(e) => setPastedPlainLyrics(e.target.value)}
-                  placeholder="Paste plain lyrics text here..."
-                  className="w-full p-2.5 rounded-xl bg-black/40 border-0 text-xs text-white/90 placeholder-white/40 focus:outline-none focus:border-[var(--color-accent)] font-mono"
-                />
-                <div className="flex justify-end gap-2">
+                <div className="relative flex-1 min-w-[180px]">
+                  <input
+                    type="text"
+                    value={manualQuery}
+                    onChange={(e) => setManualQuery(e.target.value)}
+                    placeholder={`Search lyrics (e.g. "${title || 'Song'} ${artist || ''}")`}
+                    className="w-full h-9 pl-9 pr-3 rounded-xl bg-black/30 ring-1 ring-white/10 focus:ring-cyan-400/70 text-xs text-white placeholder-white/40 focus:outline-none transition-all"
+                  />
+                  <svg className="w-3.5 h-3.5 absolute left-3 top-2.5 text-white/45" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                </div>
+                <div className="flex items-center gap-1.5 flex-shrink-0">
                   <button
-                    type="button"
-                    onClick={() => setShowPasteModal(false)}
-                    className="px-3 py-1 rounded-lg glass-button text-[11px] text-white/60"
+                    type="submit"
+                    disabled={isSearchingManual}
+                    className="px-4 h-9 rounded-xl glass-button-primary text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
-                    Cancel
+                    {isSearchingManual ? 'Searching...' : 'Find'}
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleApplyPlainLyrics(pastedPlainLyrics)}
-                    disabled={!pastedPlainLyrics.trim()}
-                    className="px-3 py-1 rounded-lg glass-button-primary text-[11px] font-bold text-white disabled:opacity-40"
+                    onClick={() => setShowPasteModal((v) => !v)}
+                    className={`px-3.5 h-9 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      showPasteModal
+                        ? 'bg-white/20 ring-1 ring-white/30 text-white'
+                        : 'bg-white/[0.06] hover:bg-white/[0.12] ring-1 ring-white/10 text-white/80 hover:text-white'
+                    }`}
+                    title="Paste plain lyrics directly"
                   >
-                    Apply Plain Lyrics
+                    Paste
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowSyncDrawer((v) => !v)}
+                    className={`px-3.5 h-9 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                      showSyncDrawer
+                        ? 'glass-button-primary text-white ring-1 ring-white/25'
+                        : 'bg-white/[0.06] hover:bg-white/[0.12] ring-1 ring-white/10 text-white/80 hover:text-white'
+                    }`}
+                    title="Calibrate lyrics sync timing offset and versions"
+                  >
+                    ⏱️ Timing {userOffset !== 0 ? `(${userOffset > 0 ? '+' : ''}${userOffset.toFixed(1)}s)` : ''}
                   </button>
                 </div>
-              </div>
-            )}
+              </form>
+
+              {searchError && (
+                <p className="text-[11px] text-amber-300 font-medium">{searchError}</p>
+              )}
+
+              {showPasteModal && (
+                <div className="flex flex-col gap-2 pt-2 border-t border-white/[0.06]">
+                  <textarea
+                    rows={4}
+                    value={pastedPlainLyrics}
+                    onChange={(e) => setPastedPlainLyrics(e.target.value)}
+                    placeholder="Paste plain lyrics text here..."
+                    className="w-full p-3 rounded-xl bg-black/30 ring-1 ring-white/10 focus:ring-cyan-400/70 text-xs text-white/90 placeholder-white/40 focus:outline-none font-mono resize-none"
+                  />
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowPasteModal(false)}
+                      className="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-[11px] font-semibold text-white/70 hover:text-white cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleApplyPlainLyrics(pastedPlainLyrics)}
+                      disabled={!pastedPlainLyrics.trim()}
+                      className="px-4 py-1.5 rounded-lg glass-button-primary text-[11px] font-bold text-white disabled:opacity-40 cursor-pointer"
+                    >
+                      Apply Plain Lyrics
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
