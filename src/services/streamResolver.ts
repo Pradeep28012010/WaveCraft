@@ -90,12 +90,21 @@ export function cleanTrackQuery(title: string, artist: string): CleanQueryDetail
     }
   }
 
-  // Strip parenthetical featured artists / tags from songName
+  // Strip parenthetical featured artists / edit tags from songName & artist
   const cleanSongCore = songName
-    .replace(/\s*[\(\[](?:feat\.|ft\.|with|prod\.|produced\s*by|remix|version|slowed|reverb).*?[\)\]]/gi, '')
+    .replace(/\s*[\(\[].*?[\)\]]\s*/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const cleanArtistCore = (detectedArtist || cleanArtist || '')
+    .replace(/\s*[\(\[].*?[\)\]]\s*/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
 
   const querySet = new Set<string>();
+  if (cleanArtistCore && cleanSongCore && !LABEL_CHANNEL_REGEX.test(cleanArtistCore)) {
+    querySet.add(`${cleanSongCore} ${cleanArtistCore}`.trim());
+    querySet.add(`${cleanArtistCore} ${cleanSongCore}`.trim());
+  }
   if (detectedArtist && songName && !LABEL_CHANNEL_REGEX.test(detectedArtist)) {
     querySet.add(`${songName} ${detectedArtist}`.trim());
     if (cleanSongCore && cleanSongCore !== songName) {
@@ -193,13 +202,36 @@ export function isStrictSaavnMatch(
     .replace(/\s+/g, ' ')
     .trim();
 
+  const normVowels = (s: string) =>
+    (s || '').replace(/aa+/g, 'a').replace(/ee+/g, 'i').replace(/oo+/g, 'u').replace(/ii+/g, 'i');
+
+  // Swapped Artist/Title check (e.g. YouTube "Song - Artist" parsed as title=Artist, artist=Song)
+  const cleanTargetArtistNoTags = decodeHtml(_targetArtist || '')
+    .toLowerCase()
+    .replace(/\s*[\(\[].*?[\)\]]\s*/g, ' ')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (
+    cleanTargetArtistNoTags &&
+    cleanTarget &&
+    cleanCand &&
+    (cleanTargetArtistNoTags === cleanCand ||
+      normVowels(cleanTargetArtistNoTags) === normVowels(cleanCand) ||
+      ((cleanCand.startsWith(cleanTargetArtistNoTags) || cleanTargetArtistNoTags.startsWith(cleanCand)) &&
+        Math.abs(cleanCand.length - cleanTargetArtistNoTags.length) <= 10))
+  ) {
+    const cleanCandSubOnly = candSub.replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    const titleTokens = cleanTarget.split(/\s+/).filter((t) => t.length > 2);
+    if (titleTokens.some((tok) => cleanCandSubOnly.includes(tok))) {
+      return true;
+    }
+  }
+
   const cleanRawTarget = rawTarget
     .replace(/[^a-z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-
-  const normVowels = (s: string) =>
-    (s || '').replace(/aa+/g, 'a').replace(/ee+/g, 'i').replace(/oo+/g, 'u').replace(/ii+/g, 'i');
 
   // Dash/Pipe parts from raw title & target
   const dashParts = (rawTargetTitle || targetTitle)
