@@ -76,25 +76,28 @@ export default function FolderModal({ isOpen, onClose, editFolder }: FolderModal
       onClose={onClose}
       title={editFolder ? 'Edit Folder' : 'Create New Folder'}
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4 text-white p-1">
-        {/* Preview Card */}
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4 text-white p-1 select-none">
+        {/* Liquid Glass Live Preview Card */}
         <div
-          className="p-4 rounded-2xl border-0 transition-all flex items-center gap-4 relative overflow-hidden liquid-glass shadow-lg"
+          className="p-4 sm:p-5 rounded-3xl ring-1 ring-white/15 transition-all flex items-center gap-4 relative overflow-hidden liquid-glass shadow-xl"
           style={{
-            background: `linear-gradient(135deg, ${color}20, rgba(255, 255, 255, 0.03))`
+            background: `linear-gradient(135deg, ${color}28, rgba(255, 255, 255, 0.03))`
           }}
         >
           <div
-            className="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl shadow-lg flex-shrink-0 border-0"
+            className="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl shadow-lg flex-shrink-0 ring-1 ring-white/20"
             style={{
-              backgroundColor: `${color}35`,
-              boxShadow: `0 0 20px ${color}40`
+              backgroundColor: `${color}38`,
+              boxShadow: `0 0 24px ${color}45`
             }}
           >
             {icon}
           </div>
           <div className="min-w-0 flex-1">
-            <h4 className="text-base font-extrabold truncate text-white">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-white/50 block mb-0.5">
+              SHELF PREVIEW
+            </span>
+            <h4 className="text-base sm:text-lg font-black truncate text-white">
               {name.trim() || 'New Folder Preview'}
             </h4>
             <p className="text-xs text-white/60 truncate mt-0.5">
@@ -103,51 +106,52 @@ export default function FolderModal({ isOpen, onClose, editFolder }: FolderModal
           </div>
         </div>
 
-        {/* Folder Name */}
-        <div>
-          <label className="block text-xs font-bold text-white/70 mb-1.5 uppercase tracking-wider">
-            Folder Name
-          </label>
-          <input
-            type="text"
-            placeholder="e.g., Workout Mixes, Focus Sessions, Night Vibes"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full glass-input rounded-xl p-3 text-sm text-white placeholder:text-white/40"
-            required
-            autoFocus
-          />
-        </div>
+        {/* Folder Name & Description */}
+        <div className="p-4 rounded-2xl liquid-glass ring-1 ring-white/10 space-y-3">
+          <div>
+            <label className="block text-[10px] font-bold text-white/55 mb-1.5 uppercase tracking-widest">
+              Folder Name <span className="text-rose-400">*</span>
+            </label>
+            <input
+              type="text"
+              placeholder="e.g., Workout Mixes, Focus Sessions, Night Vibes"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full h-11 px-3.5 rounded-xl bg-black/25 hover:bg-black/35 focus:bg-black/45 ring-1 ring-white/10 focus:ring-cyan-400/70 text-sm text-white font-semibold placeholder:text-white/35 focus:outline-none transition-all shadow-inner"
+              required
+              autoFocus
+            />
+          </div>
 
-        {/* Description */}
-        <div>
-          <label className="block text-xs font-bold text-white/70 mb-1.5 uppercase tracking-wider">
-            Description (Optional)
-          </label>
-          <input
-            type="text"
-            placeholder="Short note about what belongs in this folder"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className="w-full glass-input rounded-xl p-3 text-sm text-white placeholder:text-white/40"
-          />
+          <div>
+            <label className="block text-[10px] font-bold text-white/55 mb-1.5 uppercase tracking-widest">
+              Description (Optional)
+            </label>
+            <input
+              type="text"
+              placeholder="Short note about what belongs in this folder"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full h-10 px-3.5 rounded-xl bg-black/25 hover:bg-black/35 focus:bg-black/45 ring-1 ring-white/10 focus:ring-cyan-400/70 text-xs text-white placeholder:text-white/35 focus:outline-none transition-all shadow-inner"
+            />
+          </div>
         </div>
 
         {/* Icon Selector */}
-        <div>
-          <label className="block text-xs font-bold text-white/70 mb-1.5 uppercase tracking-wider">
+        <div className="p-4 rounded-2xl liquid-glass ring-1 ring-white/10">
+          <label className="block text-[10px] font-bold text-white/55 mb-2.5 uppercase tracking-widest">
             Folder Icon
           </label>
-          <div className="flex flex-wrap items-center gap-2.5 py-1.5 px-2 -mx-1">
+          <div className="grid grid-cols-6 sm:grid-cols-9 gap-2">
             {PRESET_ICONS.map((emoji) => (
               <button
                 key={emoji}
                 type="button"
                 onClick={() => setIcon(emoji)}
-                className={`w-9 h-9 rounded-xl flex items-center justify-center text-lg transition-transform cursor-pointer ${
+                className={`h-10 rounded-xl flex items-center justify-center text-lg transition-all cursor-pointer ${
                   icon === emoji
-                    ? 'ring-2 ring-white scale-110 glass-button-primary shadow-md'
-                    : 'glass-button hover:scale-105'
+                    ? 'ring-2 ring-white scale-105 bg-white/20 shadow-md'
+                    : 'bg-white/[0.04] hover:bg-white/[0.1] ring-1 ring-white/10 hover:scale-105'
                 }`}
               >
                 {emoji}
@@ -157,11 +161,11 @@ export default function FolderModal({ isOpen, onClose, editFolder }: FolderModal
         </div>
 
         {/* Color Theme Selector */}
-        <div>
-          <label className="block text-xs font-bold text-white/70 mb-1.5 uppercase tracking-wider">
+        <div className="p-4 rounded-2xl liquid-glass ring-1 ring-white/10">
+          <label className="block text-[10px] font-bold text-white/55 mb-2.5 uppercase tracking-widest">
             Theme Aura Color
           </label>
-          <div className="flex flex-wrap items-center gap-3 py-2 px-2.5 -mx-1">
+          <div className="flex flex-wrap items-center gap-3">
             {PRESET_COLORS.map((c) => (
               <button
                 key={c.hex}
@@ -169,11 +173,11 @@ export default function FolderModal({ isOpen, onClose, editFolder }: FolderModal
                 title={c.name}
                 onClick={() => setColor(c.hex)}
                 className={`w-7 h-7 rounded-full transition-transform cursor-pointer relative ${
-                  color === c.hex ? 'ring-2 ring-white scale-115' : 'hover:scale-105 opacity-80 hover:opacity-100'
+                  color === c.hex ? 'ring-2 ring-white scale-115' : 'hover:scale-110 opacity-80 hover:opacity-100'
                 }`}
                 style={{
                   backgroundColor: c.hex,
-                  boxShadow: color === c.hex ? `0 0 14px ${c.hex}` : undefined
+                  boxShadow: color === c.hex ? `0 0 16px ${c.hex}` : undefined
                 }}
               />
             ))}
@@ -181,7 +185,7 @@ export default function FolderModal({ isOpen, onClose, editFolder }: FolderModal
         </div>
 
         {/* Action Buttons */}
-        <div className="flex justify-end gap-3 mt-3 pt-3 border-0">
+        <div className="flex justify-end gap-2.5 mt-1 pt-3 border-t border-white/[0.08]">
           <GlassButton type="button" variant="ghost" onClick={onClose}>
             Cancel
           </GlassButton>

@@ -534,27 +534,27 @@ export default function ImportPlaylistModal({
       title="Universal Playlist Importer"
     >
       <div className="flex flex-col gap-4 text-white select-none">
-        {/* ── Apple-Grade Connection Pipeline Glass Banner ── */}
-        <div className="p-3 sm:p-3.5 rounded-2xl liquid-glass bg-white/[0.03] border-0 flex items-center justify-between gap-2 sm:gap-3 overflow-hidden relative shadow-sm">
+        {/* ── Liquid Glass Connection Pipeline Banner ── */}
+        <div className="p-3.5 sm:p-4 rounded-3xl liquid-glass ring-1 ring-white/10 flex items-center justify-between gap-2 sm:gap-3 overflow-hidden relative shadow-lg">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-            <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-base sm:text-lg flex-shrink-0 transition-all ${
+            <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-base sm:text-lg flex-shrink-0 transition-all ${
               detectedPlatform
                 ? `${detectedPlatform.bgColor} border ${detectedPlatform.borderColor} shadow-md`
-                : 'bg-white/10 border-0'
+                : 'bg-white/10 ring-1 ring-white/15'
             }`}>
               {detectedPlatform ? detectedPlatform.icon : '🌐'}
             </div>
             <div className="min-w-0 flex-1">
-              <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white/50 block">
+              <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-white/50 block">
                 SOURCE STREAM
               </span>
-              <span className="text-xs font-bold text-white truncate block">
+              <span className="text-xs sm:text-sm font-bold text-white truncate block">
                 {detectedPlatform ? detectedPlatform.name : 'Spotify • YouTube • Apple'}
               </span>
             </div>
           </div>
 
-          <div className="hidden xs:flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full liquid-glass bg-black/40 border-0 flex-shrink-0 shadow-inner">
+          <div className="hidden xs:flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-full bg-black/35 ring-1 ring-white/10 flex-shrink-0 shadow-inner">
             <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
             <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-cyan-300">
               <span className="hidden sm:inline">Lossless </span>320k Matcher
@@ -563,11 +563,11 @@ export default function ImportPlaylistModal({
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3 flex-shrink-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[var(--color-accent)] to-purple-600 border-0 flex items-center justify-center text-white flex-shrink-0 shadow-lg">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-[var(--color-accent)] to-purple-600 ring-1 ring-white/25 flex items-center justify-center text-white flex-shrink-0 shadow-lg">
               <span className="text-sm font-black">W</span>
             </div>
             <div className="min-w-0 hidden sm:block">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-accent)] block">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-accent)] block">
                 WAVECRAFT
               </span>
               <span className="text-xs font-bold text-white truncate block">
@@ -577,8 +577,8 @@ export default function ImportPlaylistModal({
           </div>
         </div>
 
-        {/* ── Apple-Style Sliding Segmented Control ── */}
-        <div className="flex items-center p-1 rounded-xl liquid-glass bg-white/[0.04] border-0 relative gap-1">
+        {/* ── Single-Line Liquid Glass Segmented Control ── */}
+        <div className="flex items-center p-1.5 rounded-2xl bg-black/25 ring-1 ring-white/10 relative gap-1 overflow-x-auto no-scrollbar">
           {MODES.map((m) => {
             const isActive = mode === m.id;
             return (
@@ -716,7 +716,7 @@ export default function ImportPlaylistModal({
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
                 placeholder="https://open.spotify.com/playlist/... or https://youtube.com/playlist?list=..."
-                className="w-full h-11 px-3.5 rounded-xl liquid-glass bg-white/[0.05] border-0 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all shadow-inner"
+                className="w-full h-11 px-3.5 rounded-2xl bg-black/25 hover:bg-black/35 focus:bg-black/45 ring-1 ring-white/10 focus:ring-cyan-400/70 text-sm text-white placeholder:text-white/35 focus:outline-none transition-all shadow-inner"
               />
             </div>
 
@@ -730,13 +730,13 @@ export default function ImportPlaylistModal({
                 value={customName}
                 onChange={(e) => setCustomName(e.target.value)}
                 placeholder="Leave blank to use original title"
-                className="w-full h-10 px-3.5 rounded-xl liquid-glass bg-white/[0.05] border-0 text-xs text-white placeholder:text-white/35 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all shadow-inner"
+                className="w-full h-10 px-3.5 rounded-2xl bg-black/25 hover:bg-black/35 focus:bg-black/45 ring-1 ring-white/10 focus:ring-cyan-400/70 text-xs text-white placeholder:text-white/35 focus:outline-none transition-all shadow-inner"
               />
             </div>
 
             {/* LIVE AUTO-SYNC CONFIGURATION CARD */}
             {mode === 'live' && (
-              <div className="p-3.5 rounded-2xl liquid-glass bg-white/[0.02] border-0 space-y-3">
+              <div className="p-4 rounded-2xl liquid-glass ring-1 ring-white/10 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
                     <span>⚡ Sync Engine Rules</span>

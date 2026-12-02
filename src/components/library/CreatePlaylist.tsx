@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useLibraryStore } from '../../stores/libraryStore';
 import GlassModal from '../ui/GlassModal';
 import GlassSelect from '../ui/GlassSelect';
+import { LiquidGlassToggle } from '../ui/LiquidGlassToggle';
 import { triggerAndroidHaptic } from '../../services/nativeAndroid';
 import type { Playlist } from '../../types';
 
@@ -143,14 +144,14 @@ export default function CreatePlaylist({ isOpen, onClose, editPlaylist }: Create
       size="md"
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 text-white select-none">
-        {/* ── Apple-Grade Hero Artwork & Title Card ── */}
-        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 p-4 rounded-2xl liquid-glass bg-white/[0.03] border-0">
+        {/* ── Liquid Glass Hero Artwork & Title Card ── */}
+        <div className="relative flex flex-col sm:flex-row items-center sm:items-start gap-4 p-4 sm:p-5 rounded-3xl liquid-glass ring-1 ring-white/10 overflow-hidden shadow-lg">
           {/* Cover Artwork Preview */}
           <div className="relative group flex-shrink-0">
             <div
               className={`w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-gradient-to-br ${
                 useCustomUrl && coverUrl ? 'bg-black' : selectedGradient
-              } border-0 flex items-center justify-center overflow-hidden shadow-[0_12px_32px_rgba(0,0,0,0.5)] transition-all`}
+              } ring-1 ring-white/20 flex items-center justify-center overflow-hidden shadow-[0_14px_36px_rgba(0,0,0,0.55)] transition-all`}
             >
               {useCustomUrl && coverUrl ? (
                 <img
@@ -164,7 +165,7 @@ export default function CreatePlaylist({ isOpen, onClose, editPlaylist }: Create
                   <span className="text-4xl font-black text-white drop-shadow-md">
                     {name ? name.charAt(0).toUpperCase() : '♪'}
                   </span>
-                  <span className="text-[10px] font-bold text-white/60 tracking-wider uppercase mt-1">
+                  <span className="text-[10px] font-bold text-white/65 tracking-widest uppercase mt-1">
                     PLAYLIST
                   </span>
                 </div>
@@ -173,7 +174,7 @@ export default function CreatePlaylist({ isOpen, onClose, editPlaylist }: Create
 
             {/* Subtle Gradient Swatch Dots */}
             {!useCustomUrl && (
-              <div className="flex items-center justify-center gap-1.5 mt-2">
+              <div className="flex items-center justify-center gap-2 mt-2.5">
                 {GRADIENT_PALETTES.map((pal) => (
                   <button
                     key={pal.id}
@@ -183,7 +184,7 @@ export default function CreatePlaylist({ isOpen, onClose, editPlaylist }: Create
                       setSelectedGradient(pal.gradient);
                     }}
                     title={pal.label}
-                    className={`w-4 h-4 rounded-full bg-gradient-to-br ${pal.gradient} transition-transform ${
+                    className={`w-4.5 h-4.5 rounded-full bg-gradient-to-br ${pal.gradient} transition-transform cursor-pointer ${
                       selectedGradient === pal.gradient
                         ? 'ring-2 ring-white scale-125 shadow-md'
                         : 'opacity-70 hover:opacity-100 hover:scale-110'
@@ -195,9 +196,9 @@ export default function CreatePlaylist({ isOpen, onClose, editPlaylist }: Create
           </div>
 
           {/* Title & Description Fields */}
-          <div className="flex flex-col gap-2.5 flex-1 w-full min-w-0">
+          <div className="flex flex-col gap-3 flex-1 w-full min-w-0">
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-white/50 mb-1">
+              <label className="block text-[10px] font-bold uppercase tracking-widest text-white/55 mb-1.5">
                 Playlist Name <span className="text-rose-400">*</span>
               </label>
               <input
@@ -205,14 +206,14 @@ export default function CreatePlaylist({ isOpen, onClose, editPlaylist }: Create
                 placeholder="Give your playlist a title..."
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-xl liquid-glass bg-white/[0.05] border-0 text-sm text-white font-semibold placeholder:text-white/35 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all shadow-inner"
+                className="w-full h-11 px-3.5 rounded-2xl bg-black/25 hover:bg-black/35 focus:bg-black/45 ring-1 ring-white/10 focus:ring-cyan-400/70 text-sm text-white font-semibold placeholder:text-white/35 focus:outline-none transition-all shadow-inner"
                 required
                 autoFocus
               />
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-white/50 mb-1">
+              <label className="block text-[10px] font-bold uppercase tracking-widest text-white/55 mb-1.5">
                 Description
               </label>
               <textarea
@@ -220,32 +221,28 @@ export default function CreatePlaylist({ isOpen, onClose, editPlaylist }: Create
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={2}
-                className="w-full p-2.5 rounded-xl liquid-glass bg-white/[0.05] border-0 text-xs text-white placeholder:text-white/35 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all resize-none shadow-inner"
+                className="w-full p-3 rounded-2xl bg-black/25 hover:bg-black/35 focus:bg-black/45 ring-1 ring-white/10 focus:ring-cyan-400/70 text-xs text-white placeholder:text-white/35 focus:outline-none transition-all resize-none shadow-inner"
               />
             </div>
           </div>
         </div>
 
         {/* ── Custom Cover Image URL Toggle ── */}
-        <div className="p-3 rounded-xl liquid-glass bg-white/[0.02] border-0 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-white/80">Use Custom Artwork Image URL</span>
-            <button
-              type="button"
-              onClick={() => {
+        <div className="p-3.5 rounded-2xl liquid-glass ring-1 ring-white/10 space-y-2.5">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-col">
+              <span className="text-xs font-bold text-white">Custom Artwork Image URL</span>
+              <span className="text-[10px] text-white/50">Override the dynamic gradient with your own cover art</span>
+            </div>
+            <LiquidGlassToggle
+              checked={useCustomUrl}
+              onChange={(val) => {
                 triggerAndroidHaptic('light');
-                setUseCustomUrl(!useCustomUrl);
+                setUseCustomUrl(val);
               }}
-              className={`w-11 h-6 rounded-full transition-colors p-0.5 flex items-center cursor-pointer ${
-                useCustomUrl ? 'bg-[var(--color-accent)]' : 'bg-white/15'
-              }`}
-            >
-              <motion.div
-                animate={{ x: useCustomUrl ? 20 : 0 }}
-                transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-                className="w-5 h-5 rounded-full bg-white shadow-md"
-              />
-            </button>
+              size="sm"
+              activeColor="cyan"
+            />
           </div>
 
           <AnimatePresence>
@@ -261,7 +258,7 @@ export default function CreatePlaylist({ isOpen, onClose, editPlaylist }: Create
                   placeholder="https://example.com/cover.jpg"
                   value={coverUrl}
                   onChange={(e) => setCoverUrl(e.target.value)}
-                  className="w-full h-9.5 px-3 rounded-xl liquid-glass bg-white/[0.05] border-0 text-xs text-white placeholder:text-white/35 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all"
+                  className="w-full h-10 px-3.5 rounded-xl bg-black/25 ring-1 ring-white/10 focus:ring-cyan-400/70 text-xs text-white placeholder:text-white/35 focus:outline-none transition-all"
                 />
               </motion.div>
             )}
@@ -270,13 +267,13 @@ export default function CreatePlaylist({ isOpen, onClose, editPlaylist }: Create
 
         {/* ── Folder Shelf Selection ── */}
         {folders.length > 0 && (
-          <div>
-            <label className="block text-[10px] font-bold uppercase tracking-wider text-white/50 mb-1.5">
+          <div className="p-3.5 rounded-2xl liquid-glass ring-1 ring-white/10">
+            <label className="block text-[10px] font-bold uppercase tracking-widest text-white/55 mb-2">
               Folder Shelf
             </label>
             <GlassSelect
               className="w-full"
-              buttonClassName="w-full h-10 px-3.5 rounded-xl liquid-glass border-0 text-xs text-white cursor-pointer flex items-center justify-between"
+              buttonClassName="w-full h-10 px-3.5 rounded-xl bg-black/25 ring-1 ring-white/10 text-xs text-white cursor-pointer flex items-center justify-between"
               value={folderId}
               onChange={(val) => {
                 triggerAndroidHaptic('light');
@@ -295,8 +292,8 @@ export default function CreatePlaylist({ isOpen, onClose, editPlaylist }: Create
         )}
 
         {/* ── Smart Mood & Vibe Tags ── */}
-        <div className="space-y-2">
-          <label className="block text-[10px] font-bold uppercase tracking-wider text-white/50">
+        <div className="p-3.5 rounded-2xl liquid-glass ring-1 ring-white/10 space-y-2.5">
+          <label className="block text-[10px] font-bold uppercase tracking-widest text-white/55">
             Vibe & Mood Tags
           </label>
 
@@ -307,13 +304,13 @@ export default function CreatePlaylist({ isOpen, onClose, editPlaylist }: Create
               value={tagInput}
               onChange={(e) => setTagInput(e.target.value)}
               onKeyDown={handleTagKeyDown}
-              className="flex-1 h-9.5 px-3 rounded-xl liquid-glass bg-white/[0.05] border-0 text-xs text-white placeholder:text-white/35 focus:outline-none focus:ring-1 focus:ring-cyan-400"
+              className="flex-1 h-10 px-3.5 rounded-xl bg-black/25 ring-1 ring-white/10 focus:ring-cyan-400/70 text-xs text-white placeholder:text-white/35 focus:outline-none"
             />
             <button
               type="button"
               onClick={() => handleAddTag(tagInput)}
               disabled={!tagInput.trim()}
-              className="px-3.5 h-9.5 rounded-xl text-xs font-bold glass-button text-white disabled:opacity-40 cursor-pointer active:scale-95 transition-all"
+              className="px-4 h-10 rounded-xl text-xs font-bold glass-button text-white disabled:opacity-40 cursor-pointer active:scale-95 transition-all"
             >
               + Add
             </button>
@@ -325,7 +322,7 @@ export default function CreatePlaylist({ isOpen, onClose, editPlaylist }: Create
               {tags.map((tag) => (
                 <span
                   key={tag}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full liquid-glass bg-indigo-500/15 border-0 text-indigo-200 text-xs font-semibold shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/20 ring-1 ring-indigo-400/30 text-indigo-200 text-xs font-semibold shadow-sm"
                 >
                   #{tag}
                   <button
@@ -348,7 +345,7 @@ export default function CreatePlaylist({ isOpen, onClose, editPlaylist }: Create
                 key={suggestion}
                 type="button"
                 onClick={() => handleAddTag(suggestion)}
-                className="px-2.5 py-0.5 rounded-lg glass-button text-[11px] text-white/70 hover:text-white transition-all cursor-pointer active:scale-95"
+                className="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] ring-1 ring-white/10 text-[11px] text-white/75 hover:text-white transition-all cursor-pointer active:scale-95"
               >
                 +{suggestion}
               </button>
@@ -356,13 +353,16 @@ export default function CreatePlaylist({ isOpen, onClose, editPlaylist }: Create
           </div>
         </div>
 
-        {/* ── Pin to Top iOS Switch ── */}
-        <div className="flex items-center justify-between p-3.5 rounded-2xl liquid-glass bg-white/[0.03] border-0 cursor-pointer" onClick={() => {
-          triggerAndroidHaptic('light');
-          setIsPinned(!isPinned);
-        }}>
+        {/* ── Pin to Top Switch ── */}
+        <div
+          className="flex items-center justify-between p-3.5 rounded-2xl liquid-glass ring-1 ring-white/10 hover:bg-white/[0.04] transition-colors cursor-pointer"
+          onClick={() => {
+            triggerAndroidHaptic('light');
+            setIsPinned(!isPinned);
+          }}
+        >
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/20 border-0 flex items-center justify-center text-sm">
+            <div className="w-9 h-9 rounded-xl bg-amber-500/20 ring-1 ring-amber-400/30 flex items-center justify-center text-sm">
               📌
             </div>
             <div>
@@ -375,31 +375,29 @@ export default function CreatePlaylist({ isOpen, onClose, editPlaylist }: Create
             </div>
           </div>
 
-          <div
-            className={`w-11 h-6 rounded-full transition-colors p-0.5 flex items-center cursor-pointer ${
-              isPinned ? 'bg-amber-500' : 'bg-white/15'
-            }`}
-          >
-            <motion.div
-              animate={{ x: isPinned ? 20 : 0 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-              className="w-5 h-5 rounded-full bg-white shadow-md"
-            />
-          </div>
+          <LiquidGlassToggle
+            checked={isPinned}
+            onChange={(val) => {
+              triggerAndroidHaptic('light');
+              setIsPinned(val);
+            }}
+            size="sm"
+            activeColor="amber"
+          />
         </div>
 
         {/* ── Footer Actions ── */}
-        <div className="sticky bottom-0 z-10 bg-[#0d0e18]/95 backdrop-blur-xl py-3 -mx-2 px-2 mt-2 border-t border-white/[0.08] flex items-center justify-end gap-2.5">
+        <div className="sticky bottom-0 z-10 bg-[#0d0e18]/90 backdrop-blur-2xl py-3 -mx-2 px-2 mt-1 border-t border-white/[0.08] flex items-center justify-end gap-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl glass-button text-xs font-semibold text-white/70 hover:text-white transition-all cursor-pointer active:scale-95"
+            className="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] ring-1 ring-white/10 text-xs font-semibold text-white/75 hover:text-white transition-all cursor-pointer active:scale-95"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="px-5 py-2 rounded-xl glass-button-primary text-xs font-bold text-white transition-all shadow-md active:scale-95 cursor-pointer"
+            className="px-5 py-2.5 rounded-xl glass-button-primary text-xs font-bold text-white transition-all shadow-lg active:scale-95 cursor-pointer"
           >
             {editPlaylist ? 'Save Changes' : 'Create Playlist'}
           </button>
