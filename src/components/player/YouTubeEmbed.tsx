@@ -120,6 +120,7 @@ export default function YouTubeEmbed() {
   const containerRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioAnchorRef = useRef<HTMLAudioElement | null>(null);
+  const preloadAudioRef = useRef<HTMLAudioElement | null>(null);
   const pendingNativeSeekRef = useRef<number>(0);
   const lastRecordedTrackId = useRef<string | null>(null);
   const isFetchingAutoplay = useRef<boolean>(false);
@@ -694,10 +695,10 @@ export default function YouTubeEmbed() {
               audio.play().catch(() => {});
             }
           }
-        }, 2500);
+        }, 1200);
       }
 
-      // Adaptive bitrate step-down (320kbps -> 160kbps) or stream recovery if waiting persists > 5.5s
+      // Adaptive bitrate step-down (320kbps -> 160kbps) or stream recovery if waiting persists > 3.0s
       if (!audioStallHardRecoveryTimerRef.current) {
         audioStallHardRecoveryTimerRef.current = setTimeout(() => {
           audioStallHardRecoveryTimerRef.current = null;
@@ -706,7 +707,7 @@ export default function YouTubeEmbed() {
             if (curSrc.includes('saavncdn.com') && /_320\.mp4\b/i.test(curSrc)) {
               const downgradedUrl = curSrc.replace(/_320\.mp4\b/i, '_160.mp4');
               const resumePos = audio.currentTime || 0;
-              console.warn('[WaveCraft] 320kbps stream buffering > 5.5s, stepping down to 160kbps for smooth playback');
+              console.warn('[WaveCraft] 320kbps stream buffering > 3.0s, stepping down to 160kbps for smooth playback');
               const curId = usePlayerStore.getState().currentTrack?.id;
               if (curId) patchTrackInStore(curId, { audioUrl: downgradedUrl, quality: '160kbps Adaptive AAC' });
               playNativeAudio(downgradedUrl, true, resumePos);
@@ -1801,7 +1802,7 @@ export default function YouTubeEmbed() {
         }
       }, 500);
 
-      // Delay background pre-caching until current track has buffered so it never steals active stream bandwidth
+      // Pre-cache next 2 tracks early (1200ms) for zero-buffer transitions
       eagerPreloadedNextTrackIdRef.current = null;
       hasCheckedLookaheadRef.current = false;
       setTimeout(() => {
@@ -1815,8 +1816,8 @@ export default function YouTubeEmbed() {
         if (nextSong && !isTrackOffline(nextSong.id)) {
           precacheTrack(nextSong);
         }
-        predictivePrecacheQueue(currentQueue, currentIdx, 1);
-      }, 4000);
+        predictivePrecacheQueue(currentQueue, currentIdx, 2);
+      }, 1200);
     }
 
     const getLiveShouldPlay = () => Boolean(usePlayerStore.getState().isPlaying && !userInitiatedPauseRef.current);
@@ -2350,74 +2351,109 @@ export default function YouTubeEmbed() {
     startTrackPlayback(currentTrack, shouldPlay, true);
   }, [currentTrack, playTriggerId]);
 
-  // Proactive Queue Lookahead: Pre-resolve direct audio & YouTube ID by track ID (gated on gaplessPlayback)
+  // Proactive Queue Lookahead: Pre-resolve & warm-buffer next 2 tracks for zero-buffer transitions
   useEffect(() => {
     if (!currentTrack || queue.length === 0) return;
     if (!gaplessPlayback || offlineModeOnly) return;
-    const nextIdx = queueIndex + 1;
-    if (nextIdx >= queue.length) return;
 
-    const nextTrackCandidate = queue[nextIdx];
-    if (!nextTrackCandidate || nextTrackCandidate.isLocal || nextTrackCandidate.id.startsWith('local_')) return;
-    if (preResolvingTrackIdRef.current === nextTrackCandidate.id) return;
+    const warmPreloadAudio = (rawUrl: string) => {
+      const preEl = preloadAudioRef.current;
+      if (!preEl || !isPlayableAudioStreamUrl(rawUrl)) return;
+      const qualityUrl = applyAudioQualityToUrl(rawUrl, audioQualityRef.current);
+      const fullUrl = qualityUrl.startsWith('/') ? apiUrl(qualityUrl) : qualityUrl;
+      const isSameOriginOrProxied =
+        fullUrl.startsWith('blob:') ||
+        fullUrl.startsWith('data:') ||
+        fullUrl.startsWith('/') ||
+        fullUrl.includes('/api/music') ||
+        (typeof window !== 'undefined' && fullUrl.startsWith(window.location.origin));
+      const isMobileDirectCdn =
+        typeof navigator !== 'undefined' &&
+        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) &&
+        !fullUrl.includes('googlevideo.com');
+      const effectivePreUrl =
+        !isAndroidNative() && !isMobileDirectCdn && !isSameOriginOrProxied && (fullUrl.startsWith('http://') || fullUrl.startsWith('https://'))
+          ? apiUrl(`/api/music?action=proxy-stream&url=${encodeURIComponent(fullUrl)}`)
+          : fullUrl;
+      if (preEl.src !== effectivePreUrl) {
+        if ((!isAndroidNative() && !isMobileDirectCdn) || isSameOriginOrProxied) {
+          preEl.crossOrigin = 'anonymous';
+        } else {
+          preEl.removeAttribute('crossorigin');
+        }
+        preEl.preload = 'auto';
+        preEl.src = effectivePreUrl;
+        try { preEl.load(); } catch {}
+      }
+    };
 
-    preResolvingTrackIdRef.current = nextTrackCandidate.id;
-    const targetCandidateId = nextTrackCandidate.id;
+    const nextIdx1 = queueIndex + 1;
+    const nextIdx2 = queueIndex + 2;
+    const lookaheadTracks = [queue[nextIdx1], queue[nextIdx2]].filter(Boolean);
 
-    const effectiveCandidateYtId =
-      nextTrackCandidate.youtubeId ||
-      (nextTrackCandidate.id.startsWith('yt_') ? nextTrackCandidate.id.replace('yt_', '') : '') ||
-      (nextTrackCandidate.id.startsWith('yt-') ? nextTrackCandidate.id.replace('yt-', '') : '');
-
-    // 1. Pre-resolve direct lossless audio stream for zero-gap transitions
-    if (!nextTrackCandidate.audioUrl) {
-      resolveDirectAudio(
-        nextTrackCandidate.title,
-        nextTrackCandidate.artist,
-        nextTrackCandidate.duration,
-        effectiveCandidateYtId
-      )
-        .then((directUrl) => {
-          if (isPlayableAudioStreamUrl(directUrl)) {
-            const qualityUrl = applyAudioQualityToUrl(directUrl, audioQualityRef.current);
-            const qualityLabel = qualityUrl.includes('saavncdn')
-              ? audioQualityRef.current === 'low'
-                ? '96kbps Data Saver'
-                : audioQualityRef.current === 'medium'
-                ? '160kbps Studio AAC'
-                : '320kbps Studio AAC'
-              : 'HD Studio Audio';
-            patchTrackInStore(targetCandidateId, {
-              audioUrl: qualityUrl,
-              quality: qualityLabel
-            });
-          }
-        })
-        .catch(() => {});
+    if (queue[nextIdx1]?.audioUrl) {
+      warmPreloadAudio(queue[nextIdx1].audioUrl!);
     }
 
-    const hasYtId = Boolean(effectiveCandidateYtId);
+    lookaheadTracks.forEach((candidate, offset) => {
+      if (!candidate || candidate.isLocal || candidate.id.startsWith('local_')) return;
+      const targetCandidateId = candidate.id;
+      const effectiveCandidateYtId =
+        candidate.youtubeId ||
+        (candidate.id.startsWith('yt_') ? candidate.id.replace('yt_', '') : '') ||
+        (candidate.id.startsWith('yt-') ? candidate.id.replace('yt-', '') : '');
 
-    if (!hasYtId) {
-      searchTracks(`${nextTrackCandidate.title} ${nextTrackCandidate.artist}`)
-        .then((results) => {
-          const match =
-            findStrictTrackMatch(
-              nextTrackCandidate.title,
-              nextTrackCandidate.artist,
-              results,
-              nextTrackCandidate.duration
-            ) || results[0];
+      if (!candidate.audioUrl && preResolvingTrackIdRef.current !== targetCandidateId) {
+        if (offset === 0) preResolvingTrackIdRef.current = targetCandidateId;
+        resolveDirectAudio(
+          candidate.title,
+          candidate.artist,
+          candidate.duration,
+          effectiveCandidateYtId
+        )
+          .then((directUrl) => {
+            if (isPlayableAudioStreamUrl(directUrl)) {
+              const qualityUrl = applyAudioQualityToUrl(directUrl, audioQualityRef.current);
+              const qualityLabel = qualityUrl.includes('saavncdn')
+                ? audioQualityRef.current === 'low'
+                  ? '96kbps Data Saver'
+                  : audioQualityRef.current === 'medium'
+                  ? '160kbps Studio AAC'
+                  : '320kbps Studio AAC'
+                : 'HD Studio Audio';
+              patchTrackInStore(targetCandidateId, {
+                audioUrl: qualityUrl,
+                quality: qualityLabel
+              });
+              if (offset === 0) {
+                warmPreloadAudio(qualityUrl);
+              }
+            }
+          })
+          .catch(() => {});
+      }
 
-          if (match?.youtubeId) {
-            patchTrackInStore(targetCandidateId, {
-              youtubeId: match.youtubeId,
-              duration: match.duration || nextTrackCandidate.duration
-            });
-          }
-        })
-        .catch(() => {});
-    }
+      if (!effectiveCandidateYtId && offset === 0) {
+        searchTracks(`${candidate.title} ${candidate.artist}`)
+          .then((results) => {
+            const match =
+              findStrictTrackMatch(
+                candidate.title,
+                candidate.artist,
+                results,
+                candidate.duration
+              ) || results[0];
+
+            if (match?.youtubeId) {
+              patchTrackInStore(targetCandidateId, {
+                youtubeId: match.youtubeId,
+                duration: match.duration || candidate.duration
+              });
+            }
+          })
+          .catch(() => {});
+      }
+    });
   }, [currentTrack?.id, queueIndex, queue.length, gaplessPlayback, offlineModeOnly]);
 
   // Sync Play / Pause when isPlaying toggles or track switches
@@ -3022,6 +3058,12 @@ export default function YouTubeEmbed() {
       <audio
         ref={audioAnchorRef}
         loop
+        playsInline
+        preload="auto"
+      />
+      <audio
+        ref={preloadAudioRef}
+        muted
         playsInline
         preload="auto"
       />
