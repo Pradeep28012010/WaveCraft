@@ -180,6 +180,7 @@ export function isStrictSaavnMatch(
   // Swapped Artist/Title check (e.g. YouTube "Song - Artist" parsed as title=Artist, artist=Song)
   const cleanTargetArtistNoTags = normArtistRaw
     .replace(/\s*[\(\[].*?[\)\]]\s*/g, ' ')
+    .replace(/\s*[\(\[][^\)\]]*$/g, ' ')
     .replace(/[^a-z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -335,13 +336,15 @@ export function cleanTrackQuery(title, artist) {
     }
   }
 
-  // Strip parenthetical featured artists / edit tags from songName and cleanArtist
+  // Strip parenthetical featured artists / edit tags (including unclosed trailing brackets)
   const cleanSongCore = songName
     .replace(/\s*[\(\[].*?[\)\]]\s*/g, ' ')
+    .replace(/\s*[\(\[][^\)\]]*$/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
   const cleanArtistCore = (detectedArtist || cleanArtist || '')
     .replace(/\s*[\(\[].*?[\)\]]\s*/g, ' ')
+    .replace(/\s*[\(\[][^\)\]]*$/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 

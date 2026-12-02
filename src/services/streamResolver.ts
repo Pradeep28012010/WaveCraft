@@ -90,13 +90,15 @@ export function cleanTrackQuery(title: string, artist: string): CleanQueryDetail
     }
   }
 
-  // Strip parenthetical featured artists / edit tags from songName & artist
+  // Strip parenthetical featured artists / edit tags (including unclosed trailing brackets)
   const cleanSongCore = songName
     .replace(/\s*[\(\[].*?[\)\]]\s*/g, ' ')
+    .replace(/\s*[\(\[][^\)\]]*$/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
   const cleanArtistCore = (detectedArtist || cleanArtist || '')
     .replace(/\s*[\(\[].*?[\)\]]\s*/g, ' ')
+    .replace(/\s*[\(\[][^\)\]]*$/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 
@@ -209,6 +211,7 @@ export function isStrictSaavnMatch(
   const cleanTargetArtistNoTags = decodeHtml(_targetArtist || '')
     .toLowerCase()
     .replace(/\s*[\(\[].*?[\)\]]\s*/g, ' ')
+    .replace(/\s*[\(\[][^\)\]]*$/g, ' ')
     .replace(/[^a-z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
