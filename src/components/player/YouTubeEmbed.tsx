@@ -1563,14 +1563,22 @@ export default function YouTubeEmbed() {
       fullAudioUrl.includes('/api/music') ||
       (typeof window !== 'undefined' && fullAudioUrl.startsWith(window.location.origin));
 
+    const isMobileDirectCdn =
+      typeof navigator !== 'undefined' &&
+      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) &&
+      !fullAudioUrl.includes('googlevideo.com');
+
     const effectiveStreamUrl =
-      !isAndroidNative() && !isSameOriginOrProxied && (fullAudioUrl.startsWith('http://') || fullAudioUrl.startsWith('https://'))
+      !isAndroidNative() &&
+      !isMobileDirectCdn &&
+      !isSameOriginOrProxied &&
+      (fullAudioUrl.startsWith('http://') || fullAudioUrl.startsWith('https://'))
         ? apiUrl(`/api/music?action=proxy-stream&url=${encodeURIComponent(fullAudioUrl)}`)
         : fullAudioUrl;
 
-    // On web, external streams use same-origin proxy-stream with CORS enabled; on Android native,
-    // external CDN URLs may omit CORS headers and silently fail if crossOrigin='anonymous' is forced.
-    if (!isAndroidNative() || isSameOriginOrProxied) {
+    // On web desktop, external streams use same-origin proxy-stream with CORS enabled; on mobile web and Android native,
+    // external CDN URLs stream directly without CORS/proxy so serverless timeouts never interrupt background playback.
+    if ((!isAndroidNative() && !isMobileDirectCdn) || isSameOriginOrProxied) {
       audio.crossOrigin = 'anonymous';
     } else {
       audio.removeAttribute('crossorigin');

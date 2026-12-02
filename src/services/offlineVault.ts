@@ -226,7 +226,7 @@ export function isTrackOffline(trackId?: string): boolean {
   return cachedOfflineIds.has(trackId);
 }
 
-async function fetchValidAudioBlob(url: string, timeoutMs = 25000): Promise<Blob | null> {
+async function fetchValidAudioBlob(url: string, timeoutMs = 45000): Promise<Blob | null> {
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
     if (!res.ok) return null;
@@ -283,21 +283,30 @@ export async function saveTrackOffline(
 
       // 1. Proactively resolve direct audio stream if missing or temporary Spotify preview
       if (!resolvedTrack.audioUrl || resolvedTrack.audioUrl.includes('p.scdn.co')) {
-        if (videoId) {
-          try {
-            const ytResolveUrl = apiUrl(`/api/music?action=resolve-stream&videoId=${encodeURIComponent(videoId)}`);
-            const res = await fetch(ytResolveUrl, { signal: AbortSignal.timeout(4000) });
-            if (res.ok) {
-              const data = await res.json();
-              if (data?.audioUrl) {
-                resolvedTrack.audioUrl = data.audioUrl.startsWith('/')
-                  ? apiUrl(data.audioUrl)
-                  : data.audioUrl;
-                resolvedTrack.quality = data.quality || '320kbps YouTube Studio';
-              }
+        try {
+          const resolveParams = new URLSearchParams({
+            action: 'resolve-stream',
+            title: resolvedTrack.title || '',
+            artist: resolvedTrack.artist || ''
+          });
+          if (videoId) resolveParams.set('videoId', videoId);
+          const ytResolveUrl = apiUrl(`/api/music?${resolveParams.toString()}`);
+          let res = await fetch(ytResolveUrl, { signal: AbortSignal.timeout(10000) }).catch(() => null);
+          if (!res?.ok && !ytResolveUrl.startsWith('http')) {
+            res = await fetch(`${PROD_API_ORIGIN}/api/music?${resolveParams.toString()}`, {
+              signal: AbortSignal.timeout(10000)
+            }).catch(() => null);
+          }
+          if (res?.ok) {
+            const data = await res.json();
+            if (data?.audioUrl) {
+              resolvedTrack.audioUrl = data.audioUrl.startsWith('/')
+                ? apiUrl(data.audioUrl)
+                : data.audioUrl;
+              resolvedTrack.quality = data.quality || '320kbps Studio Audio';
             }
-          } catch {}
-        }
+          }
+        } catch {}
 
         if (!resolvedTrack.audioUrl) {
           try {
@@ -334,26 +343,30 @@ export async function saveTrackOffline(
       const rawAudioUrl = resolvedTrack.audioUrl;
       const downloadAudioUrl = rawAudioUrl.startsWith('/') ? apiUrl(rawAudioUrl) : rawAudioUrl;
       const isAlreadyProxied = isAlreadyProxyStreamUrl(downloadAudioUrl);
+      const isLocalOrSameOrigin =
+        downloadAudioUrl.startsWith('blob:') ||
+        downloadAudioUrl.startsWith('data:') ||
+        (typeof window !== 'undefined' && downloadAudioUrl.startsWith(window.location.origin));
 
-      // 2. Fetch the audio binary stream with timeout & MIME validation
-      let audioBlob = await fetchValidAudioBlob(downloadAudioUrl);
+      // 2. Fetch the audio binary stream (route external CDN URLs through proxy-stream first on web to avoid CORS failures)
+      let audioBlob: Blob | null = null;
+      if (!isAlreadyProxied && !isLocalOrSameOrigin && downloadAudioUrl.startsWith('http')) {
+        const proxyUrl = apiUrl(`/api/music?action=proxy-stream&url=${encodeURIComponent(downloadAudioUrl)}`);
+        audioBlob = await fetchValidAudioBlob(proxyUrl);
 
-      // Proxy fallbacks — never double-wrap URLs already routed through proxy-stream
-      if (!audioBlob && !wasInvalidated()) {
-        if (isAlreadyProxied) {
-          if (rawAudioUrl.startsWith('/') && !downloadAudioUrl.startsWith(PROD_API_ORIGIN)) {
-            audioBlob = await fetchValidAudioBlob(`${PROD_API_ORIGIN}${rawAudioUrl}`);
+        if (!audioBlob && !wasInvalidated()) {
+          const cloudProxyUrl = `${PROD_API_ORIGIN}/api/music?action=proxy-stream&url=${encodeURIComponent(downloadAudioUrl)}`;
+          if (cloudProxyUrl !== proxyUrl) {
+            audioBlob = await fetchValidAudioBlob(cloudProxyUrl);
           }
-        } else {
-          const proxyUrl = apiUrl(`/api/music?action=proxy-stream&url=${encodeURIComponent(downloadAudioUrl)}`);
-          audioBlob = await fetchValidAudioBlob(proxyUrl);
-
-          if (!audioBlob && !wasInvalidated()) {
-            const cloudProxyUrl = `${PROD_API_ORIGIN}/api/music?action=proxy-stream&url=${encodeURIComponent(downloadAudioUrl)}`;
-            if (cloudProxyUrl !== proxyUrl) {
-              audioBlob = await fetchValidAudioBlob(cloudProxyUrl);
-            }
-          }
+        }
+        if (!audioBlob && !wasInvalidated()) {
+          audioBlob = await fetchValidAudioBlob(downloadAudioUrl);
+        }
+      } else {
+        audioBlob = await fetchValidAudioBlob(downloadAudioUrl);
+        if (!audioBlob && !wasInvalidated() && isAlreadyProxied && rawAudioUrl.startsWith('/') && !downloadAudioUrl.startsWith(PROD_API_ORIGIN)) {
+          audioBlob = await fetchValidAudioBlob(`${PROD_API_ORIGIN}${rawAudioUrl}`);
         }
       }
 

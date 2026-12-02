@@ -435,79 +435,101 @@ export async function resolveDirectAudioStream(title, artist, clientIp = '103.21
 export async function resolveYouTubeAudioStream(videoId) {
   if (!videoId) return null;
 
-  // 1. Direct High-Speed InnerTube Resolution (Instant ~250ms Android Client API)
-  try {
-    const res = await fetchWithTimeout(
-      'https://www.youtube.com/youtubei/v1/player?prettyPrint=false',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          context: {
-            client: {
-              clientName: 'ANDROID',
-              clientVersion: '19.09.37',
-              hl: 'en',
-              gl: 'US'
-            }
-          },
-          videoId
-        })
-      },
-      2500
+  const extractAdaptiveAudio = (formats, title, author, qualitySuffix) => {
+    const audioFormats = (formats || []).filter(
+      (f) => ((f.mimeType && f.mimeType.startsWith('audio/')) || (f.type && f.type.startsWith('audio'))) && f.url
     );
-    if (res.ok) {
-      const data = await res.json();
-      const formats = data?.streamingData?.adaptiveFormats || [];
-      const audioFormats = formats.filter(
-        (f) => f.mimeType && f.mimeType.startsWith('audio/') && f.url
-      );
-      if (audioFormats.length > 0) {
-        audioFormats.sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
-        const rawUrl = audioFormats[0].url;
-        const audioUrl = rawUrl.includes('googlevideo.com')
-          ? `/api/music?action=proxy-stream&url=${encodeURIComponent(rawUrl)}`
-          : rawUrl;
-        return {
-          audioUrl,
-          quality: `${Math.round((audioFormats[0].bitrate || 128000) / 1000)}kbps Audio`,
-          title: data.videoDetails?.title || '',
-          artist: data.videoDetails?.author || ''
-        };
-      }
-    }
-  } catch {}
+    if (audioFormats.length === 0) return null;
+    audioFormats.sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
+    const rawUrl = audioFormats[0].url;
+    const audioUrl = rawUrl.includes('googlevideo.com')
+      ? `/api/music?action=proxy-stream&url=${encodeURIComponent(rawUrl)}`
+      : rawUrl;
+    return {
+      audioUrl,
+      quality: `${Math.round((audioFormats[0].bitrate || 128000) / 1000)}kbps ${qualitySuffix}`,
+      title: title || '',
+      artist: author || ''
+    };
+  };
 
-  // 2. Parallel Invidious Mirrors Waterfall with short 2000ms race
+  // 1. Direct High-Speed InnerTube Resolution (ANDROID_VR + ANDROID in parallel)
+  const innerTubeClients = [
+    {
+      client: {
+        clientName: 'ANDROID_VR',
+        clientVersion: '1.56.21',
+        hl: 'en',
+        gl: 'US'
+      },
+      ua: 'com.google.android.apps.youtube.vr.oculus/1.56.21 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip'
+    },
+    {
+      client: {
+        clientName: 'ANDROID',
+        clientVersion: '19.29.37',
+        hl: 'en',
+        gl: 'US'
+      },
+      ua: 'com.google.android.youtube/19.29.37 (Linux; U; Android 14; en_US) gzip'
+    }
+  ];
+
+  const innerTubeResults = await Promise.all(
+    innerTubeClients.map(async (cfg) => {
+      try {
+        const res = await fetchWithTimeout(
+          'https://www.youtube.com/youtubei/v1/player?prettyPrint=false',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'User-Agent': cfg.ua
+            },
+            body: JSON.stringify({
+              context: { client: cfg.client },
+              videoId
+            })
+          },
+          3200
+        );
+        if (res.ok) {
+          const data = await res.json();
+          return extractAdaptiveAudio(
+            data?.streamingData?.adaptiveFormats,
+            data?.videoDetails?.title,
+            data?.videoDetails?.author,
+            'Audio'
+          );
+        }
+      } catch {}
+      return null;
+    })
+  );
+
+  for (const r of innerTubeResults) {
+    if (r) return r;
+  }
+
+  // 2. Parallel Invidious Mirrors Fallback
   const mirrors = [
-    'https://yt.chocolatemoo53.com',
-    'https://invidious.jing.rocks',
-    'https://invidious.privacydev.net',
-    'https://iv.ggtyler.dev'
+    'https://inv.nadeko.net',
+    'https://invidious.nerdvpn.de',
+    'https://yt.artemislena.eu',
+    'https://invidious.jing.rocks'
   ];
 
   const mirrorPromises = mirrors.map(async (mirror) => {
     try {
-      const res = await fetchWithTimeout(`${mirror}/api/v1/videos/${encodeURIComponent(videoId)}`, {}, 2200);
+      const res = await fetchWithTimeout(`${mirror}/api/v1/videos/${encodeURIComponent(videoId)}`, {}, 2500);
       if (res.ok) {
         const data = await res.json();
-        const formats = data?.adaptiveFormats || [];
-        const audioFormats = formats.filter(
-          (f) => f.type && f.type.startsWith('audio') && f.url
+        return extractAdaptiveAudio(
+          data?.adaptiveFormats,
+          data?.title,
+          data?.author,
+          'YouTube Studio'
         );
-        if (audioFormats.length > 0) {
-          audioFormats.sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
-          const rawUrl = audioFormats[0].url;
-          const audioUrl = rawUrl.includes('googlevideo.com')
-            ? `/api/music?action=proxy-stream&url=${encodeURIComponent(rawUrl)}`
-            : rawUrl;
-          return {
-            audioUrl,
-            quality: `${Math.round((audioFormats[0].bitrate || 128000) / 1000)}kbps YouTube Studio`,
-            title: data.title || '',
-            artist: data.author || ''
-          };
-        }
       }
     } catch {}
     return null;

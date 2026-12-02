@@ -382,19 +382,30 @@ export default async function handler(req, res) {
         streamData = await resolveDirectAudioStream(title, artist, clientIp);
       }
 
-      // If JioSaavn has no direct audio match, resolve YouTube direct audio stream via mirror proxy
-      if (!streamData?.audioUrl && videoId) {
-        const ytStream = await resolveYouTubeAudioStream(videoId);
-        if (ytStream?.audioUrl) {
-          const proxiedUrl = ytStream.audioUrl.startsWith('/api/music?action=proxy-stream')
-            ? ytStream.audioUrl
-            : `/api/music?action=proxy-stream&url=${encodeURIComponent(ytStream.audioUrl)}`;
-          streamData = {
-            audioUrl: proxiedUrl,
-            quality: ytStream.quality || '160kbps YouTube Studio',
-            title: ytStream.title || title,
-            artist: ytStream.artist || artist
-          };
+      // If JioSaavn has no direct audio match, resolve YouTube direct audio stream (searching YouTube if videoId wasn't supplied)
+      if (!streamData?.audioUrl) {
+        let targetVideoId = videoId;
+        if (!targetVideoId && title) {
+          try {
+            const ytMatches = await fetchYouTubeSearch(`${title} ${artist}`.trim(), 3);
+            if (Array.isArray(ytMatches) && ytMatches.length > 0 && ytMatches[0]?.youtubeId) {
+              targetVideoId = ytMatches[0].youtubeId;
+            }
+          } catch {}
+        }
+        if (targetVideoId) {
+          const ytStream = await resolveYouTubeAudioStream(targetVideoId);
+          if (ytStream?.audioUrl) {
+            const proxiedUrl = ytStream.audioUrl.startsWith('/api/music?action=proxy-stream')
+              ? ytStream.audioUrl
+              : `/api/music?action=proxy-stream&url=${encodeURIComponent(ytStream.audioUrl)}`;
+            streamData = {
+              audioUrl: proxiedUrl,
+              quality: ytStream.quality || '160kbps YouTube Studio',
+              title: ytStream.title || title,
+              artist: ytStream.artist || artist
+            };
+          }
         }
       }
 
