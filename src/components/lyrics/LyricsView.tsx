@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo, useCallback, memo } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   getLyricsData,
@@ -104,19 +104,16 @@ const LyricRow = memo(
           }}
           transition={{
             type: 'spring',
-            stiffness: 340,
-            damping: 30,
-            mass: 0.65
+            stiffness: 240,
+            damping: 28,
+            mass: 0.72
           }}
-          className={`group relative py-3 px-4 sm:px-5 rounded-2xl cursor-pointer select-text origin-left overflow-hidden ${depthBlurClass} ${
+          className={`group relative z-10 py-3 px-4 sm:px-5 rounded-2xl cursor-pointer select-text origin-left overflow-hidden ${depthBlurClass} ${
             isCurrent
-              ? 'bg-gradient-to-r from-white/[0.14] via-white/[0.06] to-white/[0.02] ring-1 ring-white/20 backdrop-blur-md shadow-[0_14px_38px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)]'
+              ? ''
               : 'hover:bg-white/[0.04] border-0'
           }`}
         >
-          {isCurrent && (
-            <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-[var(--color-accent)] shadow-[0_0_12px_var(--color-accent)] pointer-events-none" />
-          )}
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0 flex-1">
               <p
@@ -405,10 +402,37 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
     )
   );
 
+  const listContainerRef = useRef<HTMLDivElement>(null);
+  const [spotlightRect, setSpotlightRect] = useState<{ top: number; height: number } | null>(null);
+
   const setRowRef = useCallback((index: number, el: HTMLDivElement | null) => {
     if (el) lineRefs.current.set(index, el);
     else lineRefs.current.delete(index);
   }, []);
+
+  useLayoutEffect(() => {
+    if (activeIndex < 0) {
+      setSpotlightRect(null);
+      return;
+    }
+    const measureSpotlight = () => {
+      const rowEl = lineRefs.current.get(activeIndex);
+      if (!rowEl) return;
+      const top = rowEl.offsetTop;
+      const height = rowEl.offsetHeight;
+      if (height > 0) {
+        setSpotlightRect((prev) =>
+          prev && prev.top === top && prev.height === height ? prev : { top, height }
+        );
+      }
+    };
+    measureSpotlight();
+    const listEl = listContainerRef.current;
+    if (!listEl || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => measureSpotlight());
+    ro.observe(listEl);
+    return () => ro.disconnect();
+  }, [activeIndex, lines.length, lyricsShowRomanization]);
 
   const handleSelectLine = useCallback(
     (time: number) => {
@@ -972,7 +996,26 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
             </p>
           </div>
         ) : lines.length > 0 ? (
-          <div className="flex flex-col gap-3.5 pb-40 pt-8">
+          <div ref={listContainerRef} className="relative flex flex-col gap-3.5 pb-40 pt-8">
+            {activeIndex >= 0 && spotlightRect && (
+              <motion.div
+                aria-hidden="true"
+                initial={false}
+                animate={{
+                  y: spotlightRect.top,
+                  height: spotlightRect.height
+                }}
+                transition={{
+                  type: 'spring',
+                  stiffness: 240,
+                  damping: 28,
+                  mass: 0.72
+                }}
+                className="absolute inset-x-0 top-0 rounded-2xl bg-gradient-to-r from-white/[0.14] via-white/[0.06] to-white/[0.02] ring-1 ring-white/20 backdrop-blur-md shadow-[0_14px_38px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] pointer-events-none z-0 overflow-hidden"
+              >
+                <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-[var(--color-accent)] shadow-[0_0_12px_var(--color-accent)]" />
+              </motion.div>
+            )}
             {activeIndex === -1 && lines[0]?.time > 3.5 && (
               <div className="flex items-center gap-2.5 py-3 px-4">
                 <span className="w-3 h-3 rounded-full bg-white animate-pulse" />
