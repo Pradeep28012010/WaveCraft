@@ -56,6 +56,7 @@ export const ALLOWED_AUDIO_DOMAINS = [
   'iv.ggtyler.dev',
   'inv.nadeko.net',
   'invidious.nerdvpn.de',
+  'yt.artemislena.eu',
   'invidious.io'
 ];
 

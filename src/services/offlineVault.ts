@@ -281,8 +281,16 @@ export async function saveTrackOffline(
           ? resolvedTrack.id
           : undefined);
 
-      // 1. Proactively resolve direct audio stream if missing or temporary Spotify preview
-      if (!resolvedTrack.audioUrl || resolvedTrack.audioUrl.includes('p.scdn.co')) {
+      const needsFreshStream =
+        !resolvedTrack.audioUrl ||
+        resolvedTrack.audioUrl.includes('p.scdn.co') ||
+        resolvedTrack.audioUrl.includes('mzstatic.com') ||
+        resolvedTrack.audioUrl.includes('itunes.apple.com') ||
+        resolvedTrack.audioUrl.includes('preview') ||
+        (resolvedTrack.audioUrl.includes('googlevideo.com') && !isAlreadyProxyStreamUrl(resolvedTrack.audioUrl));
+
+      // 1. Proactively resolve direct audio stream if missing, preview-only, or stale googlevideo URL
+      if (needsFreshStream) {
         try {
           const resolveParams = new URLSearchParams({
             action: 'resolve-stream',
@@ -387,7 +395,13 @@ export async function saveTrackOffline(
                 ? `${PROD_API_ORIGIN}${pData.audioUrl}`
                 : pData.audioUrl;
               resolvedTrack.audioUrl = candidateUrl;
-              audioBlob = await fetchValidAudioBlob(candidateUrl);
+              if (!isAlreadyProxyStreamUrl(candidateUrl) && candidateUrl.startsWith('http')) {
+                const candidateProxy = `${PROD_API_ORIGIN}/api/music?action=proxy-stream&url=${encodeURIComponent(candidateUrl)}`;
+                audioBlob = await fetchValidAudioBlob(candidateProxy);
+              }
+              if (!audioBlob && !wasInvalidated()) {
+                audioBlob = await fetchValidAudioBlob(candidateUrl);
+              }
             }
           }
         } catch {}

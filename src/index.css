@@ -157,10 +157,9 @@ body,
   will-change: transform, opacity;
 }
 
-/* High-FPS Rendering Optimization - skip layout/paint for offscreen rows & cards */
+/* Keep TrackRow unclipped so Framer Motion layoutId liquid glass pill glides freely across rows */
 .contain-track-row {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 64px;
+  overflow: visible;
 }
 
 .contain-card {

@@ -330,7 +330,7 @@ const TrackRow = memo(({
       {activeVisual && (
         <motion.div
           layoutId="wavecraft-track-liquid-glass-pill"
-          layout="position"
+          layout
           initial={false}
           transition={{
             type: 'spring',
