@@ -21,7 +21,6 @@ import { PlaylistArtwork } from '../library/PlaylistCard';
 import { DEFAULT_THUMBNAIL, MOOD_PLAYLISTS } from '../../utils/constants';
 import { useContextMenuStore } from '../../stores/contextMenuStore';
 import { useSearchHistory } from '../../utils/searchHistory';
-import { triggerAndroidHaptic } from '../../services/nativeAndroid';
 import type { Track, AlbumResult, ArtistResult } from '../../types';
 
 const FALLBACK_LIVE_POOL = [
