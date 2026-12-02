@@ -825,7 +825,7 @@ export default function TopBar() {
             <div
               role="menu"
               aria-label="Studio Tools"
-              className="absolute right-0 top-11 w-64 rounded-2xl modal-glass-panel backdrop-blur-2xl backdrop-saturate-150 p-2 shadow-2xl z-50 border border-white/15 space-y-1"
+              className="absolute right-0 top-11 w-64 rounded-2xl bg-[#0e101c]/90 backdrop-blur-3xl backdrop-saturate-200 p-2 shadow-[0_24px_64px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.22)] z-50 border border-white/15 space-y-1"
             >
               <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
                 Studio & Atmosphere
@@ -1044,7 +1044,7 @@ export default function TopBar() {
               <div
                 role="menu"
                 aria-label="Studio Tools"
-                className="absolute right-0 top-11 w-64 rounded-2xl modal-glass-panel backdrop-blur-2xl backdrop-saturate-150 p-2 shadow-2xl z-50 border border-white/15 space-y-1"
+                className="absolute right-0 top-11 w-64 rounded-2xl bg-[#0e101c]/90 backdrop-blur-3xl backdrop-saturate-200 p-2 shadow-[0_24px_64px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.22)] z-50 border border-white/15 space-y-1"
               >
                 <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
                   Audio Studio & Modes
@@ -1117,7 +1117,7 @@ export default function TopBar() {
               <div
                 role="menu"
                 aria-label="App and Status"
-                className="absolute right-0 top-11 w-64 rounded-2xl modal-glass-panel backdrop-blur-2xl backdrop-saturate-150 p-2 shadow-2xl z-50 border border-white/15 space-y-1"
+                className="absolute right-0 top-11 w-64 rounded-2xl bg-[#0e101c]/90 backdrop-blur-3xl backdrop-saturate-200 p-2 shadow-[0_24px_64px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.22)] z-50 border border-white/15 space-y-1"
               >
                 <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
                   Connection & App
