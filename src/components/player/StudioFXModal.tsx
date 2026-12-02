@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, useMemo, Component, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { motion } from 'framer-motion';
 import {
   useStudioStore,
   STUDIO_FX_MODES,
