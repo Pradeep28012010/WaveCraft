@@ -63,7 +63,7 @@ export function LiquidTabBar<T extends string>({
   return (
     <div
       ref={containerRef}
-      className={`relative flex items-center p-1.5 rounded-2xl bg-black/25 ring-1 ring-white/15 gap-1 ${className}`}
+      className={`relative flex items-center p-1.5 rounded-2xl bg-black/25 ring-1 ring-white/15 gap-1 overflow-x-auto no-scrollbar max-w-full ${className}`}
     >
       {rect && (
         <motion.div
@@ -88,7 +88,7 @@ export function LiquidTabBar<T extends string>({
               triggerAndroidHaptic('light');
               onChange(tab.id);
             }}
-            className={`relative z-10 flex-1 py-2 px-1.5 sm:px-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 select-none ${
+            className={`relative z-10 flex-1 py-2 px-3 sm:px-3.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 flex-shrink-0 whitespace-nowrap select-none ${
               isActive
                 ? 'text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]'
                 : 'text-white/60 hover:text-white'
@@ -98,7 +98,7 @@ export function LiquidTabBar<T extends string>({
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
             )}
             {tab.icon && <span className="text-xs flex-shrink-0">{tab.icon}</span>}
-            <span className="text-[11px] sm:text-xs font-bold truncate">
+            <span className="text-[11px] sm:text-xs font-bold whitespace-nowrap">
               {tab.shortLabel ? (
                 <>
                   <span className="hidden sm:inline">{tab.label}</span>
