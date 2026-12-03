@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, memo } from 'react';
+import { useState, useEffect, useMemo, memo, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePlayerStore } from '../../stores/playerStore';
@@ -7,25 +7,106 @@ import { useJamStore } from '../../stores/jamStore';
 import { isJamGuestBlocked } from '../../services/jamAuthority';
 import { triggerAndroidHaptic } from '../../services/nativeAndroid';
 import { DEFAULT_THUMBNAIL } from '../../utils/constants';
+import { LiquidTabBar } from '../ui/LiquidTabBar';
 
 interface NightstandModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-const AMBIENT_ICONS: Array<{ id: AmbientLayerId; icon: string; label: string }> = [
-  { id: 'rain', icon: '🌧️', label: 'Rain' },
-  { id: 'waves', icon: '🌊', label: 'Ocean' },
-  { id: 'cafe', icon: '☕', label: 'Cafe' },
-  { id: 'vinyl', icon: '📻', label: 'Vinyl' },
-  { id: 'binaural', icon: '🧠', label: '40Hz' },
-  { id: 'campfire', icon: '🔥', label: 'Fire' }
+const AMBIENT_LAYERS: Array<{ id: AmbientLayerId; label: string; icon: ReactNode }> = [
+  {
+    id: 'rain',
+    label: 'Rain',
+    icon: (
+      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M20 16.2A4.5 4.5 0 0017.5 8h-1.8A7 7 0 104 14.9M8 19v2m4-3v3m4-2v2" />
+      </svg>
+    )
+  },
+  {
+    id: 'waves',
+    label: 'Ocean',
+    icon: (
+      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0" />
+      </svg>
+    )
+  },
+  {
+    id: 'cafe',
+    label: 'Cafe',
+    icon: (
+      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z" />
+      </svg>
+    )
+  },
+  {
+    id: 'vinyl',
+    label: 'Vinyl',
+    icon: (
+      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="2.5" />
+      </svg>
+    )
+  },
+  {
+    id: 'binaural',
+    label: '40Hz',
+    icon: (
+      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M3 12h3l2-6 4 12 3-8 2 2h4" />
+      </svg>
+    )
+  },
+  {
+    id: 'campfire',
+    label: 'Fire',
+    icon: (
+      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 2c1.5 3 4 5.5 4 9a4 4 0 11-8 0c0-2 .8-3.8 2-5.2.5 1.2 1.2 2 2 2.2z" />
+      </svg>
+    )
+  }
 ];
 
-const DIMMER_MODES: Array<{ value: 0.25 | 0.5 | 1.0; label: string; icon: string; title: string }> = [
-  { value: 0.25, label: 'Moonlight', icon: '🌙', title: 'Ultra Dim for Sleep' },
-  { value: 0.5, label: 'Bedside', icon: '🕯️', title: 'Balanced Nightstand Brightness' },
-  { value: 1.0, label: 'Bright', icon: '✨', title: 'Full Brightness' }
+type DimmerId = 'moonlight' | 'bedside' | 'bright';
+
+const DIMMER_MODES: Array<{ id: DimmerId; value: 0.25 | 0.5 | 1.0; label: string; icon: ReactNode }> = [
+  {
+    id: 'moonlight',
+    value: 0.25,
+    label: 'Moonlight',
+    icon: (
+      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+      </svg>
+    )
+  },
+  {
+    id: 'bedside',
+    value: 0.5,
+    label: 'Bedside',
+    icon: (
+      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+        <circle cx="12" cy="12" r="4" />
+        <path strokeLinecap="round" d="M12 3v2m0 14v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M3 12h2m14 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+      </svg>
+    )
+  },
+  {
+    id: 'bright',
+    value: 1.0,
+    label: 'Bright',
+    icon: (
+      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+        <circle cx="12" cy="12" r="5" />
+        <path strokeLinecap="round" d="M12 1v3m0 16v3M4.22 4.22l2.12 2.12m11.32 11.32l2.12 2.12M1 12h3m16 0h3M4.22 19.78l2.12-2.12m11.32-11.32l2.12-2.12" />
+      </svg>
+    )
+  }
 ];
 
 export const NightstandModal = memo(({ isOpen, onClose }: NightstandModalProps) => {
@@ -142,35 +223,20 @@ export const NightstandModal = memo(({ isOpen, onClose }: NightstandModalProps) 
           {/* Top Bar: Liquid Glass Dimmer Modes, 12h/24h & Exit */}
           <div className="relative z-10 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 flex-wrap">
-              <div className="flex items-center gap-1 p-1 rounded-full liquid-glass border-0 bg-white/[0.04] relative">
-                {DIMMER_MODES.map((mode) => {
-                  const active = dimmerLevel === mode.value;
-                  return (
-                    <button
-                      key={mode.label}
-                      type="button"
-                      onClick={() => {
-                        triggerAndroidHaptic('light');
-                        setDimmerLevel(mode.value);
-                      }}
-                      title={mode.title}
-                      className={`relative px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5 z-10 ${
-                        active ? 'text-white' : 'text-white/50 hover:text-white'
-                      }`}
-                    >
-                      {active && (
-                        <motion.div
-                          layoutId="nightstand-dimmer-pill"
-                          transition={{ type: 'spring', bounce: 0.15, duration: 0.3 }}
-                          className="absolute inset-0 rounded-full liquid-sliding-pill -z-0 pointer-events-none"
-                        />
-                      )}
-                      <span className="relative z-10">{mode.icon}</span>
-                      <span className="relative z-10 hidden sm:inline">{mode.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <LiquidTabBar<DimmerId>
+                activeId={
+                  dimmerLevel === 0.25 ? 'moonlight' : dimmerLevel === 1.0 ? 'bright' : 'bedside'
+                }
+                onChange={(id) => {
+                  const found = DIMMER_MODES.find((m) => m.id === id);
+                  if (found) setDimmerLevel(found.value);
+                }}
+                tabs={DIMMER_MODES.map((m) => ({
+                  id: m.id,
+                  label: m.label,
+                  icon: m.icon
+                }))}
+              />
 
               <button
                 type="button"
@@ -178,7 +244,7 @@ export const NightstandModal = memo(({ isOpen, onClose }: NightstandModalProps) 
                   triggerAndroidHaptic('light');
                   setUse24Hour((prev) => !prev);
                 }}
-                className="px-3 py-1.5 rounded-full liquid-glass border-0 bg-white/[0.04] hover:bg-white/[0.09] text-xs font-mono font-bold text-white/65 hover:text-white cursor-pointer transition"
+                className="px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] ring-1 ring-white/15 backdrop-blur-2xl text-xs font-mono font-bold text-white/75 hover:text-white cursor-pointer transition"
                 title="Toggle 12-hour / 24-hour clock"
               >
                 {use24Hour ? '24H' : '12H'}
@@ -191,7 +257,7 @@ export const NightstandModal = memo(({ isOpen, onClose }: NightstandModalProps) 
                 triggerAndroidHaptic('light');
                 onClose();
               }}
-              className="w-10 h-10 rounded-full flex items-center justify-center liquid-glass border-0 bg-white/[0.06] hover:bg-white/[0.14] text-white/80 hover:text-white cursor-pointer active:scale-90 transition-transform"
+              className="w-10 h-10 rounded-full flex items-center justify-center bg-white/[0.06] hover:bg-white/[0.14] ring-1 ring-white/15 backdrop-blur-2xl text-white/80 hover:text-white cursor-pointer active:scale-90 transition-all"
               title="Exit Nightstand Mode (Esc)"
               aria-label="Exit Nightstand Mode"
             >
@@ -225,14 +291,14 @@ export const NightstandModal = memo(({ isOpen, onClose }: NightstandModalProps) 
               </div>
             </motion.div>
 
-            <div className="mt-3 inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/[0.04] border border-white/[0.06] text-xs sm:text-sm font-medium text-white/60 tracking-wide">
+            <div className="mt-3 inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/[0.05] ring-1 ring-white/12 backdrop-blur-xl text-xs sm:text-sm font-medium text-white/70 tracking-wide">
               <span>{currentDateStr}</span>
             </div>
 
             {/* Sleep Timer Bar */}
             <div className="mt-6 flex items-center justify-center">
               {sleepActive ? (
-                <div className="flex items-center gap-2.5 px-4 py-2 rounded-full liquid-glass border border-purple-400/30 bg-purple-500/15 text-purple-100 text-xs sm:text-sm font-semibold shadow-[0_0_24px_rgba(168,85,247,0.25)]">
+                <div className="flex items-center gap-2.5 px-4 py-2 rounded-full backdrop-blur-2xl ring-1 ring-purple-400/35 bg-purple-500/15 text-purple-100 text-xs sm:text-sm font-semibold shadow-[0_0_24px_rgba(168,85,247,0.25)]">
                   <span className="w-2 h-2 rounded-full bg-purple-400 animate-pulse" />
                   <span className="font-mono tabular-nums">Sleep in {sleepRemainingFormatted}</span>
                   <button
@@ -241,15 +307,23 @@ export const NightstandModal = memo(({ isOpen, onClose }: NightstandModalProps) 
                       triggerAndroidHaptic('light');
                       stopSleepTimer();
                     }}
-                    className="ml-1 w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-[10px] text-white/80 hover:text-white cursor-pointer transition"
+                    className="ml-1 w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 hover:text-white cursor-pointer transition"
                     title="Cancel Sleep Timer"
                   >
-                    ✕
+                    <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center gap-1 p-1 rounded-full liquid-glass border-0 bg-white/[0.04] flex-wrap justify-center">
-                  <span className="text-[11px] font-semibold text-white/45 px-2.5">🌙 Sleep</span>
+                <div className="flex items-center gap-1 p-1 rounded-full bg-white/[0.05] ring-1 ring-white/12 backdrop-blur-2xl flex-wrap justify-center">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white/55 px-2.5">
+                    <svg className="w-3.5 h-3.5 text-purple-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+                    </svg>
+                    Sleep
+                  </span>
                   {[15, 30, 45, 60].map((mins) => (
                     <button
                       key={mins}
@@ -282,7 +356,7 @@ export const NightstandModal = memo(({ isOpen, onClose }: NightstandModalProps) 
           <div className="relative z-10 w-full max-w-xl mx-auto flex flex-col gap-4">
             {/* Quick Ambient Soundscape Layer Mixer */}
             <div className="flex items-center justify-center gap-2 flex-wrap">
-              {AMBIENT_ICONS.map((layer) => {
+              {AMBIENT_LAYERS.map((layer) => {
                 const vol = ambientVolumes[layer.id] || 0;
                 const isActive = vol > 0;
                 return (
@@ -297,13 +371,13 @@ export const NightstandModal = memo(({ isOpen, onClose }: NightstandModalProps) 
                         setAmbientVolume(layer.id, 0.45);
                       }
                     }}
-                    className={`h-9 px-3 rounded-full flex items-center gap-1.5 text-xs font-semibold cursor-pointer transition-all ${
+                    className={`h-9 px-3 rounded-full flex items-center gap-1.5 text-xs font-semibold cursor-pointer backdrop-blur-xl transition-all ${
                       isActive
-                        ? 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 shadow-[0_0_16px_rgba(16,185,129,0.28)]'
-                        : 'liquid-glass border-0 bg-white/[0.04] text-white/60 hover:text-white hover:bg-white/[0.08]'
+                        ? 'bg-emerald-500/20 ring-1 ring-emerald-400/40 text-emerald-200 shadow-[0_0_16px_rgba(16,185,129,0.28)]'
+                        : 'bg-white/[0.05] ring-1 ring-white/12 text-white/65 hover:text-white hover:bg-white/[0.1]'
                     }`}
                   >
-                    <span>{layer.icon}</span>
+                    <span className={isActive ? 'text-emerald-300' : 'text-white/70'}>{layer.icon}</span>
                     <span className="hidden sm:inline">{layer.label}</span>
                     {isActive && (
                       <span className="text-[10px] text-emerald-300 font-mono">
@@ -317,7 +391,8 @@ export const NightstandModal = memo(({ isOpen, onClose }: NightstandModalProps) 
 
             {/* Bedside Music Capsule */}
             {currentTrack && (
-              <div className="p-3 sm:p-4 rounded-3xl liquid-glass border border-white/10 bg-white/[0.05] backdrop-blur-2xl flex items-center justify-between gap-3 shadow-2xl">
+              <div className="relative overflow-hidden p-3 sm:p-4 rounded-3xl bg-gradient-to-br from-white/[0.08] via-white/[0.03] to-transparent ring-1 ring-white/15 backdrop-blur-2xl flex items-center justify-between gap-3 shadow-[0_20px_50px_rgba(0,0,0,0.65)]">
+                <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 relative bg-black/60 shadow-md ring-1 ring-white/15">
                     <img
