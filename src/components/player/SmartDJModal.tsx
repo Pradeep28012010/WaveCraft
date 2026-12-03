@@ -145,13 +145,15 @@ export const SmartDJModal = memo(({ isOpen, onClose }: SmartDJModalProps) => {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 18 }}
             transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-            className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto no-scrollbar rounded-t-[32px] sm:rounded-[28px] liquid-glass border border-white/15 bg-gradient-to-b from-[#0d0e1a]/95 via-[#070811]/98 to-[#040409] p-4 sm:p-7 shadow-[0_32px_90px_rgba(0,0,0,0.9),0_0_70px_rgba(250,45,72,0.12)] text-white"
+            className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto no-scrollbar rounded-t-[32px] sm:rounded-[30px] modal-glass-panel ring-1 ring-white/20 p-4 sm:p-7 shadow-[0_32px_90px_rgba(0,0,0,0.75)] text-white"
           >
+            {/* Top Specular Rim Reflection */}
+            <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
             {/* Ambient Stage Aura */}
             <div
               className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[75%] h-48 rounded-full blur-[110px] opacity-25"
               style={{
-                background: 'radial-gradient(circle, var(--color-accent, #fa2d48) 0%, #8b5cf6 55%, transparent 80%)'
+                background: 'radial-gradient(circle, #34d399 0%, #8b5cf6 55%, transparent 80%)'
               }}
             />
 
@@ -163,16 +165,19 @@ export const SmartDJModal = memo(({ isOpen, onClose }: SmartDJModalProps) => {
 
             {/* Header Bar */}
             <div className="relative z-10 flex items-center justify-between pb-4 mb-5 border-b border-white/10">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-rose-500 via-[var(--color-accent)] to-purple-600 flex items-center justify-center shadow-lg shadow-rose-500/25 flex-shrink-0">
-                  <span className="text-xl">🎧</span>
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-500 via-cyan-500 to-indigo-600 ring-1 ring-white/25 flex items-center justify-center shadow-lg shadow-cyan-500/20 flex-shrink-0">
+                  <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.1}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 18v-6a9 9 0 0118 0v6" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z" />
+                  </svg>
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h2 className="text-lg sm:text-xl font-black tracking-tight text-white">
                       Smart DJ Console
                     </h2>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[var(--color-accent)]/20 text-[var(--color-accent)] border border-[var(--color-accent)]/30">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/[0.08] text-white/90 ring-1 ring-white/15">
                       <span className={`w-1.5 h-1.5 rounded-full ${isAutomixEffective ? 'bg-emerald-400 animate-pulse' : 'bg-white/40'}`} />
                       Harmonic Automix
                     </span>
@@ -190,7 +195,7 @@ export const SmartDJModal = memo(({ isOpen, onClose }: SmartDJModalProps) => {
                   onClose();
                 }}
                 aria-label="Close Smart DJ"
-                className="w-9 h-9 rounded-full flex items-center justify-center glass-button text-white/70 hover:text-white cursor-pointer active:scale-90 transition-transform flex-shrink-0"
+                className="w-9 h-9 rounded-full flex items-center justify-center bg-white/[0.08] hover:bg-white/[0.16] ring-1 ring-white/15 text-white/75 hover:text-white cursor-pointer active:scale-90 transition-all flex-shrink-0"
                 title="Close Smart DJ (Esc)"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
@@ -203,14 +208,19 @@ export const SmartDJModal = memo(({ isOpen, onClose }: SmartDJModalProps) => {
             {/* Dual Turntable HUD Deck */}
             <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 mb-5 items-stretch">
               {/* Deck A (Now Playing) */}
-              <div className="md:col-span-5 rounded-3xl p-4 sm:p-5 liquid-glass bg-white/[0.03] border border-emerald-500/20 relative overflow-hidden flex flex-col items-center text-center justify-between shadow-inner">
+              <div className="md:col-span-5 rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent backdrop-blur-2xl ring-1 ring-white/15 relative overflow-hidden flex flex-col items-center text-center justify-between shadow-[0_18px_45px_rgba(0,0,0,0.32)]">
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+                <div
+                  className="pointer-events-none absolute -left-10 -top-10 w-36 h-36 rounded-full blur-3xl opacity-20"
+                  style={{ background: 'radial-gradient(circle, #10b981, transparent 70%)' }}
+                />
                 <div className="w-full flex items-center justify-between mb-2 text-[11px] font-bold">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 uppercase tracking-widest text-[10px]">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/30 uppercase tracking-widest text-[10px]">
                     <span className={`w-1.5 h-1.5 rounded-full bg-emerald-400 ${isPlaying ? 'animate-pulse' : ''}`} />
                     DECK A • LIVE
                   </span>
                   {deckAHarmonics && (
-                    <span className="px-2.5 py-1 rounded-full bg-white/[0.06] font-mono text-white/80 text-[11px]">
+                    <span className="px-2.5 py-1 rounded-full bg-black/30 ring-1 ring-white/10 font-mono text-white/85 text-[11px]">
                       {deckAHarmonics.bpm} BPM
                     </span>
                   )}
@@ -251,10 +261,10 @@ export const SmartDJModal = memo(({ isOpen, onClose }: SmartDJModalProps) => {
 
                   {deckAHarmonics && (
                     <div className="flex items-center gap-2 mt-2.5 flex-wrap justify-center">
-                      <span className="px-2.5 py-1 rounded-full text-[11px] font-black font-mono bg-[var(--color-accent)]/20 text-[var(--color-accent)] border border-[var(--color-accent)]/30">
+                      <span className="px-2.5 py-1 rounded-full text-[11px] font-black font-mono bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/25">
                         {deckAHarmonics.camelotKey} • {deckAHarmonics.musicalKey}
                       </span>
-                      <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-white/80">
+                      <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/[0.08] ring-1 ring-white/12 text-white/85">
                         {deckAHarmonics.energy}
                       </span>
                     </div>
@@ -309,7 +319,8 @@ export const SmartDJModal = memo(({ isOpen, onClose }: SmartDJModalProps) => {
 
               {/* Center Mixer & Harmonic Sync Gauge */}
               <div className="md:col-span-2 flex flex-col items-center justify-center gap-3 py-1">
-                <div className="w-full rounded-3xl p-3.5 liquid-glass bg-white/[0.04] border border-white/10 flex flex-col items-center text-center">
+                <div className="relative overflow-hidden w-full rounded-3xl p-3.5 bg-black/25 backdrop-blur-2xl ring-1 ring-white/15 flex flex-col items-center text-center shadow-[0_14px_34px_rgba(0,0,0,0.3)]">
+                  <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
                   <span className="text-[9px] font-black uppercase tracking-widest text-white/50 mb-2">
                     HARMONIC SYNC
                   </span>
@@ -342,7 +353,7 @@ export const SmartDJModal = memo(({ isOpen, onClose }: SmartDJModalProps) => {
                       </span>
                     </div>
                   </div>
-                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full mt-2 bg-white/10 text-white/85 whitespace-nowrap">
+                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full mt-2 bg-white/[0.08] ring-1 ring-white/12 text-white/90 whitespace-nowrap">
                     {compatibility.badge}
                   </span>
                 </div>
@@ -352,10 +363,12 @@ export const SmartDJModal = memo(({ isOpen, onClose }: SmartDJModalProps) => {
                   <button
                     type="button"
                     onClick={handleManualScratch}
-                    className="flex-1 py-2.5 px-3 rounded-2xl glass-button text-xs font-black uppercase tracking-wider text-rose-300 hover:text-white flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer shadow-md"
+                    className="flex-1 py-2.5 px-3 rounded-2xl glass-button ring-1 ring-white/15 text-xs font-black uppercase tracking-wider text-cyan-200 hover:text-white flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer shadow-md"
                     title="Trigger Procedural Vinyl Backspin"
                   >
-                    <span>⚡</span>
+                    <svg className="w-3.5 h-3.5 text-cyan-300" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M13 2L4.5 13.5H11l-1 8.5L19.5 10.5H13l0-8.5z" />
+                    </svg>
                     <span>Scratch</span>
                   </button>
 
@@ -363,25 +376,32 @@ export const SmartDJModal = memo(({ isOpen, onClose }: SmartDJModalProps) => {
                     type="button"
                     disabled={isJamGuest}
                     onClick={handleTriggerHarmonicDrop}
-                    className={`flex-1 py-2.5 px-3 rounded-2xl glass-button-primary text-xs font-black uppercase tracking-wider text-white flex items-center justify-center gap-1.5 active:scale-95 transition-all shadow-lg ${
+                    className={`flex-1 py-2.5 px-3 rounded-2xl glass-button-primary ring-1 ring-white/20 text-xs font-black uppercase tracking-wider text-white flex items-center justify-center gap-1.5 active:scale-95 transition-all shadow-lg ${
                       isJamGuest ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'
                     }`}
                     title={isJamGuest ? 'Host controls playback in Jam' : 'Harmonic Drop into Next Track'}
                   >
-                    <span>⏩</span>
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z" />
+                    </svg>
                     <span>Drop Next</span>
                   </button>
                 </div>
               </div>
 
               {/* Deck B (Upcoming Queue Track) */}
-              <div className="md:col-span-5 rounded-3xl p-4 sm:p-5 liquid-glass bg-white/[0.03] border border-purple-500/20 relative overflow-hidden flex flex-col items-center text-center justify-between shadow-inner">
+              <div className="md:col-span-5 rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent backdrop-blur-2xl ring-1 ring-white/15 relative overflow-hidden flex flex-col items-center text-center justify-between shadow-[0_18px_45px_rgba(0,0,0,0.32)]">
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+                <div
+                  className="pointer-events-none absolute -right-10 -top-10 w-36 h-36 rounded-full blur-3xl opacity-20"
+                  style={{ background: 'radial-gradient(circle, #a855f7, transparent 70%)' }}
+                />
                 <div className="w-full flex items-center justify-between mb-2 text-[11px] font-bold">
-                  <span className="px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30 uppercase tracking-widest text-[10px]">
+                  <span className="px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-300 ring-1 ring-purple-400/30 uppercase tracking-widest text-[10px]">
                     DECK B • UPCOMING
                   </span>
                   {deckBHarmonics && (
-                    <span className="px-2.5 py-1 rounded-full bg-white/[0.06] font-mono text-white/80 text-[11px]">
+                    <span className="px-2.5 py-1 rounded-full bg-black/30 ring-1 ring-white/10 font-mono text-white/85 text-[11px]">
                       {deckBHarmonics.bpm} BPM
                     </span>
                   )}
@@ -427,10 +447,13 @@ export const SmartDJModal = memo(({ isOpen, onClose }: SmartDJModalProps) => {
             </div>
 
             {/* Harmonic Transition Recommendation Banner */}
-            <div className="relative z-10 rounded-2xl p-3.5 sm:p-4 mb-5 liquid-glass bg-gradient-to-r from-purple-900/25 via-indigo-900/25 to-rose-900/25 border border-white/10 flex items-center justify-between gap-3 flex-wrap">
+            <div className="relative z-10 overflow-hidden rounded-2xl p-3.5 sm:p-4 mb-5 bg-gradient-to-r from-white/[0.06] via-white/[0.03] to-white/[0.05] backdrop-blur-2xl ring-1 ring-white/15 flex items-center justify-between gap-3 flex-wrap shadow-[0_12px_32px_rgba(0,0,0,0.28)]">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-white/[0.07] flex items-center justify-center text-lg flex-shrink-0">
-                  🎼
+                <div className="w-9 h-9 rounded-xl bg-white/[0.08] ring-1 ring-white/15 flex items-center justify-center text-cyan-300 flex-shrink-0">
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.1}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 18V5l12-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zm12-2a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs sm:text-sm font-bold text-white truncate">
@@ -473,13 +496,19 @@ export const SmartDJModal = memo(({ isOpen, onClose }: SmartDJModalProps) => {
             {/* Interactive DJ Performance Controls: Crossfader, Filter Sweep & Transition Settings */}
             <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
               {/* DJ Crossfader */}
-              <div className="rounded-2xl p-4 liquid-glass bg-white/[0.03] border border-white/10">
+              <div className="relative overflow-hidden rounded-2xl p-4 bg-black/25 backdrop-blur-xl ring-1 ring-white/15">
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
                 <div className="flex justify-between items-center text-xs font-bold mb-2.5">
-                  <span className="text-emerald-300/80 text-[11px]">Deck A</span>
-                  <span className="text-white font-mono uppercase tracking-wider text-[10px]">
+                  <span className="text-emerald-300/85 text-[11px]">Deck A</span>
+                  <button
+                    type="button"
+                    onClick={() => setCrossfaderPos(50)}
+                    title="Double-click or tap to center 50/50"
+                    className="text-white/90 hover:text-white font-mono uppercase tracking-wider text-[10px] cursor-pointer"
+                  >
                     DJ Crossfader
-                  </span>
-                  <span className="text-purple-300/80 text-[11px]">Deck B</span>
+                  </button>
+                  <span className="text-purple-300/85 text-[11px]">Deck B</span>
                 </div>
                 <input
                   type="range"
@@ -487,11 +516,11 @@ export const SmartDJModal = memo(({ isOpen, onClose }: SmartDJModalProps) => {
                   max="100"
                   value={crossfaderPos}
                   onChange={(e) => setCrossfaderPos(Number(e.target.value))}
-                  className="w-full accent-[var(--color-accent)] cursor-pointer h-2 bg-white/15 rounded-full"
+                  className="w-full accent-emerald-400 cursor-pointer h-2 bg-white/15 rounded-full"
                 />
                 <div className="flex justify-between items-center text-[10px] text-white/50 mt-2 font-mono">
                   <span>{100 - crossfaderPos}% A</span>
-                  <span className="text-white/80 font-bold">
+                  <span className="text-white/85 font-bold">
                     {crossfaderPos === 50 ? '50 / 50 Blend' : `${100 - crossfaderPos} / ${crossfaderPos}`}
                   </span>
                   <span>{crossfaderPos}% B</span>
@@ -499,12 +528,18 @@ export const SmartDJModal = memo(({ isOpen, onClose }: SmartDJModalProps) => {
               </div>
 
               {/* DJ Filter Sweep */}
-              <div className="rounded-2xl p-4 liquid-glass bg-white/[0.03] border border-white/10">
+              <div className="relative overflow-hidden rounded-2xl p-4 bg-black/25 backdrop-blur-xl ring-1 ring-white/15">
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
                 <div className="flex justify-between items-center text-xs font-bold mb-2.5">
                   <span className="text-white/60 text-[11px]">LPF</span>
-                  <span className="text-white font-mono uppercase tracking-wider text-[10px]">
+                  <button
+                    type="button"
+                    onClick={() => setFilterSweep(0)}
+                    title="Reset filter to Flat (0%)"
+                    className="text-white/90 hover:text-white font-mono uppercase tracking-wider text-[10px] cursor-pointer"
+                  >
                     Filter Sweep
-                  </span>
+                  </button>
                   <span className="text-white/60 text-[11px]">HPF</span>
                 </div>
                 <input
@@ -525,7 +560,8 @@ export const SmartDJModal = memo(({ isOpen, onClose }: SmartDJModalProps) => {
               </div>
 
               {/* Smart Crossfade Timing & Vinyl Backspin Setting */}
-              <div className="rounded-2xl p-4 liquid-glass bg-white/[0.03] border border-white/10 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+              <div className="relative overflow-hidden rounded-2xl p-4 bg-black/25 backdrop-blur-xl ring-1 ring-white/15 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
                 <div className="flex items-center justify-between text-xs font-bold mb-3">
                   <span className="text-white/90">Vinyl Backspin on Skip</span>
                   <LiquidGlassToggle
@@ -542,7 +578,7 @@ export const SmartDJModal = memo(({ isOpen, onClose }: SmartDJModalProps) => {
                 <div>
                   <div className="flex items-center justify-between text-xs font-bold mb-1.5">
                     <span className="text-white/70">Automix Crossfade</span>
-                    <span className="font-mono text-[var(--color-accent)] font-black">
+                    <span className="font-mono text-indigo-300 font-black">
                       {crossfadeDuration}s
                     </span>
                   </div>
@@ -553,7 +589,7 @@ export const SmartDJModal = memo(({ isOpen, onClose }: SmartDJModalProps) => {
                     step="1"
                     value={crossfadeDuration}
                     onChange={(e) => setCrossfade(Number(e.target.value))}
-                    className="w-full accent-[var(--color-accent)] cursor-pointer h-2 bg-white/15 rounded-full"
+                    className="w-full accent-indigo-400 cursor-pointer h-2 bg-white/15 rounded-full"
                   />
                 </div>
               </div>
