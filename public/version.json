@@ -1,17 +1,16 @@
 {
-  "version": "5.4.0",
-  "versionCode": 25,
-  "releaseDate": "2026-11-19",
-  "downloadUrl": "https://wavecraft-alpha.vercel.app/WaveCraft.apk",
+  "version": "5.5.1",
+  "versionCode": 27,
+  "releaseDate": "2026-12-03",
+  "downloadUrl": "https://github.com/Pradeep28012010/WaveCraft/releases/latest/download/WaveCraft.apk",
   "windowsDownloadUrl": "https://github.com/Pradeep28012010/WaveCraft/releases/latest/download/WaveCraft-Pro-Setup.exe",
   "windowsInstallerUrl": "https://github.com/Pradeep28012010/WaveCraft/releases/latest/download/WaveCraft-Pro-Setup.exe",
-  "title": "WaveCraft Pro v5.4.0 (100% Background Audio, Smooth Carousel Physics & Infinite Flow Radios)",
+  "title": "WaveCraft Pro v5.5.1 (Fixed Android Playback, VisionOS Liquid Glass & HD Lock Screen)",
   "releaseNotes": [
-    "100% Background Audio & Screen-Lock Continuity: Completely resolved background video throttling and unintended pauses. Audio seamlessly transitions and continues playing uninterrupted when switching tabs or locking device screen.",
-    "Zero-Gap Continuous Playback & Eager Lookahead: Proactively resolves next track streams in background at 65% duration, ensuring instantaneous, zero-delay transitions to queued songs.",
-    "Eliminated Carousel Scroll Trapping: Fixed mouse wheel and touch scroll freezing over music displays, pill bars, and genre chips, allowing the main page to scroll smoothly everywhere.",
-    "24/7 Endless Radios & Decade Time Machine: Restored live stream and era station tuning with multi-stage resilient search fallbacks and live indicator spin telemetry.",
-    "WaveJam 2D Spatial Audio: Interactive spatial listening room with real-time stereo panning and distance-based volume rolloff."
+    "Fixed Android APK Microsecond Playback Stop: Resolved AudioFocus conflict between WaveCraftMediaService and WebView so songs play continuously without stopping.",
+    "VisionOS Liquid Glass Redesign: Redesigned Homepage, Search, Your Library, Offline Audio Vault, Track Rows, Smart DJ Console, Nightstand Mode, Lyrics, and Settings.",
+    "HD Lock Screen Artwork & Seek Controls: Upgraded MediaSession covers up to 1200px with -10s / +10s seek controls.",
+    "Continuous Background Playback: Seamless multi-song background playback when screen is locked or app is minimized."
   ],
-  "forceUpdate": true
+  "forceUpdate": false
 }
