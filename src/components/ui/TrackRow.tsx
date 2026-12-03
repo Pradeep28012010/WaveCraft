@@ -363,17 +363,27 @@ const TrackRow = memo(({
         onTouchEnd={handleTouchEnd}
         onTouchCancel={handleTouchEnd}
         onContextMenu={handleContextMenu}
-        className={`relative flex items-center gap-3 sm:gap-4 px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl cursor-pointer select-none transition-all duration-200 z-10 ${
+        className={`relative flex items-center gap-3 sm:gap-4 px-3 sm:px-4 py-2.5 rounded-2xl cursor-pointer select-none transition-all duration-200 z-10 overflow-hidden ${
           isCurrentTrack
-            ? 'bg-[var(--color-accent)]/[0.14] border border-[var(--color-accent)]/30 shadow-[0_4px_20px_rgba(250,45,72,0.18)]'
+            ? 'bg-white/[0.09] ring-1 ring-white/25 backdrop-blur-xl shadow-[0_10px_28px_rgba(0,0,0,0.32)]'
             : activeVisual
-            ? 'bg-transparent border border-transparent'
-            : 'bg-white/[0.02] border border-white/[0.04] active:scale-[0.99]'
+            ? 'bg-transparent ring-1 ring-transparent'
+            : 'bg-white/[0.02] hover:bg-white/[0.04] ring-1 ring-white/[0.05] active:scale-[0.99]'
         }`}
       >
+        {isCurrentTrack && (
+          <>
+            <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/45 to-transparent" />
+            <div
+              className="pointer-events-none absolute -left-8 top-1/2 -translate-y-1/2 w-32 h-16 rounded-full blur-2xl opacity-25"
+              style={{ background: 'radial-gradient(circle, var(--color-accent), transparent 70%)' }}
+            />
+          </>
+        )}
+
         {/* Left: Index / Equalizer / Play on Hover */}
         {showIndex && showTrackNumbers && (
-          <div className="relative z-10 w-6 sm:w-7 flex justify-center items-center text-sm text-white/50 font-medium flex-shrink-0">
+          <div className="relative z-10 w-6 sm:w-7 flex justify-center items-center text-xs sm:text-sm text-white/45 font-semibold tabular-nums flex-shrink-0">
             {isTrackPlaying ? (
               <div className="relative w-5 h-5 flex items-center justify-center">
                 <span
@@ -384,7 +394,7 @@ const TrackRow = memo(({
                   <EqualizerIcon />
                 </span>
                 <span
-                  className={`absolute inset-0 flex items-center justify-center text-[var(--color-accent)] transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`absolute inset-0 flex items-center justify-center text-white transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     activeVisual ? 'opacity-100 scale-100' : 'opacity-0 scale-75'
                   }`}
                 >
@@ -399,7 +409,7 @@ const TrackRow = memo(({
                 <span
                   className={`transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     activeVisual ? 'opacity-0 scale-75' : 'opacity-100 scale-100'
-                  } ${isCurrentTrack ? 'text-[var(--color-accent)] font-bold' : ''}`}
+                  } ${isCurrentTrack ? 'text-white font-bold' : ''}`}
                 >
                   {index !== undefined ? index : '•'}
                 </span>
@@ -417,9 +427,11 @@ const TrackRow = memo(({
           </div>
         )}
 
-        {/* Center: Album Art */}
+        {/* Album Art */}
         {showAlbumArt && (
-          <div className="relative z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden flex-shrink-0 bg-white/10 shadow-md">
+          <div className={`relative z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden flex-shrink-0 bg-white/10 ring-1 shadow-[0_6px_16px_rgba(0,0,0,0.35)] ${
+            isCurrentTrack ? 'ring-white/35' : 'ring-white/15'
+          }`}>
             <img
               src={track.thumbnail || track.thumbnailUrl || track.albumArt || DEFAULT_THUMBNAIL}
               alt={track.title || 'Track'}
@@ -435,17 +447,20 @@ const TrackRow = memo(({
           </div>
         )}
 
-        {/* Center: Track Title & Artist */}
+        {/* Primary Metadata: Title & Artist */}
         <div
-          className={`relative z-10 flex-grow flex flex-col min-w-0 pr-2 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`relative z-10 flex-1 min-w-0 flex flex-col pr-2 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             activeVisual ? 'translate-x-0.5' : 'translate-x-0'
           }`}
         >
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            {isCurrentTrack && (
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] flex-shrink-0 shadow-[0_0_8px_var(--color-accent)]" />
+            )}
             <span
-              className={`text-sm font-semibold truncate transition-colors duration-200 ${
+              className={`text-[14px] sm:text-[14.5px] font-semibold tracking-[-0.01em] truncate transition-colors duration-200 ${
                 isCurrentTrack
-                  ? 'text-[var(--color-accent)] font-bold'
+                  ? 'text-white font-bold'
                   : activeVisual
                   ? 'text-white'
                   : 'text-white/90'
@@ -453,27 +468,44 @@ const TrackRow = memo(({
             >
               {track.title || track.name || 'Unknown Track'}
             </span>
-            {trackIsOffline && (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wide uppercase bg-emerald-500/20 text-emerald-300 border-0 whitespace-nowrap flex-shrink-0">
-                ⚡ OFFLINE
-              </span>
-            )}
           </div>
-          <span className="text-xs text-white/55 truncate mt-0.5">
-            {track.artist || track.subtitle || 'Unknown Artist'} {track.album && track.album !== 'Single' ? `• ${track.album}` : ''}
+          <span className="text-xs text-white/55 truncate mt-0.5 font-medium">
+            {track.artist || track.subtitle || 'Unknown Artist'}
+            {track.album && track.album !== 'Single' && (
+              <span className="md:hidden text-white/40"> • {track.album}</span>
+            )}
           </span>
         </div>
 
-        {/* Right: Clean, consistent controls (Like, Duration, More Actions •••) */}
+        {/* Dedicated Album Column on Desktop (Uses available horizontal space cleanly) */}
+        <div className="relative z-10 hidden md:flex items-center w-40 lg:w-56 xl:w-64 flex-shrink-0 pr-2">
+          <span className="text-xs text-white/45 truncate font-medium">
+            {track.album && track.album !== 'Single' ? track.album : '—'}
+          </span>
+        </div>
+
+        {/* Right: Aligned Status Badge + Controls (Offline Pill, Like, Duration, More •••) */}
         <div className="relative z-10 flex items-center gap-2 sm:gap-3 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
-          {/* 1. Like Button with HeartBurst physics (Always displayed, even when not hovered) */}
+          {/* Aligned Offline Badge */}
+          <div className="hidden sm:flex items-center justify-end w-[74px] flex-shrink-0">
+            {trackIsOffline && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/25 whitespace-nowrap">
+                <svg className="w-2.5 h-2.5 text-emerald-300" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M13 2L4.5 13.5H11l-1 8.5L19.5 10.5H13l0-8.5z" />
+                </svg>
+                <span>Offline</span>
+              </span>
+            )}
+          </div>
+
+          {/* 1. Like Button with HeartBurst physics */}
           <div
             className={`transition-all duration-200 flex-shrink-0 ${
               liked
                 ? 'opacity-100'
                 : activeVisual || isPhone
                 ? 'opacity-100'
-                : 'opacity-70 hover:opacity-100'
+                : 'opacity-65 hover:opacity-100'
             }`}
           >
             <HeartBurstButton
@@ -484,22 +516,22 @@ const TrackRow = memo(({
             />
           </div>
 
-          {/* 2. Duration (Fixed width, never overlapped) */}
-          <div className="text-xs font-medium text-white/50 min-w-11 text-right tabular-nums whitespace-nowrap flex-shrink-0 select-none">
+          {/* 2. Duration (Fixed width, tabular-nums) */}
+          <div className="text-xs font-medium text-white/45 w-11 text-right tabular-nums whitespace-nowrap flex-shrink-0 select-none">
             {formatDuration(track.duration)}
           </div>
 
-          {/* 3. More Actions Button ••• (Opens Track Menu / Context Menu) */}
+          {/* 3. More Actions Button ••• */}
           <button
             type="button"
             onClick={handleOpenMenu}
             title="More actions"
             className={`w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-95 flex-shrink-0 ${
               isPhone
-                ? 'glass-button text-white/70 hover:text-white'
+                ? 'bg-white/[0.06] ring-1 ring-white/10 text-white/75 hover:text-white'
                 : activeVisual
-                ? 'glass-button text-white/70 hover:text-white opacity-100'
-                : 'glass-button text-white/50 hover:text-white opacity-60 hover:opacity-100'
+                ? 'bg-white/[0.08] ring-1 ring-white/15 text-white/85 hover:text-white opacity-100'
+                : 'bg-transparent hover:bg-white/[0.08] text-white/45 hover:text-white opacity-70 hover:opacity-100'
             }`}
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
