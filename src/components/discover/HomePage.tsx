@@ -775,7 +775,8 @@ export default function HomePage() {
       )}
 
       {/* ================= EDITORIAL VISIONOS LIQUID GLASS HERO ================= */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white/[0.08] via-white/[0.025] to-transparent backdrop-blur-2xl ring-1 ring-white/15 p-5 sm:p-7 mb-7 shadow-[0_24px_60px_rgba(0,0,0,0.45)] w-full min-w-0 max-w-full">
+      <div className="px-1 mb-7 w-full min-w-0 max-w-full">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white/[0.08] via-white/[0.025] to-transparent backdrop-blur-2xl border border-white/15 p-5 sm:p-7 shadow-[0_24px_60px_rgba(0,0,0,0.45)] w-full min-w-0 max-w-full">
         {/* Top Specular Rim Hairline */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
         {/* Ambient Greeting Aura */}
@@ -922,6 +923,7 @@ export default function HomePage() {
               </button>
             </div>
           </div>
+        </div>
         </div>
       </div>
 

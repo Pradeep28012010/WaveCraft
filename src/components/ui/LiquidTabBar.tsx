@@ -63,7 +63,7 @@ export function LiquidTabBar<T extends string>({
   return (
     <div
       ref={containerRef}
-      className={`relative flex items-center p-1.5 rounded-2xl bg-black/25 ring-1 ring-white/15 gap-1 overflow-x-auto no-scrollbar max-w-full ${className}`}
+      className={`relative flex items-center p-1.5 rounded-full bg-black/25 border border-white/15 gap-1 overflow-x-auto no-scrollbar max-w-full ${className}`}
     >
       {rect && (
         <motion.div
@@ -71,7 +71,7 @@ export function LiquidTabBar<T extends string>({
           initial={false}
           animate={{ x: rect.left - 6, width: rect.width }}
           transition={{ type: 'spring', stiffness: 480, damping: 38, mass: 0.5 }}
-          className={`absolute top-1.5 bottom-1.5 left-1.5 rounded-xl pointer-events-none z-0 ${activePillClass}`}
+          className={`absolute top-1.5 bottom-1.5 left-1.5 rounded-full pointer-events-none z-0 ${activePillClass}`}
         />
       )}
 
@@ -88,7 +88,7 @@ export function LiquidTabBar<T extends string>({
               triggerAndroidHaptic('light');
               onChange(tab.id);
             }}
-            className={`relative z-10 flex-1 py-2 px-3 sm:px-3.5 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 flex-shrink-0 whitespace-nowrap select-none ${
+            className={`relative z-10 flex-1 py-2 px-3.5 sm:px-4 rounded-full text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 flex-shrink-0 whitespace-nowrap select-none ${
               isActive
                 ? 'text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]'
                 : 'text-white/60 hover:text-white'
