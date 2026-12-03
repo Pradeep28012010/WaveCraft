@@ -1235,8 +1235,8 @@ export default function HomePage() {
                   }}
                   className={`group relative flex items-center gap-2.5 sm:gap-3 p-2 sm:p-2.5 rounded-2xl backdrop-blur-xl transition-all duration-300 cursor-pointer shadow-sm hover:shadow-lg overflow-hidden active:scale-[0.98] ${
                     isThisPlaying
-                      ? 'bg-white/[0.1] ring-1 ring-white/30 shadow-[0_12px_32px_rgba(0,0,0,0.38)]'
-                      : 'bg-gradient-to-br from-white/[0.06] via-white/[0.02] to-transparent ring-1 ring-white/12 hover:ring-white/25 hover:bg-white/[0.08]'
+                      ? 'bg-white/[0.1] border border-white/30 shadow-[0_12px_32px_rgba(0,0,0,0.38)]'
+                      : 'bg-gradient-to-br from-white/[0.06] via-white/[0.02] to-transparent border border-white/15 hover:border-white/30 hover:bg-white/[0.08]'
                   }`}
                 >
                   <div className={`absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent ${isThisPlaying ? 'via-white/40' : 'via-white/18'} to-transparent pointer-events-none`} />
@@ -1313,7 +1313,7 @@ export default function HomePage() {
             <div
               key={pl.id}
               onClick={() => handlePlaySmartPlaylist(pl, false)}
-              className="min-w-[200px] max-w-[200px] sm:min-w-[230px] sm:max-w-[230px] flex-shrink-0 snap-start rounded-3xl p-4.5 bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent backdrop-blur-2xl ring-1 ring-white/15 hover:ring-white/30 flex flex-col justify-between group cursor-pointer relative overflow-hidden active:scale-[0.98] transition-all duration-300 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
+              className="min-w-[200px] max-w-[200px] sm:min-w-[230px] sm:max-w-[230px] flex-shrink-0 snap-start rounded-3xl p-4.5 bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent backdrop-blur-2xl border border-white/15 hover:border-white/30 flex flex-col justify-between group cursor-pointer relative overflow-hidden active:scale-[0.98] transition-all duration-300 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
             >
               <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
               <div className="absolute inset-0 bg-gradient-to-br from-white/[0.04] via-transparent to-transparent pointer-events-none" />
@@ -1447,16 +1447,13 @@ export default function HomePage() {
               <div
                 key={chart.key}
                 onClick={() => handlePlayChart(chart.key, chart.name)}
-                className={`min-w-[200px] max-w-[200px] sm:min-w-[230px] sm:max-w-[230px] flex-shrink-0 snap-start rounded-3xl p-4.5 liquid-glass transition-all duration-300 cursor-pointer relative overflow-hidden flex flex-col justify-between group active:scale-[0.98] shadow-md hover:shadow-xl ${
+                className={`min-w-[200px] max-w-[200px] sm:min-w-[230px] sm:max-w-[230px] flex-shrink-0 snap-start rounded-3xl p-4.5 backdrop-blur-2xl transition-all duration-300 cursor-pointer relative overflow-hidden flex flex-col justify-between group active:scale-[0.98] shadow-[0_16px_40px_rgba(0,0,0,0.35)] ${
                   isChartActive
-                    ? 'border-2 border-emerald-400 shadow-[0_8px_25px_rgba(16,185,129,0.35)]'
-                    : `border ${chart.border} hover:border-white/30`
+                    ? 'bg-white/[0.1] border border-emerald-400/50 shadow-[0_16px_40px_rgba(16,185,129,0.2)]'
+                    : 'bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent border border-white/15 hover:border-white/30'
                 }`}
-                style={{
-                  background: `linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(0,0,0,0.65) 100%)`
-                }}
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-white/[0.04] via-transparent to-transparent pointer-events-none" />
+                <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-2xl p-2 rounded-2xl bg-white/10 backdrop-blur-md shadow-sm">{chart.icon}</span>
@@ -1539,11 +1536,9 @@ export default function HomePage() {
             <div
               key={radio.id}
               onClick={() => handlePlayRadioStation(radio)}
-              className="min-w-[210px] max-w-[210px] sm:min-w-[240px] sm:max-w-[240px] flex-shrink-0 snap-start rounded-3xl p-4.5 liquid-glass border-0 flex flex-col justify-between group cursor-pointer relative overflow-hidden active:scale-[0.98] transition-all duration-300 shadow-md hover:shadow-xl"
-              style={{
-                background: `linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(0,0,0,0.7) 100%)`
-              }}
+              className="min-w-[210px] max-w-[210px] sm:min-w-[240px] sm:max-w-[240px] flex-shrink-0 snap-start rounded-3xl p-4.5 bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent backdrop-blur-2xl border border-white/15 hover:border-white/30 flex flex-col justify-between group cursor-pointer relative overflow-hidden active:scale-[0.98] transition-all duration-300 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
             >
+              <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-2xl p-2 rounded-2xl bg-white/10 backdrop-blur-md shadow-sm">
@@ -1616,11 +1611,9 @@ export default function HomePage() {
               <div
                 key={era.era}
                 onClick={() => handlePlayEra(era)}
-                className="group relative p-4 rounded-3xl liquid-glass border border-white/10 hover:border-white/30 transition-all duration-300 cursor-pointer overflow-hidden flex flex-col justify-between active:scale-[0.98] shadow-md hover:shadow-xl"
-                style={{
-                  background: `linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(0,0,0,0.75) 100%)`
-                }}
+                className="group relative p-4 rounded-3xl bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent backdrop-blur-2xl border border-white/15 hover:border-white/30 transition-all duration-300 cursor-pointer overflow-hidden flex flex-col justify-between active:scale-[0.98] shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
               >
+                <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
                 <div>
                   <div className="flex items-center justify-between mb-2.5">
                     <span className="text-2xl p-2 rounded-2xl bg-white/10">{era.icon}</span>
