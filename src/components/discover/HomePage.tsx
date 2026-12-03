@@ -765,7 +765,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="relative w-full min-w-0 max-w-full overflow-x-hidden pb-44 sm:pb-24 pt-2 text-white min-h-screen">
+    <div className="relative w-full min-w-0 max-w-full pb-44 sm:pb-24 pt-2 text-white min-h-screen">
       {/* Floating Micro-Toast Feedback */}
       {toastMessage && (
         <div className="fixed top-20 right-6 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-2xl liquid-glass border-0 text-white text-xs font-bold shadow-[0_12px_32px_rgba(0,0,0,0.6)] animate-in fade-in slide-in-from-top-3 duration-200">
@@ -936,7 +936,7 @@ export default function HomePage() {
         >
           {/* Atmospheric Horizon Glow */}
           <div
-            className="absolute -top-24 inset-x-2 h-56 pointer-events-none blur-3xl opacity-35 -z-10 rounded-full"
+            className="absolute -top-24 inset-x-16 h-56 pointer-events-none blur-3xl opacity-35 -z-10 rounded-full"
             style={{
               background: `radial-gradient(ellipse 80% 55% at 50% 20%, var(--color-accent, #fa243c) 0%, rgba(168, 85, 247, 0.45) 45%, transparent 75%)`
             }}
