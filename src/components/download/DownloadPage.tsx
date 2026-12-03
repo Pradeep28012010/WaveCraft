@@ -6,14 +6,12 @@ export default function DownloadPage() {
   const { isInstalled, canInstall, triggerInstall } = usePWAInstall();
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
 
-  const apkDirectUrl = '/WaveCraft.apk';
   const apkGithubUrl = 'https://github.com/Pradeep28012010/WaveCraft/releases/latest/download/WaveCraft.apk';
+  const apkDirectUrl = apkGithubUrl;
   const exeGithubUrl = 'https://github.com/Pradeep28012010/WaveCraft/releases/latest/download/WaveCraft-Pro-Setup.exe';
   const releasesPageUrl = 'https://github.com/Pradeep28012010/WaveCraft/releases';
 
-  const fullApkUrl = typeof window !== 'undefined'
-    ? `${window.location.origin}/WaveCraft.apk`
-    : 'https://wavecraft-alpha.vercel.app/WaveCraft.apk';
+  const fullApkUrl = apkGithubUrl;
 
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=${encodeURIComponent(fullApkUrl)}`;
 
@@ -36,7 +34,7 @@ export default function DownloadPage() {
           className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full liquid-glass border-0 text-xs font-black tracking-wider uppercase text-white shadow-[0_0_20px_rgba(250,45,72,0.3)]"
         >
           <span className="w-2 h-2 rounded-full bg-[var(--color-accent)] animate-pulse" />
-          <span>WaveCraft Pro v5.0 Official Releases</span>
+          <span>WaveCraft Pro v5.5.1 Official Releases</span>
         </motion.div>
 
         <motion.h1
