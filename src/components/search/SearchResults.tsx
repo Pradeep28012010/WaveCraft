@@ -96,7 +96,11 @@ export default function SearchResults() {
   const toggleLike = useLibraryStore((state) => state.toggleLike);
 
   const [activeTab, setActiveTab] = useState<'all' | 'songs' | 'artists' | 'playlists' | 'albums'>('all');
-  const [heroInput, setHeroInput] = useState('');
+  const [heroInput, setHeroInput] = useState(() => query);
+
+  useEffect(() => {
+    setHeroInput(query);
+  }, [query]);
   const [tracks, setTracks] = useState<Track[]>(() => (query ? getCachedSearch(query) || [] : []));
   const [albums, setAlbums] = useState<AlbumResult[]>([]);
   const [artists, setArtists] = useState<ArtistResult[]>([]);
@@ -638,6 +642,50 @@ export default function SearchResults() {
         /* ACTIVE SEARCH RESULTS STATE (query.trim() exists)              */
         /* ============================================================== */
         <div className="space-y-8">
+          {/* Single Dedicated Inline Search Bar on /search */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (heroInput.trim()) {
+                handleQuickSearch(heroInput.trim());
+              } else {
+                setSearchParams({});
+              }
+            }}
+            className="flex items-center gap-2 p-1.5 rounded-2xl bg-black/35 ring-1 ring-white/15 focus-within:ring-[var(--color-accent)]/75 backdrop-blur-2xl transition-all shadow-inner"
+          >
+            <svg className="w-4 h-4 ml-3 text-white/45 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              type="text"
+              value={heroInput}
+              onChange={(e) => setHeroInput(e.target.value)}
+              placeholder="Search songs, artists, albums, or paste a mood..."
+              className="flex-1 bg-transparent py-2 px-2 text-xs sm:text-sm text-white placeholder:text-white/35 focus:outline-none min-w-0"
+            />
+            {heroInput && (
+              <button
+                type="button"
+                onClick={() => {
+                  setHeroInput('');
+                  setSearchParams({});
+                }}
+                className="w-7 h-7 rounded-full hover:bg-white/10 text-white/50 hover:text-white text-xs flex items-center justify-center cursor-pointer"
+                title="Clear search"
+              >
+                ✕
+              </button>
+            )}
+            <button
+              type="submit"
+              className="px-4 sm:px-5 h-9 rounded-xl glass-button-primary text-xs font-bold text-white cursor-pointer active:scale-95 transition-transform flex-shrink-0"
+            >
+              Search
+            </button>
+          </form>
+
           {/* Header & Liquid-Glass Filter Pill Dock */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-0 pb-5">
             <div className="min-w-0 pr-2">

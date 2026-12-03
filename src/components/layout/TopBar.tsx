@@ -637,8 +637,8 @@ export default function TopBar() {
             </div>
           </div>
         ) : isSearch ? (
-          /* Focused Search Bar on /search page */
-          <div className="flex items-center gap-2 flex-1 min-w-0">
+          /* Sub-Page Header on /search (single inline search bar lives inside Search page) */
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <button
               onClick={() => {
                 triggerAndroidHaptic('light');
@@ -651,73 +651,7 @@ export default function TopBar() {
                 <polyline points="15 18 9 12 15 6" />
               </svg>
             </button>
-            <div className="flex-1 relative min-w-0" ref={mobileSearchRef}>
-              <div className="relative flex items-center">
-                <div className="absolute left-3 pointer-events-none text-white/40">
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <circle cx="11" cy="11" r="8" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                  </svg>
-                </div>
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={handleSearchChange}
-                  onKeyDown={handleKeyDown}
-                  onFocus={() => {
-                    preloadRoute('/search');
-                    isFocusedRef.current = true;
-                    setShowSuggestions(true);
-                    updateDropdownPosition();
-                  }}
-                  onMouseEnter={() => preloadRoute('/search')}
-                  onTouchStart={() => preloadRoute('/search')}
-                  onBlur={() => {
-                    isFocusedRef.current = false;
-                  }}
-                  autoComplete="off"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  placeholder={
-                    isListeningVoice ? '🎙️ Listening...' : 'Search songs, albums, artists...'
-                  }
-                  className="w-full h-9.5 bg-white/[0.06] hover:bg-white/[0.1] focus:bg-black/40 ring-1 ring-white/15 focus:ring-[var(--color-accent)]/70 backdrop-blur-2xl rounded-full pl-9 pr-14 text-xs text-white placeholder-white/40 focus:outline-none transition-all shadow-inner"
-                />
-                <div className="absolute right-1.5 inset-y-0 flex items-center gap-1">
-                  {searchQuery ? (
-                    <button
-                      type="button"
-                      onClick={handleClear}
-                      aria-label="Clear search"
-                      className="w-6 h-6 rounded-full flex items-center justify-center text-white/50 hover:text-white active:scale-90 transition-transform cursor-pointer"
-                    >
-                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-                        <line x1="18" y1="6" x2="6" y2="18" />
-                        <line x1="6" y1="6" x2="18" y2="18" />
-                      </svg>
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={toggleVoiceSearch}
-                    aria-label="Voice search"
-                    title="Voice search"
-                    className={`w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
-                      isListeningVoice
-                        ? 'bg-[var(--color-accent)] text-white animate-pulse shadow-[0_0_12px_var(--color-accent)]'
-                        : 'text-white/50 hover:text-white active:scale-90'
-                    }`}
-                  >
-                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-                      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-                      <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                      <line x1="12" y1="19" x2="12" y2="23" />
-                      <line x1="8" y1="23" x2="16" y2="23" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-            </div>
+            <h1 className="font-extrabold text-base text-white truncate">Search</h1>
           </div>
         ) : (
           /* Sub-Page Header with Back Button and Title */
@@ -903,7 +837,10 @@ export default function TopBar() {
           </button>
         </div>
 
-        {/* Liquid Glass Search Pill + Voice Song Finder + Ctrl+K Spotlight Trigger */}
+        {/* Liquid Glass Search Pill (hidden on /search where the dedicated page search bar is shown) */}
+        {isSearch ? (
+          <div className="flex-1" />
+        ) : (
         <div className="flex-1 max-w-xl mx-2.5 lg:mx-6 min-w-0 relative" ref={desktopSearchRef}>
           <div className="relative flex items-center">
             <div className="absolute left-4 pointer-events-none text-white/45">
@@ -991,6 +928,7 @@ export default function TopBar() {
             </div>
           </div>
         </div>
+        )}
 
         {/* Right Actions: Active Status Pills + 2 Clean Grouped Dropdowns (Studio & App) */}
         <div ref={topMenuContainerRef} className="relative flex items-center gap-1.5 lg:gap-2 flex-shrink-0">
