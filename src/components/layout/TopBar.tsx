@@ -838,7 +838,7 @@ export default function TopBar() {
         </div>
 
         {/* Liquid Glass Search Pill (hidden on /search where the dedicated page search bar is shown) */}
-        {isSearch ? (
+        {location.pathname.startsWith('/search') ? (
           <div className="flex-1" />
         ) : (
         <div className="flex-1 max-w-xl mx-2.5 lg:mx-6 min-w-0 relative" ref={desktopSearchRef}>
