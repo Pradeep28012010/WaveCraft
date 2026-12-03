@@ -160,104 +160,133 @@ export default function LibraryPage() {
 
   return (
     <div className="pb-48 sm:pb-32 pt-2 text-white min-h-screen">
-      {/* Editorial Liquid Glass Header */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-6 sm:mb-7">
-        <div className="min-w-0">
-          <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/50 mb-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse" />
-            <span>Your Collection</span>
-            <span className="text-white/25">•</span>
-            <span>{playlists.length} {playlists.length === 1 ? 'Mix' : 'Mixes'}</span>
-            {folders.length > 0 && (
-              <>
-                <span className="text-white/25">•</span>
-                <span>{folders.length} {folders.length === 1 ? 'Folder' : 'Folders'}</span>
-              </>
-            )}
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-[-0.03em] leading-tight text-white">
-            Your Library
-          </h1>
-          <p className="text-xs sm:text-sm text-white/55 mt-1 font-medium">
-            Liked songs, smart shelves, offline vault, and live auto-syncing mixes
-          </p>
-        </div>
-
-        {/* Unified Single-Row Liquid Glass Action Strip */}
+      {/* Editorial Liquid Glass Header Stage */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white/[0.08] via-white/[0.025] to-transparent ring-1 ring-white/15 p-5 sm:p-6 mb-6 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+        {/* Top specular edge highlight */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+        {/* Subtle ambient accent glow */}
         <div
-          className="flex items-center gap-1.5 p-1.5 rounded-full liquid-glass ring-1 ring-white/10 overflow-x-auto no-scrollbar max-w-full flex-shrink-0 self-start xl:self-auto"
-          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-        >
-          {livePlaylistsCount > 0 && (
+          className="pointer-events-none absolute -right-16 -top-16 w-64 h-64 rounded-full blur-3xl opacity-20"
+          style={{ background: 'radial-gradient(circle, var(--color-accent), transparent 70%)' }}
+        />
+
+        <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/[0.06] ring-1 ring-white/12 text-[10px] font-bold uppercase tracking-[0.18em] text-white/65 mb-2.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse" />
+              <span>Your Collection</span>
+              <span className="text-white/25">•</span>
+              <span>{playlists.length} {playlists.length === 1 ? 'Mix' : 'Mixes'}</span>
+              {folders.length > 0 && (
+                <>
+                  <span className="text-white/25">•</span>
+                  <span>{folders.length} {folders.length === 1 ? 'Folder' : 'Folders'}</span>
+                </>
+              )}
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-black tracking-[-0.03em] leading-tight text-white">
+              Your Library
+            </h1>
+            <p className="text-xs sm:text-sm text-white/55 mt-1 font-medium">
+              Liked songs, smart shelves, offline vault, and live auto-syncing mixes
+            </p>
+          </div>
+
+          {/* Unified Single-Row Liquid Glass Action Dock */}
+          <div
+            className="flex items-center gap-1.5 p-1.5 rounded-full bg-black/25 backdrop-blur-xl ring-1 ring-white/15 shadow-inner overflow-x-auto no-scrollbar max-w-full flex-shrink-0 self-start xl:self-auto"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          >
+            {livePlaylistsCount > 0 && (
+              <button
+                type="button"
+                onClick={() => syncAllLivePlaylists()}
+                disabled={isAnySyncing}
+                className="px-3 py-1.5 rounded-full text-xs font-bold glass-button-cyan text-white flex items-center gap-1.5 cursor-pointer whitespace-nowrap disabled:opacity-60 flex-shrink-0"
+                title="Sync all live playlists now"
+              >
+                <svg
+                  className={`w-3.5 h-3.5 ${isAnySyncing ? 'animate-spin' : ''}`}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2.2}
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h5M20 20v-5h-5" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M20.49 9A9 9 0 005.64 5.64L4 9m16 6l-1.64 3.36A9 9 0 013.51 15" />
+                </svg>
+                <span>{isAnySyncing ? 'Syncing...' : `Sync (${livePlaylistsCount})`}</span>
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => syncAllLivePlaylists()}
-              disabled={isAnySyncing}
-              className="px-3 py-1.5 rounded-full text-xs font-bold glass-button-cyan text-white flex items-center gap-1.5 cursor-pointer whitespace-nowrap disabled:opacity-60 flex-shrink-0"
-              title="Sync all live playlists now"
+              onClick={() => openImportModal('live')}
+              className="px-3 py-1.5 rounded-full text-xs font-bold glass-button-emerald text-emerald-100 flex items-center gap-1.5 cursor-pointer whitespace-nowrap flex-shrink-0"
             >
-              <span className={isAnySyncing ? 'animate-spin inline-block' : ''}>↻</span>
-              <span>{isAnySyncing ? 'Syncing...' : `Sync (${livePlaylistsCount})`}</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-ping" />
+              <span>Live Sync</span>
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => openImportModal('live')}
-            className="px-3 py-1.5 rounded-full text-xs font-bold glass-button-emerald text-emerald-100 flex items-center gap-1.5 cursor-pointer whitespace-nowrap flex-shrink-0"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-ping" />
-            <span>Live Sync</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => openImportModal('url')}
-            className="px-3 py-1.5 rounded-full text-xs font-bold glass-button text-white/85 hover:text-white flex items-center gap-1 cursor-pointer whitespace-nowrap flex-shrink-0"
-          >
-            <span>↓</span>
-            <span>Import</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleOpenCreateFolder}
-            className="px-3 py-1.5 rounded-full text-xs font-bold glass-button text-indigo-200 hover:text-white flex items-center gap-1 cursor-pointer whitespace-nowrap flex-shrink-0"
-          >
-            <span>📁</span>
-            <span>+ Folder</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => exportFullLibraryJSON(playlists, likedSongs)}
-            className="w-8 h-8 rounded-full text-xs font-bold glass-button text-white/75 hover:text-white flex items-center justify-center cursor-pointer flex-shrink-0"
-            title="Export full library backup (playlists & liked songs) to JSON"
-            aria-label="Export library backup"
-          >
-            📦
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsCreateModalOpen(true)}
-            className="px-3.5 py-1.5 rounded-full text-xs font-black glass-button-primary text-white flex items-center gap-1 cursor-pointer whitespace-nowrap flex-shrink-0 shadow-md"
-          >
-            <span>+ New Playlist</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => openImportModal('url')}
+              className="px-3 py-1.5 rounded-full text-xs font-bold glass-button text-white/85 hover:text-white flex items-center gap-1.5 cursor-pointer whitespace-nowrap flex-shrink-0"
+            >
+              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+              </svg>
+              <span>Import</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleOpenCreateFolder}
+              className="px-3 py-1.5 rounded-full text-xs font-bold glass-button text-indigo-200 hover:text-white flex items-center gap-1.5 cursor-pointer whitespace-nowrap flex-shrink-0"
+            >
+              <svg className="w-3.5 h-3.5 text-amber-300/90" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.1}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+              </svg>
+              <span>+ Folder</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => exportFullLibraryJSON(playlists, likedSongs)}
+              className="w-8 h-8 rounded-full text-xs font-bold glass-button text-white/80 hover:text-white flex items-center justify-center cursor-pointer flex-shrink-0"
+              title="Export full library backup (playlists & liked songs) to JSON"
+              aria-label="Export library backup"
+            >
+              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.1}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 8v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8m18 0l-2-4H5L3 8m18 0H3m9 4v5m0 0l-2.5-2.5M12 17l2.5-2.5" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsCreateModalOpen(true)}
+              className="px-3.5 py-1.5 rounded-full text-xs font-black glass-button-primary text-white flex items-center gap-1.5 cursor-pointer whitespace-nowrap flex-shrink-0 shadow-md"
+            >
+              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14M5 12h14" />
+              </svg>
+              <span>New Playlist</span>
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Quick Access Liquid Glass Deck */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6 sm:mb-7 items-stretch">
         <Link to="/liked" className="group block h-full">
-          <div className="relative flex items-center gap-3.5 h-full overflow-hidden p-3.5 sm:p-4 rounded-2xl liquid-glass ring-1 ring-white/10 hover:ring-rose-400/40 hover:bg-white/[0.06] transition-all">
+          <div className="relative flex items-center gap-3.5 h-full overflow-hidden p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent backdrop-blur-2xl ring-1 ring-white/15 hover:ring-rose-400/45 hover:bg-white/[0.08] shadow-[0_14px_34px_rgba(0,0,0,0.28)] transition-all">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
             <div
-              className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full blur-2xl opacity-20 group-hover:opacity-45 transition-opacity"
+              className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full blur-2xl opacity-25 group-hover:opacity-50 transition-opacity"
               style={{ background: 'radial-gradient(circle, #f43f5e, transparent 70%)' }}
             />
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-rose-500 via-pink-600 to-purple-700 flex items-center justify-center flex-shrink-0 shadow-lg shadow-rose-500/25 group-hover:scale-105 transition-transform">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-rose-500 via-pink-600 to-purple-700 ring-1 ring-white/25 flex items-center justify-center flex-shrink-0 shadow-lg shadow-rose-500/25 group-hover:scale-105 transition-transform">
               <svg className="w-6 h-6 sm:w-7 sm:h-7 text-white drop-shadow-md" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
               </svg>
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-[10px] font-black uppercase tracking-widest text-rose-300/80 mb-0.5">
+              <div className="text-[10px] font-black uppercase tracking-widest text-rose-300/85 mb-0.5">
                 Favorites
               </div>
               <h2 className="text-base font-black truncate text-white">Liked Songs</h2>
@@ -265,23 +294,26 @@ export default function LibraryPage() {
                 {likedSongs.length} {likedSongs.length === 1 ? 'track' : 'tracks'}
               </p>
             </div>
-            <span className="text-white/30 group-hover:text-white/75 group-hover:translate-x-0.5 transition-all text-base flex-shrink-0">›</span>
+            <svg className="w-4 h-4 text-white/30 group-hover:text-white/80 group-hover:translate-x-0.5 transition-all flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
           </div>
         </Link>
 
         <Link to="/recent" className="group block h-full">
-          <div className="relative flex items-center gap-3.5 h-full overflow-hidden p-3.5 sm:p-4 rounded-2xl liquid-glass ring-1 ring-white/10 hover:ring-cyan-400/40 hover:bg-white/[0.06] transition-all">
+          <div className="relative flex items-center gap-3.5 h-full overflow-hidden p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent backdrop-blur-2xl ring-1 ring-white/15 hover:ring-cyan-400/45 hover:bg-white/[0.08] shadow-[0_14px_34px_rgba(0,0,0,0.28)] transition-all">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
             <div
-              className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full blur-2xl opacity-20 group-hover:opacity-45 transition-opacity"
+              className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full blur-2xl opacity-25 group-hover:opacity-50 transition-opacity"
               style={{ background: 'radial-gradient(circle, #38bdf8, transparent 70%)' }}
             />
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-indigo-500 via-blue-600 to-cyan-500 flex items-center justify-center flex-shrink-0 shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-indigo-500 via-blue-600 to-cyan-500 ring-1 ring-white/25 flex items-center justify-center flex-shrink-0 shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
               <svg className="w-6 h-6 sm:w-7 sm:h-7 text-white drop-shadow-md" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-[10px] font-black uppercase tracking-widest text-cyan-300/80 mb-0.5">
+              <div className="text-[10px] font-black uppercase tracking-widest text-cyan-300/85 mb-0.5">
                 History
               </div>
               <h2 className="text-base font-black truncate text-white">Recently Played</h2>
@@ -289,21 +321,26 @@ export default function LibraryPage() {
                 {recentlyPlayed.length} {recentlyPlayed.length === 1 ? 'track' : 'tracks'}
               </p>
             </div>
-            <span className="text-white/30 group-hover:text-white/75 group-hover:translate-x-0.5 transition-all text-base flex-shrink-0">›</span>
+            <svg className="w-4 h-4 text-white/30 group-hover:text-white/80 group-hover:translate-x-0.5 transition-all flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
           </div>
         </Link>
 
         <Link to="/downloads" className="group block h-full">
-          <div className="relative flex items-center gap-3.5 h-full overflow-hidden p-3.5 sm:p-4 rounded-2xl liquid-glass ring-1 ring-white/10 hover:ring-emerald-400/40 hover:bg-white/[0.06] transition-all">
+          <div className="relative flex items-center gap-3.5 h-full overflow-hidden p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent backdrop-blur-2xl ring-1 ring-white/15 hover:ring-emerald-400/45 hover:bg-white/[0.08] shadow-[0_14px_34px_rgba(0,0,0,0.28)] transition-all">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
             <div
-              className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full blur-2xl opacity-20 group-hover:opacity-45 transition-opacity"
+              className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full blur-2xl opacity-25 group-hover:opacity-50 transition-opacity"
               style={{ background: 'radial-gradient(circle, #10b981, transparent 70%)' }}
             />
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-700 flex items-center justify-center flex-shrink-0 shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
-              <span className="text-xl sm:text-2xl">⚡</span>
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-700 ring-1 ring-white/25 flex items-center justify-center flex-shrink-0 shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+              <svg className="w-6 h-6 sm:w-7 sm:h-7 text-white drop-shadow-md" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M13 2L4.5 13.5H11l-1 8.5L19.5 10.5H13l0-8.5z" />
+              </svg>
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-[10px] font-black uppercase tracking-widest text-emerald-300/80 mb-0.5">
+              <div className="text-[10px] font-black uppercase tracking-widest text-emerald-300/85 mb-0.5">
                 Local Cache
               </div>
               <h2 className="text-base font-black truncate text-white">Offline Vault</h2>
@@ -311,7 +348,9 @@ export default function LibraryPage() {
                 {offlineTracks.length} {offlineTracks.length === 1 ? 'track' : 'tracks'} • 320k
               </p>
             </div>
-            <span className="text-white/30 group-hover:text-white/75 group-hover:translate-x-0.5 transition-all text-base flex-shrink-0">›</span>
+            <svg className="w-4 h-4 text-white/30 group-hover:text-white/80 group-hover:translate-x-0.5 transition-all flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
           </div>
         </Link>
       </div>
@@ -414,11 +453,12 @@ export default function LibraryPage() {
       )}
 
       {/* Library View Toolbar: Search Filter, Sort, View Toggle */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-8 p-2.5 sm:p-3 rounded-2xl liquid-glass ring-1 ring-white/10">
+      <div className="relative overflow-hidden flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-8 p-2.5 sm:p-3 rounded-2xl bg-gradient-to-r from-white/[0.06] via-white/[0.03] to-white/[0.05] backdrop-blur-2xl ring-1 ring-white/15 shadow-[0_14px_34px_rgba(0,0,0,0.28)]">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
         {/* Search within Library */}
         <div className="relative flex-1 max-w-md">
           <svg
-            className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none"
+            className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-white/45 pointer-events-none"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -430,7 +470,7 @@ export default function LibraryPage() {
             value={searchLibraryQuery}
             onChange={(e) => setSearchLibraryQuery(e.target.value)}
             placeholder="Search playlists & folders..."
-            className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.12] text-xs text-white placeholder:text-white/40 pl-9 pr-8 py-2 rounded-xl outline-none border border-white/[0.08] focus:border-[var(--color-accent)] transition-all"
+            className="w-full bg-black/25 hover:bg-black/30 focus:bg-black/35 text-xs text-white placeholder:text-white/40 pl-9 pr-8 py-2.5 rounded-xl outline-none border border-white/10 focus:border-white/30 transition-all"
           />
           {searchLibraryQuery && (
             <button
@@ -457,7 +497,7 @@ export default function LibraryPage() {
             ]}
           />
 
-          <div className="inline-flex items-center p-0.5 rounded-xl bg-white/[0.06] border border-white/[0.08] relative">
+          <div className="inline-flex items-center p-0.5 rounded-xl bg-black/25 ring-1 ring-white/15 relative">
             <button
               type="button"
               onClick={() => {
