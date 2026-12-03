@@ -16,7 +16,7 @@ import GlassCard from '../ui/GlassCard';
 import GlassButton from '../ui/GlassButton';
 import GlassSelect from '../ui/GlassSelect';
 import GlassModal from '../ui/GlassModal';
-import GlassBreadcrumb from '../ui/GlassBreadcrumb';
+import { GlassBreadcrumb } from '../ui/GlassBreadcrumb';
 import { LiquidTabBar } from '../ui/LiquidTabBar';
 import { LiquidGlassToggle } from '../ui/LiquidGlassToggle';
 import TrackRow from '../ui/TrackRow';
@@ -277,7 +277,7 @@ export default function DownloadsPage() {
         className="hidden"
       />
 
-      <GlassBreadcrumb items={[{ label: 'Library', to: '/library' }, { label: 'Offline Audio Vault' }]} />
+      <GlassBreadcrumb backTo="/library" backLabel="Library" current="Offline Audio Vault" className="mb-4" />
 
       {/* Editorial Liquid Glass Header Stage */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white/[0.08] via-white/[0.025] to-transparent ring-1 ring-white/15 p-5 sm:p-6 mb-6 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
