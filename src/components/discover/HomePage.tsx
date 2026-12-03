@@ -1,6 +1,6 @@
 import React, { Suspense, useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
+import { LiquidTabBar } from '../ui/LiquidTabBar';
 import { usePlayerStore } from '../../stores/playerStore';
 import { useLibraryStore } from '../../stores/libraryStore';
 import { useJamStore } from '../../stores/jamStore';
@@ -774,161 +774,153 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* ================= EDITORIAL ATMOSPHERIC HEADER ================= */}
-      <div className="mb-6 sm:mb-8 px-1 pt-1 flex flex-col gap-4 w-full min-w-0 max-w-full">
-        <div className="w-full min-w-0 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            {/* Editorial Eyebrow Ribbon */}
-            <div className="flex items-center gap-2 sm:gap-2.5 text-[11px] sm:text-xs font-bold tracking-[0.18em] uppercase text-white/45 mb-2.5 flex-wrap min-w-0">
-              <span className="text-white/70">{todayFormatted}</span>
-              <span className="text-white/25">•</span>
-              <span className="inline-flex items-center gap-1.5 text-[var(--color-accent)] font-extrabold tracking-wider">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse" />
-                {greetingInfo.vibeBadge}
-              </span>
-              <span className="hidden sm:inline text-white/25">•</span>
-              <span className="hidden sm:inline text-white/40 font-semibold tracking-wider">
-                320kbps Spatial Soundstage
-              </span>
+      {/* ================= EDITORIAL VISIONOS LIQUID GLASS HERO ================= */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white/[0.08] via-white/[0.025] to-transparent backdrop-blur-2xl ring-1 ring-white/15 p-5 sm:p-7 mb-7 shadow-[0_24px_60px_rgba(0,0,0,0.45)] w-full min-w-0 max-w-full">
+        {/* Top Specular Rim Hairline */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+        {/* Ambient Greeting Aura */}
+        <div
+          className="pointer-events-none absolute -right-20 -top-20 w-72 h-72 rounded-full blur-3xl opacity-20"
+          style={{ background: 'radial-gradient(circle, var(--color-accent), transparent 70%)' }}
+        />
+
+        <div className="relative z-10 flex flex-col gap-5">
+          <div className="w-full min-w-0 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              {/* Editorial Eyebrow Pill */}
+              <div className="inline-flex items-center gap-2 sm:gap-2.5 px-3 py-1 rounded-full bg-white/[0.06] ring-1 ring-white/12 text-[10px] sm:text-[11px] font-bold tracking-[0.16em] uppercase text-white/60 mb-3 flex-wrap min-w-0">
+                <span className="text-white/80">{todayFormatted}</span>
+                <span className="text-white/25">•</span>
+                <span className="inline-flex items-center gap-1.5 text-white/90 font-extrabold tracking-wider">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse" />
+                  {greetingInfo.vibeBadge}
+                </span>
+                <span className="hidden sm:inline text-white/25">•</span>
+                <span className="hidden sm:inline text-white/45 font-semibold tracking-wider">
+                  320kbps Spatial Soundstage
+                </span>
+              </div>
+
+              <h1 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-black tracking-[-0.035em] leading-[1.06] break-words text-white">
+                {greetingInfo.greeting}
+              </h1>
+              <p className="text-xs sm:text-sm text-white/60 mt-1.5 font-medium flex items-center gap-2 flex-wrap min-w-0 leading-relaxed">
+                <span>{greetingInfo.tagline}</span>
+                <span className="text-white/30">•</span>
+                <span className="text-white/85 font-semibold">Lossless Audio & Spatial 3D</span>
+              </p>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-[-0.03em] leading-tight break-words text-white">
-              {greetingInfo.greeting}
-            </h1>
-            <p className="text-xs sm:text-sm text-white/60 mt-1 sm:mt-1.5 font-medium flex items-center gap-2 flex-wrap min-w-0 leading-relaxed">
-              <span>{greetingInfo.tagline}</span>
-              <span className="text-white/30">•</span>
-              <span className="text-white/80 font-semibold">Lossless Audio & Spatial 3D</span>
-            </p>
+            {/* Quick Launch Today's Flow Mix CTA */}
+            <div className="flex items-center gap-3 flex-shrink-0">
+              <button
+                type="button"
+                onClick={handleLaunchTodayFlow}
+                className="px-5 py-2.5 sm:px-6 sm:py-3 rounded-full glass-button-primary ring-1 ring-white/25 text-white font-black text-xs sm:text-sm flex items-center gap-2.5 shadow-[0_12px_28px_rgba(250,45,72,0.3)] hover:scale-[1.03] active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+              >
+                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <span>Play Today's Flow</span>
+              </button>
+            </div>
           </div>
 
-          {/* Quick Launch Today's Flow Mix CTA */}
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={handleLaunchTodayFlow}
-              className="px-5 py-2.5 sm:px-6 sm:py-3 rounded-full glass-button-primary text-white font-black text-xs sm:text-sm flex items-center gap-2.5 shadow-xl hover:scale-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
-            >
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                <path d="M8 5v14l11-7z" />
-              </svg>
-              <span>Play Today's Flow</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Unified Discovery & Navigation Control Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 w-full min-w-0">
-          {/* Category Filter Pills */}
-          <div
-            className="overflow-x-auto overflow-y-hidden no-scrollbar py-0.5 max-w-full flex items-center"
-            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
-          >
+          {/* Unified Discovery & Navigation Control Dock */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10 w-full min-w-0">
+            {/* Pure-Horizontal Category Filter Pills */}
             <div
-              className="inline-flex items-center gap-1 p-1 rounded-full liquid-glass border-0 flex-nowrap relative shadow-sm"
+              className="overflow-x-auto overflow-y-hidden no-scrollbar max-w-full flex items-center"
+              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
             >
-              {FILTER_CHIPS.map((chip) => {
-                const isSelected = activeFilter === chip.id;
-                return (
-                  <button
-                    key={chip.id}
-                    onClick={() => {
-                      triggerAndroidHaptic('light');
-                      setActiveFilter(chip.id);
-                    }}
-                    className="relative px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap flex items-center gap-1.5 justify-center cursor-pointer flex-shrink-0 select-none"
-                  >
-                    {isSelected && (
-                      <motion.div
-                        layoutId="home-category-active-pill"
-                        layout="position"
-                        initial={false}
-                        transition={{ type: 'spring', stiffness: 450, damping: 34, mass: 0.5 }}
-                        className="absolute inset-0 rounded-full liquid-sliding-pill -z-0 pointer-events-none"
-                      />
-                    )}
-                    <span className="relative z-10 text-xs">{chip.icon}</span>
-                    <span
-                      className={`relative z-10 transition-colors duration-150 ${
-                        isSelected
-                          ? 'text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]'
-                          : 'text-white/60 hover:text-white'
-                      }`}
-                    >
-                      {chip.label}
-                    </span>
-                  </button>
-                );
-              })}
+              <LiquidTabBar<HomeFilter>
+                activeId={activeFilter}
+                onChange={setActiveFilter}
+                tabs={FILTER_CHIPS.map((chip) => ({
+                  id: chip.id,
+                  label: chip.label,
+                  icon: <span className="text-xs">{chip.icon}</span>
+                }))}
+              />
             </div>
-          </div>
 
-          {/* Quick Soundstage Telemetry & Studio Shortcuts */}
-          <div
-            className="flex items-center gap-2 overflow-x-auto overflow-y-hidden overscroll-y-auto no-scrollbar py-1 px-0.5 max-w-full flex-shrink-0 scroll-smooth"
-            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
-          >
-            {/* Liked Songs */}
-            <button
-              onClick={() => {
-                triggerAndroidHaptic('light');
-                navigate('/liked');
-              }}
-              className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] text-white/80 hover:text-white text-xs font-semibold transition-all cursor-pointer whitespace-nowrap border border-white/[0.08] hover:border-white/20 active:scale-95 shadow-sm flex-shrink-0"
-              title="Liked Songs Library"
+            {/* Quick Soundstage Telemetry & Studio Shortcuts */}
+            <div
+              className="flex items-center gap-2 overflow-x-auto overflow-y-hidden no-scrollbar py-0.5 max-w-full flex-shrink-0 scroll-smooth"
+              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
             >
-              <span className="text-rose-400 text-xs">❤️</span>
-              <span>Liked</span>
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-rose-500/15 text-rose-300 font-bold">
-                {likedSongs.length}
-              </span>
-            </button>
+              {/* Liked Songs */}
+              <button
+                type="button"
+                onClick={() => {
+                  triggerAndroidHaptic('light');
+                  navigate('/liked');
+                }}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/25 hover:bg-white/[0.1] text-white/85 hover:text-white text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ring-1 ring-white/12 hover:ring-white/25 active:scale-95 flex-shrink-0"
+                title="Liked Songs Library"
+              >
+                <svg className="w-3.5 h-3.5 text-rose-400" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                </svg>
+                <span>Liked</span>
+                <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-rose-500/20 text-rose-200 font-bold tabular-nums">
+                  {likedSongs.length}
+                </span>
+              </button>
 
-            {/* 3D Sonic Galaxy */}
-            <button
-              onClick={() => {
-                triggerAndroidHaptic('medium');
-                navigate('/galaxy');
-              }}
-              className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] text-white/80 hover:text-white text-xs font-semibold transition-all cursor-pointer whitespace-nowrap border border-white/[0.08] hover:border-white/20 active:scale-95 shadow-sm flex-shrink-0"
-              title="Open 3D Sonic Galaxy"
-            >
-              <span className="text-violet-400 text-xs">🪐</span>
-              <span>3D Galaxy</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-            </button>
+              {/* 3D Sonic Galaxy */}
+              <button
+                type="button"
+                onClick={() => {
+                  triggerAndroidHaptic('medium');
+                  navigate('/galaxy');
+                }}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/25 hover:bg-white/[0.1] text-white/85 hover:text-white text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ring-1 ring-white/12 hover:ring-white/25 active:scale-95 flex-shrink-0"
+                title="Open 3D Sonic Galaxy"
+              >
+                <svg className="w-3.5 h-3.5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                  <circle cx="12" cy="12" r="3" />
+                  <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)" />
+                </svg>
+                <span>3D Galaxy</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+              </button>
 
-            {/* Studio FX */}
-            <button
-              onClick={() => {
-                triggerAndroidHaptic('light');
-                setStudioModalOpen(true);
-              }}
-              className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] text-white/80 hover:text-white text-xs font-semibold transition-all cursor-pointer whitespace-nowrap border border-white/[0.08] hover:border-white/20 active:scale-95 shadow-sm flex-shrink-0"
-              title="Studio FX Equalizer & Spatial DSP"
-            >
-              <span className="text-amber-400 text-xs">⚡</span>
-              <span>Studio FX</span>
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-400/15 text-amber-300 font-bold">
-                {activeStudioMode.name}
-              </span>
-            </button>
+              {/* Studio FX */}
+              <button
+                type="button"
+                onClick={() => {
+                  triggerAndroidHaptic('light');
+                  setStudioModalOpen(true);
+                }}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/25 hover:bg-white/[0.1] text-white/85 hover:text-white text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ring-1 ring-white/12 hover:ring-white/25 active:scale-95 flex-shrink-0"
+                title="Studio FX Equalizer & Spatial DSP"
+              >
+                <svg className="w-3.5 h-3.5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.1}>
+                  <path strokeLinecap="round" d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
+                </svg>
+                <span>Studio FX</span>
+                <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-400/15 text-amber-200 font-bold">
+                  {activeStudioMode.name}
+                </span>
+              </button>
 
-            {/* Offline Vault */}
-            <button
-              onClick={() => {
-                triggerAndroidHaptic('light');
-                navigate('/downloads');
-              }}
-              className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] text-white/80 hover:text-white text-xs font-semibold transition-all cursor-pointer whitespace-nowrap border border-white/[0.08] hover:border-white/20 active:scale-95 shadow-sm flex-shrink-0"
-              title="Offline Vault Downloads"
-            >
-              <span className="text-emerald-400 text-xs">📥</span>
-              <span>Vault</span>
-            </button>
-
-            {/* End trailing spacer ensuring the last pill never hits the right edge flush */}
-            <div className="w-6 sm:w-8 flex-shrink-0 pointer-events-none" aria-hidden="true" />
+              {/* Offline Vault */}
+              <button
+                type="button"
+                onClick={() => {
+                  triggerAndroidHaptic('light');
+                  navigate('/downloads');
+                }}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/25 hover:bg-white/[0.1] text-white/85 hover:text-white text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ring-1 ring-white/12 hover:ring-white/25 active:scale-95 flex-shrink-0"
+                title="Offline Vault Downloads"
+              >
+                <svg className="w-3.5 h-3.5 text-emerald-300" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M13 2L4.5 13.5H11l-1 8.5L19.5 10.5H13l0-8.5z" />
+                </svg>
+                <span>Vault</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -948,7 +940,8 @@ export default function HomePage() {
             }}
           />
 
-          <div className="relative rounded-3xl liquid-glass border-0 p-5 sm:p-7 shadow-xl shadow-black/25 overflow-hidden group w-full min-w-0">
+          <div className="relative rounded-3xl bg-gradient-to-br from-white/[0.08] via-white/[0.025] to-transparent ring-1 ring-white/18 backdrop-blur-3xl p-5 sm:p-7 shadow-[0_24px_64px_rgba(0,0,0,0.5)] overflow-hidden group w-full min-w-0">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent z-20" />
             {/* Blurred Backdrop */}
             <div className="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none z-0">
               {spotlightCoverArt && !spotlightArtFailed ? (
@@ -1021,14 +1014,14 @@ export default function HomePage() {
 
                 <div className="min-w-0 flex-1 w-full">
                   <div className="flex items-center gap-2 mb-2 flex-wrap min-w-0">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest glass-button text-[var(--color-accent)] shadow-sm flex-shrink-0">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-white/[0.1] ring-1 ring-white/20 text-white shadow-sm flex-shrink-0">
                       <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse shadow-[0_0_8px_var(--color-accent)]" />
                       SPOTLIGHT #{spotlightIndex + 1}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full glass-button text-[10px] font-bold text-white/70 tracking-wider uppercase flex-shrink-0">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/25 ring-1 ring-white/12 text-[10px] font-bold text-white/75 tracking-wider uppercase flex-shrink-0">
                       320kbps Studio Master
                     </span>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full glass-button text-[10px] font-bold text-cyan-300 tracking-wider uppercase flex-shrink-0">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/15 ring-1 ring-cyan-400/25 text-[10px] font-bold text-cyan-200 tracking-wider uppercase flex-shrink-0">
                       <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
                       Spatial DSP
                     </span>
@@ -1085,10 +1078,13 @@ export default function HomePage() {
                       triggerAndroidHaptic('medium');
                       navigate('/galaxy');
                     }}
-                    className="px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-full glass-button text-white/90 hover:text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+                    className="px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-full glass-button ring-1 ring-white/15 text-white/90 hover:text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
                     title="Visualize in 3D Sonic Galaxy"
                   >
-                    <span>🪐</span>
+                    <svg className="w-3.5 h-3.5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                      <circle cx="12" cy="12" r="3" />
+                      <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)" />
+                    </svg>
                     <span>3D Galaxy</span>
                   </button>
 
@@ -1243,13 +1239,13 @@ export default function HomePage() {
                       quickMixTracks
                     );
                   }}
-                  className={`group relative flex items-center gap-2.5 sm:gap-3 p-2 sm:p-2.5 rounded-2xl liquid-glass border-0 transition-all duration-300 cursor-pointer shadow-sm hover:shadow-lg overflow-hidden active:scale-[0.98] ${
+                  className={`group relative flex items-center gap-2.5 sm:gap-3 p-2 sm:p-2.5 rounded-2xl backdrop-blur-xl transition-all duration-300 cursor-pointer shadow-sm hover:shadow-lg overflow-hidden active:scale-[0.98] ${
                     isThisPlaying
-                      ? 'ring-1 ring-[var(--color-accent)]/50 shadow-[0_8px_24px_rgba(0,0,0,0.4),0_0_20px_rgba(250,45,72,0.25)]'
-                      : 'hover:brightness-110'
+                      ? 'bg-white/[0.1] ring-1 ring-white/30 shadow-[0_12px_32px_rgba(0,0,0,0.38)]'
+                      : 'bg-gradient-to-br from-white/[0.06] via-white/[0.02] to-transparent ring-1 ring-white/12 hover:ring-white/25 hover:bg-white/[0.08]'
                   }`}
                 >
-                  <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/12 to-transparent pointer-events-none" />
+                  <div className={`absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent ${isThisPlaying ? 'via-white/40' : 'via-white/18'} to-transparent pointer-events-none`} />
 
                   <div className="relative w-12 h-12 sm:w-13 sm:h-13 rounded-xl overflow-hidden flex-shrink-0 shadow-[0_4px_12px_rgba(0,0,0,0.4)] bg-white/5">
                     <img
@@ -1323,11 +1319,9 @@ export default function HomePage() {
             <div
               key={pl.id}
               onClick={() => handlePlaySmartPlaylist(pl, false)}
-              className="min-w-[200px] max-w-[200px] sm:min-w-[230px] sm:max-w-[230px] flex-shrink-0 snap-start rounded-3xl p-4.5 liquid-glass border-0 flex flex-col justify-between group cursor-pointer relative overflow-hidden active:scale-[0.98] transition-all duration-300 shadow-md hover:shadow-xl"
-              style={{
-                background: `linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(0,0,0,0.65) 100%)`
-              }}
+              className="min-w-[200px] max-w-[200px] sm:min-w-[230px] sm:max-w-[230px] flex-shrink-0 snap-start rounded-3xl p-4.5 bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent backdrop-blur-2xl ring-1 ring-white/15 hover:ring-white/30 flex flex-col justify-between group cursor-pointer relative overflow-hidden active:scale-[0.98] transition-all duration-300 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
             >
+              <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
               <div className="absolute inset-0 bg-gradient-to-br from-white/[0.04] via-transparent to-transparent pointer-events-none" />
 
               <div>
@@ -1679,7 +1673,8 @@ export default function HomePage() {
             }}
           />
 
-          <div className="relative rounded-3xl liquid-glass border-0 p-5 sm:p-7 shadow-xl shadow-black/25 overflow-hidden group w-full min-w-0">
+          <div className="relative rounded-3xl bg-gradient-to-br from-white/[0.08] via-white/[0.025] to-transparent ring-1 ring-white/18 backdrop-blur-3xl p-5 sm:p-7 shadow-[0_24px_64px_rgba(0,0,0,0.5)] overflow-hidden group w-full min-w-0">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent z-20" />
             <div className="absolute inset-x-12 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none z-10" />
 
             <div className="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none z-0">
