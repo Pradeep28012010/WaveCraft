@@ -318,9 +318,12 @@ export default function DownloadsPage() {
           <button
             type="button"
             onClick={() => navigate('/library')}
-            className="px-3 py-1.5 rounded-full text-xs font-bold glass-button text-white/80 hover:text-white cursor-pointer whitespace-nowrap flex-shrink-0"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-white/[0.08] hover:bg-white/[0.16] ring-1 ring-white/15 text-white/85 hover:text-white cursor-pointer whitespace-nowrap flex-shrink-0 transition-all active:scale-95"
           >
-            ← Library
+            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+            <span>Library</span>
           </button>
 
           <button

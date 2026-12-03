@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import TrackRow from '../ui/TrackRow';
+import { GlassBreadcrumb } from '../ui/GlassBreadcrumb';
 import { motion, LayoutGroup } from 'framer-motion';
 import { useLibraryStore } from '../../stores/libraryStore';
 import { usePlayerStore } from '../../stores/playerStore';
@@ -70,16 +71,8 @@ export default function RecentlyPlayed() {
   return (
     <div className="pb-44 sm:pb-24 pt-2 text-white min-h-screen">
       {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-xs text-white/50 mb-4 font-medium">
-        <Link
-          to="/library"
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full glass-button text-white/75 hover:text-white transition"
-        >
-          <span>‹</span>
-          <span>Library</span>
-        </Link>
-        <span className="text-white/20">/</span>
-        <span className="text-white/80 font-bold">Recently Played</span>
+      <div className="mb-5">
+        <GlassBreadcrumb current="Recently Played" />
       </div>
 
       {/* Editorial Liquid Glass Stage */}
