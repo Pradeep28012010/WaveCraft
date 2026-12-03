@@ -176,7 +176,7 @@ function TrendingSection({
       {/* Track Cards Horizontal Scroll */}
       <div
         ref={scrollRef}
-        className="flex gap-4 sm:gap-5 overflow-x-auto overflow-y-hidden overscroll-y-auto no-scrollbar pt-3 pb-8 -mb-2 px-2 snap-x snap-mandatory"
+        className="flex gap-4 sm:gap-5 overflow-x-auto overflow-y-hidden overscroll-y-auto no-scrollbar pt-3 pb-12 -mb-6 px-2 snap-x snap-mandatory"
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
       >
         {isLoading && tracks.length === 0

@@ -934,14 +934,6 @@ export default function HomePage() {
           onMouseEnter={() => setIsSpotlightPaused(true)}
           onMouseLeave={() => setIsSpotlightPaused(false)}
         >
-          {/* Atmospheric Horizon Glow */}
-          <div
-            className="absolute -top-24 inset-x-16 h-56 pointer-events-none blur-3xl opacity-35 -z-10 rounded-full"
-            style={{
-              background: `radial-gradient(ellipse 80% 55% at 50% 20%, var(--color-accent, #fa243c) 0%, rgba(168, 85, 247, 0.45) 45%, transparent 75%)`
-            }}
-          />
-
           <div className="relative rounded-3xl bg-gradient-to-br from-white/[0.08] via-white/[0.025] to-transparent ring-1 ring-white/18 backdrop-blur-3xl p-5 sm:p-7 shadow-[0_24px_64px_rgba(0,0,0,0.5)] overflow-hidden group w-full min-w-0">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent z-20" />
             {/* Blurred Backdrop */}
@@ -1668,13 +1660,6 @@ export default function HomePage() {
       {/* ================= 3D SONIC GALAXY OBSERVATORY PORTAL BANNER ================= */}
       {(activeFilter === 'all' || activeFilter === 'music') && (
         <section className="mb-10 px-1 w-full min-w-0 max-w-full relative">
-          <div
-            className="absolute -inset-x-4 -inset-y-3 rounded-3xl pointer-events-none blur-3xl opacity-35 -z-10"
-            style={{
-              background: 'radial-gradient(ellipse 85% 70% at 50% 50%, rgba(139, 92, 246, 0.18) 0%, rgba(6, 182, 212, 0.12) 60%, transparent 80%)'
-            }}
-          />
-
           <div className="relative rounded-3xl bg-gradient-to-br from-white/[0.08] via-white/[0.025] to-transparent ring-1 ring-white/18 backdrop-blur-3xl p-5 sm:p-7 shadow-[0_24px_64px_rgba(0,0,0,0.5)] overflow-hidden group w-full min-w-0">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent z-20" />
             <div className="absolute inset-x-12 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none z-10" />
