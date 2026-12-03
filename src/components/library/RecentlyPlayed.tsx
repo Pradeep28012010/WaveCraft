@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react';
-import TrackRow from '../ui/TrackRow';
 import { GlassBreadcrumb } from '../ui/GlassBreadcrumb';
 import { motion, LayoutGroup } from 'framer-motion';
 import { useLibraryStore } from '../../stores/libraryStore';
