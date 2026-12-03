@@ -323,10 +323,8 @@ public class WaveCraftMediaService extends Service {
 
         if (playStateChanged) {
             if (playing) {
-                requestAudioFocus();
                 registerNoisyReceiver();
-            } else if (!resumeOnFocusGain) {
-                abandonAudioFocus();
+            } else {
                 unregisterNoisyReceiver();
             }
         }
@@ -368,9 +366,9 @@ public class WaveCraftMediaService extends Service {
 
         initMediaSession();
         registerNoisyReceiver();
-        if (isPlaying) {
-            requestAudioFocus();
-        }
+        // Do not call requestAudioFocus() here: Chromium WebView already manages Android AudioFocus
+        // for <audio> / Web Audio playback. Requesting focus from the Service steals focus from
+        // the WebView and immediately pauses playback after a microsecond.
         updateMediaMetadata();
         updatePlaybackSessionState();
 
