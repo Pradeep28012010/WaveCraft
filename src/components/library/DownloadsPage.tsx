@@ -17,7 +17,7 @@ import GlassButton from '../ui/GlassButton';
 import GlassSelect from '../ui/GlassSelect';
 import GlassModal from '../ui/GlassModal';
 import GlassBreadcrumb from '../ui/GlassBreadcrumb';
-import LiquidTabBar from '../ui/LiquidTabBar';
+import { LiquidTabBar } from '../ui/LiquidTabBar';
 import { LiquidGlassToggle } from '../ui/LiquidGlassToggle';
 import TrackRow from '../ui/TrackRow';
 import { formatTime } from '../../utils/formatTime';
@@ -601,9 +601,8 @@ export default function DownloadsPage() {
       <div className="relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6 p-2.5 sm:p-3 rounded-2xl bg-gradient-to-r from-white/[0.06] via-white/[0.03] to-white/[0.05] backdrop-blur-2xl ring-1 ring-white/15 shadow-[0_14px_34px_rgba(0,0,0,0.28)]">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
         {/* Category Tabs with Pure-Horizontal Liquid Glass Sliding Pill */}
-        <LiquidTabBar
-          size="sm"
-          value={activeTab}
+        <LiquidTabBar<FilterTab>
+          activeId={activeTab}
           onChange={setActiveTab}
           tabs={[
             { id: 'all', label: `All (${offlineTracks.length})` },
