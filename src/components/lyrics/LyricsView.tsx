@@ -216,6 +216,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
   const [isLoading, setIsLoading] = useState(false);
   const [userScrolling, setUserScrolling] = useState(false);
   const [userOffset, setUserOffset] = useState<number>(0);
+  const [autoCalibrationDisabled, setAutoCalibrationDisabled] = useState(false);
   const [showSyncDrawer, setShowSyncDrawer] = useState(false);
   const [showSearchDrawer, setShowSearchDrawer] = useState(false);
   const [manualQuery, setManualQuery] = useState('');
@@ -295,6 +296,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
       try {
         const data = await getLyricsData(artist, title, activeDurationRef.current);
         if (isMounted) {
+          setAutoCalibrationDisabled(false);
           setResult(data);
         }
       } catch {
@@ -362,7 +364,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
   // Intelligent auto-offset calibration for YouTube streaming vs studio master LRC
   // When userOffset === 0 (user hasn't manually adjusted), compare candidate duration with active YouTube duration
   const autoOffset = useMemo(() => {
-    if (userOffset !== 0) return 0;
+    if (userOffset !== 0 || autoCalibrationDisabled) return 0;
     const activeCand = result?.candidates?.find(
       (c) => String(c.id) === String(result.activeCandidateId)
     ) || result?.candidates?.[0];
@@ -378,7 +380,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
       }
     }
     return 0;
-  }, [result, activeDuration, userOffset]);
+  }, [result, activeDuration, userOffset, autoCalibrationDisabled]);
 
   const effectiveOffset = userOffset !== 0 ? userOffset : autoOffset;
 
@@ -460,6 +462,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
   const handleSetOffset = useCallback(
     (val: number) => {
       const clamped = Math.max(-30, Math.min(30, Math.round(val * 10) / 10));
+      setAutoCalibrationDisabled(false);
       setUserOffset(clamped);
       saveLyricsOffset(artist || '', title || '', clamped);
     },
@@ -468,6 +471,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
 
   const handleResetOffset = useCallback(() => {
     setUserOffset(0);
+    setAutoCalibrationDisabled(true);
     saveLyricsOffset(artist || '', title || '', 0);
   }, [artist, title]);
 
@@ -478,6 +482,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
       // syncTime = currentAudioTime + neededOffset + 0.20 = lineTime
       const neededOffset = Math.round((lineTime - currentAudioTime - 0.20) * 10) / 10;
       const clamped = Math.max(-30, Math.min(30, neededOffset));
+      setAutoCalibrationDisabled(false);
       setUserOffset(clamped);
       saveLyricsOffset(artist || '', title || '', clamped);
     },
@@ -576,7 +581,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
   return (
     <div className="relative w-full h-full flex flex-col liquid-glass rounded-3xl overflow-hidden border-0 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
       {/* Clean Lyrics Header */}
-      <div className="h-12 sm:h-14 px-4 sm:px-5 flex items-center justify-between gap-3 border-0 bg-white/[0.03] backdrop-blur-xl flex-shrink-0 z-20">
+      <div className="h-12 sm:h-14 px-4 sm:px-5 flex items-center justify-between gap-3 flex-shrink-0 z-20">
         <div className="flex items-center gap-2.5 min-w-0">
           {headerTitle ? (
             <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-[var(--color-accent)] flex items-center gap-1.5">
@@ -707,9 +712,9 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}
-            className="overflow-hidden flex-shrink-0 z-15 px-3 sm:px-5 pt-2"
+            className="overflow-hidden flex-shrink-0 z-15 px-3 sm:px-5 py-1.5"
           >
-            <div className="relative rounded-2xl liquid-glass bg-white/[0.04] ring-1 ring-white/15 backdrop-blur-2xl p-3.5 sm:p-4 flex flex-col gap-3 text-xs shadow-[0_16px_40px_rgba(0,0,0,0.45)] overflow-hidden">
+            <div className="relative rounded-2xl bg-white/[0.05] border border-white/12 backdrop-blur-2xl p-3.5 sm:p-4 flex flex-col gap-3 text-xs overflow-hidden">
               <div className="absolute inset-x-6 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/35 to-transparent pointer-events-none" />
 
               {/* Top Row: Current Timing status & Segmented Stepper Capsule */}
@@ -762,9 +767,9 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
                   <button
                     type="button"
                     onClick={handleResetOffset}
-                    disabled={userOffset === 0}
+                    disabled={userOffset === 0 && autoOffset === 0}
                     className="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/15 text-[11px] font-bold text-white/85 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                    title="Reset offset to default 0.0s"
+                    title="Reset manual & auto sync offset to 0.0s"
                   >
                     Reset
                   </button>
@@ -893,9 +898,9 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}
-            className="overflow-hidden flex-shrink-0 z-15 px-3 sm:px-5 pt-2"
+            className="overflow-hidden flex-shrink-0 z-15 px-3 sm:px-5 py-1.5"
           >
-            <div className="relative rounded-2xl liquid-glass bg-white/[0.04] ring-1 ring-white/15 backdrop-blur-2xl p-3 flex flex-col gap-2.5 text-xs shadow-[0_16px_40px_rgba(0,0,0,0.45)]">
+            <div className="relative rounded-2xl bg-white/[0.05] border border-white/12 backdrop-blur-2xl p-3 flex flex-col gap-2.5 text-xs">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
