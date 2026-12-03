@@ -603,14 +603,30 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
                   if (match) handleSwitchCandidate(match);
                 }
               }}
-              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-tight transition-all cursor-pointer flex items-center gap-1 ${
+              className={`px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide transition-all cursor-pointer flex items-center gap-1.5 backdrop-blur-xl ${
                 scriptPreference === 'romanized'
-                  ? 'glass-button-primary text-white shadow-sm'
-                  : 'glass-button-emerald text-emerald-200'
+                  ? 'bg-white/[0.1] hover:bg-white/[0.16] ring-1 ring-white/20 text-white shadow-sm'
+                  : 'bg-emerald-500/15 hover:bg-emerald-500/25 ring-1 ring-emerald-400/30 text-emerald-200'
               }`}
               title="Toggle between Romanized phonetics and original native script"
             >
-              <span>{scriptPreference === 'romanized' ? '🔤 Romanized' : '🌐 Native'}</span>
+              <svg
+                className={`w-3 h-3 ${scriptPreference === 'romanized' ? 'text-cyan-300' : 'text-emerald-300'}`}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.1}
+              >
+                {scriptPreference === 'romanized' ? (
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6" />
+                ) : (
+                  <>
+                    <circle cx="12" cy="12" r="9" />
+                    <path strokeLinecap="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18" />
+                  </>
+                )}
+              </svg>
+              <span>{scriptPreference === 'romanized' ? 'Romanized' : 'Native'}</span>
             </button>
           )}
         </div>
