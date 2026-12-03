@@ -942,10 +942,10 @@ textarea,
   }
 }
 
-/* Global Keyboard Focus-Visible Polish */
+/* Disable default browser & red focus outlines globally; interactive controls use subtle glass states */
+:where(button, a, input, select, textarea, [role="button"], [tabindex]):focus,
 :where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
-  outline: 2px solid rgba(250, 45, 72, 0.72);
-  outline-offset: 2px;
+  outline: none !important;
 }
 
 

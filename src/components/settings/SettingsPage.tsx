@@ -440,7 +440,7 @@ export default function SettingsPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Jump to any setting (eq, crossfade, vault...)"
-                className="w-full h-11 px-4 pl-10 pr-9 rounded-2xl bg-black/35 hover:bg-black/45 focus:bg-black/55 ring-1 ring-white/15 focus:ring-[var(--color-accent)] text-white text-xs sm:text-sm outline-none transition-all placeholder:text-white/35 shadow-inner"
+                className="w-full h-11 px-4 pl-10 pr-9 rounded-2xl bg-black/35 hover:bg-black/45 focus:bg-black/55 ring-1 ring-white/15 focus:ring-white/30 text-white text-xs sm:text-sm outline-none transition-all placeholder:text-white/35 shadow-inner"
               />
               <svg className="w-4 h-4 absolute left-3.5 top-3.5 text-white/45 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                 <circle cx="11" cy="11" r="8" />

@@ -872,7 +872,7 @@ export default function TopBar() {
                   ? '🎙️ Listening... say a song title, artist, or lyric line...'
                   : 'Search songs, artists, lyrics, or moods...'
               }
-              className={`w-full bg-white/[0.06] hover:bg-white/[0.1] focus:bg-black/40 ring-1 ring-white/15 focus:ring-[var(--color-accent)]/70 backdrop-blur-2xl rounded-full py-2.5 pl-11 ${
+              className={`w-full bg-white/[0.06] hover:bg-white/[0.1] focus:bg-black/40 ring-1 ring-white/15 focus:ring-white/30 backdrop-blur-2xl rounded-full py-2.5 pl-11 ${
                 searchQuery.trim() ? 'pr-20' : 'pr-24'
               } text-sm text-white placeholder-white/40 focus:outline-none shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-all duration-300`}
             />

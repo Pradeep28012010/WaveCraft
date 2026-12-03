@@ -453,7 +453,7 @@ export default function SearchResults() {
                   handleQuickSearch(heroInput.trim());
                 }
               }}
-              className="relative z-10 flex items-center gap-2 p-1.5 rounded-2xl bg-black/35 ring-1 ring-white/15 focus-within:ring-[var(--color-accent)]/75 transition-all shadow-inner"
+              className="relative z-10 flex items-center gap-2 p-1.5 rounded-2xl bg-black/35 ring-1 ring-white/15 focus-within:ring-white/30 transition-all shadow-inner"
             >
               <svg className="w-4 h-4 ml-3 text-white/45 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                 <circle cx="11" cy="11" r="8" />
@@ -652,7 +652,7 @@ export default function SearchResults() {
                 setSearchParams({});
               }
             }}
-            className="flex items-center gap-2 p-1.5 rounded-2xl bg-black/35 ring-1 ring-white/15 focus-within:ring-[var(--color-accent)]/75 backdrop-blur-2xl transition-all shadow-inner"
+            className="flex items-center gap-2 p-1.5 rounded-2xl bg-black/35 ring-1 ring-white/15 focus-within:ring-white/30 backdrop-blur-2xl transition-all shadow-inner"
           >
             <svg className="w-4 h-4 ml-3 text-white/45 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
               <circle cx="11" cy="11" r="8" />
