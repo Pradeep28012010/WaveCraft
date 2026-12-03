@@ -40,40 +40,60 @@ export function buildMediaSessionArtwork(track: {
 
   const ytId = track.youtubeId || (track.id?.startsWith('yt_') ? track.id.replace('yt_', '') : null);
 
-  // 1. High-resolution primary covers (enhanced for Saavn, Apple/iTunes, YouTube)
+  const upgradeArtworkUrl = (url: string): string => {
+    let out = url.trim();
+    // JioSaavn: upgrade 50x50 or 150x150 to 500x500 max resolution
+    if (out.includes('saavncdn.com')) {
+      out = out.replace(/-(?:50x50|150x150)\.jpg/gi, '-500x500.jpg');
+    }
+    // Apple iTunes: upgrade to 1200x1200bb master artwork
+    if (out.includes('mzstatic.com')) {
+      out = out.replace(/\/\d+x\d+bb\./g, '/1200x1200bb.');
+    }
+    // Google / YouTube Music CDN (lh3.googleusercontent.com / yt3.ggpht.com): upgrade =w120-h120 / =s120 -> 1200px
+    if (out.includes('googleusercontent.com') || out.includes('ggpht.com')) {
+      out = out
+        .replace(/=w\d+-h\d+[^&\s]*/gi, '=w1200-h1200-l90-rj')
+        .replace(/=s\d+[^&\s]*/gi, '=s1200');
+    }
+    // YouTube i.ytimg.com: upgrade low-res default/mq/hq to maxresdefault
+    if (out.includes('i.ytimg.com/vi/')) {
+      out = out.replace(/\/(?:default|mqdefault|hqdefault)\.jpg(?:\?.*)?$/i, '/maxresdefault.jpg');
+    }
+    return out;
+  };
+
+  // 1. Highest-resolution primary covers first so Android/iOS lock screens pick crisp HD art
   const rawLarge = track.thumbnailLarge || track.thumbnail || track.thumbnailUrl;
   if (rawLarge) {
-    let enhanced = rawLarge;
-    // JioSaavn: upgrade 150x150 or 50x50 to 500x500 high-res
-    if (enhanced.includes('saavncdn.com')) {
-      enhanced = enhanced.replace(/-(?:50x50|150x150)\.jpg/gi, '-500x500.jpg');
+    const enhanced = upgradeArtworkUrl(rawLarge);
+    if (enhanced.includes('1200x1200') || enhanced.includes('w1200-h1200') || enhanced.includes('=s1200')) {
+      add(enhanced, '1200x1200', 'image/jpeg');
+      add(enhanced, '512x512', 'image/jpeg');
+    } else if (enhanced.includes('maxresdefault')) {
+      add(enhanced, '1280x720', 'image/jpeg');
+    } else if (enhanced.includes('500x500')) {
+      add(enhanced, '500x500', 'image/jpeg');
+      add(enhanced, '512x512', 'image/jpeg');
+    } else {
+      add(enhanced, '512x512', 'image/jpeg');
     }
-    // Apple iTunes: upgrade 100x100 to 600x600 high-res
-    if (enhanced.includes('mzstatic.com')) {
-      enhanced = enhanced.replace(/\/\d+x\d+bb\./g, '/600x600bb.');
-    }
-    add(enhanced, '512x512', 'image/jpeg');
-    add(enhanced, '384x384', 'image/jpeg');
-    add(enhanced, '256x256', 'image/jpeg');
   }
 
   // 2. YouTube multi-tier fallback cascade:
-  // Note: maxresdefault (1280x720) can 404 on non-HD uploads,
-  // but sddefault (640x480) and hqdefault (480x360) are 100% guaranteed to exist on YouTube!
+  // maxresdefault (1280x720) -> sddefault (640x480) -> hqdefault (480x360)
   if (ytId) {
     add(`https://i.ytimg.com/vi/${ytId}/maxresdefault.jpg`, '1280x720', 'image/jpeg');
     add(`https://i.ytimg.com/vi/${ytId}/sddefault.jpg`, '640x480', 'image/jpeg');
     add(`https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`, '480x360', 'image/jpeg');
-    add(`https://i.ytimg.com/vi/${ytId}/mqdefault.jpg`, '320x180', 'image/jpeg');
   }
 
-  // 3. Secondary / standard thumbnail fallbacks
+  // 3. Secondary / standard thumbnail fallbacks (upgraded where possible)
   if (track.thumbnail) {
-    add(track.thumbnail, '192x192', 'image/jpeg');
-    add(track.thumbnail, '96x96', 'image/jpeg');
+    add(upgradeArtworkUrl(track.thumbnail), '512x512', 'image/jpeg');
   }
   if (track.thumbnailUrl) {
-    add(track.thumbnailUrl, '128x128', 'image/jpeg');
+    add(upgradeArtworkUrl(track.thumbnailUrl), '512x512', 'image/jpeg');
   }
 
   // 4. Guaranteed fallback
@@ -161,14 +181,6 @@ export function useMediaSession() {
           unlockAudioEngine();
           resumeAudioContextIfNeeded();
           usePlayerStore.getState().nextTrack();
-        }
-      ],
-      [
-        'stop',
-        () => {
-          if (isJamGuest()) return;
-          navigator.mediaSession.playbackState = 'none';
-          usePlayerStore.getState().pause();
         }
       ],
       [

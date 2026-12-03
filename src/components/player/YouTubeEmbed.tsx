@@ -313,17 +313,14 @@ export default function YouTubeEmbed() {
     }
   };
 
-  // Sync background audio keepalive anchor immediately on play/engine state transitions
+  // Sync background audio keepalive anchor immediately on play/engine state transitions.
+  // Keep anchor active continuously while playing so mobile browsers never suspend the
+  // audio session during async track resolution gaps between song A ending and song B starting.
   const syncAudioAnchor = () => {
     const anchor = audioAnchorRef.current;
     if (!anchor) return;
     const pState = usePlayerStore.getState();
-    const needsAnchor =
-      pState.isPlaying &&
-      pState.currentTrack &&
-      (getActiveEngine() === 'youtube' ||
-        isSwitchingTrackRef.current ||
-        Boolean(audioRef.current?.paused));
+    const needsAnchor = Boolean(pState.isPlaying && pState.currentTrack);
     if (needsAnchor) {
       anchor.volume = 0.001;
       anchor.loop = true;
@@ -669,6 +666,9 @@ export default function YouTubeEmbed() {
         autoCachedTracksRef.current.add(curTrack.id);
         autoCacheTrack(curTrack);
       }
+      // Keep background audio session alive synchronously before advancing queue
+      syncAudioAnchor();
+      resumeAudioContextIfNeeded();
       // Delegate advancing queue and autoplay recommendations directly to playerStore
       advanceNextTrackSilent();
     };
