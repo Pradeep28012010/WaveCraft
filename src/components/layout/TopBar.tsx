@@ -924,9 +924,10 @@ export default function TopBar() {
                     useStudioStore.getState().setCommandPaletteOpen(true);
                   }}
                   title="Open Command Palette (Ctrl+K)"
-                  className="hidden md:inline-flex items-center px-2 py-0.5 rounded-md bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-[10px] font-mono font-bold text-white/55 hover:text-white transition cursor-pointer"
+                  className="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.07] hover:bg-white/[0.15] border border-white/[0.14] hover:border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] text-[10px] font-semibold tracking-wide text-white/65 hover:text-white transition-all cursor-pointer flex-shrink-0"
                 >
-                  ⌘K
+                  <span className="text-[11px] leading-none opacity-75">⌘</span>
+                  <span className="leading-none">K</span>
                 </button>
               )}
               <button
