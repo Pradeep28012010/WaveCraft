@@ -533,7 +533,7 @@ export default function Sidebar() {
         initial={false}
         animate={{ width: collapsed ? 80 : 256 }}
         transition={{ type: 'spring', stiffness: 330, damping: 32, mass: 0.85 }}
-        className="flex flex-col h-full liquid-glass bg-[#06060f]/85 backdrop-blur-3xl shadow-[4px_0_30px_rgba(0,0,0,0.5)] select-none z-30 flex-shrink-0 overflow-hidden will-change-[width]"
+        className="flex flex-col h-full liquid-glass !rounded-l-none bg-[#06060f]/85 backdrop-blur-3xl shadow-[4px_0_30px_rgba(0,0,0,0.5)] select-none z-30 flex-shrink-0 overflow-hidden will-change-[width]"
       >
         {/* Brand Header */}
         <div className="flex items-center h-18 px-2 flex-shrink-0 overflow-hidden">
