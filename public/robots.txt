@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://wavecraft-alpha.vercel.app/sitemap.xml
