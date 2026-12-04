@@ -620,11 +620,16 @@ function NowPlayingContent({ onClose }: { onClose: () => void }) {
                 {/* Exit Zen Mode Quick Pill */}
                 <button
                   type="button"
-                  onClick={() => {
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
                     triggerAndroidHaptic('light');
+                    setShowToolsMenu(false);
+                    setShowVisualizerPicker(false);
                     setZenMode(false);
                   }}
-                  className="flex-shrink-0 h-10 px-3.5 rounded-full bg-black/35 hover:bg-white/[0.14] border border-white/15 backdrop-blur-2xl text-white/85 hover:text-white flex items-center gap-1.5 text-xs font-semibold cursor-pointer active:scale-95 transition-all shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+                  className="relative z-30 flex-shrink-0 h-10 px-3.5 rounded-full bg-black/35 hover:bg-white/[0.14] border border-white/15 backdrop-blur-2xl text-white/85 hover:text-white flex items-center gap-1.5 text-xs font-semibold cursor-pointer active:scale-95 transition-all shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
                   title="Exit Zen Mode to standard player"
                 >
                   <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

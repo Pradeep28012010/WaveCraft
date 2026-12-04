@@ -120,7 +120,7 @@ export const NowPlayingToolsMenu = memo(function NowPlayingToolsMenu({
         <motion.div
           initial={{ opacity: 0, y: -6, scale: 0.92, filter: 'blur(12px)' }}
           animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-          exit={{ opacity: 0, y: -6, scale: 0.95, filter: 'blur(8px)' }}
+          exit={{ opacity: 0, y: -6, scale: 0.95, filter: 'blur(8px)', pointerEvents: 'none' }}
           transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
           className="absolute right-0 top-12 w-[min(19rem,calc(100vw-2rem))] max-h-[82vh] overflow-y-auto no-scrollbar rounded-[22px] border-0 glass-bloom-menu p-2 z-50 text-xs shadow-[0_24px_50px_rgba(0,0,0,0.7)] flex flex-col gap-1"
         >
