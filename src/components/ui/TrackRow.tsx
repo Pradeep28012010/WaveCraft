@@ -449,7 +449,7 @@ const TrackRow = memo(({
 
         {/* Primary Metadata: Title & Artist */}
         <div
-          className={`relative z-10 flex-1 min-w-0 flex flex-col pr-2 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`relative z-10 flex-[2] min-w-[130px] flex flex-col pr-2 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             activeVisual ? 'translate-x-0.5' : 'translate-x-0'
           }`}
         >
@@ -472,31 +472,31 @@ const TrackRow = memo(({
           <span className="text-xs text-white/55 truncate mt-0.5 font-medium">
             {track.artist || track.subtitle || 'Unknown Artist'}
             {track.album && track.album !== 'Single' && (
-              <span className="md:hidden text-white/40"> • {track.album}</span>
+              <span className="xl:hidden text-white/40"> • {track.album}</span>
             )}
           </span>
         </div>
 
-        {/* Dedicated Album Column on Desktop (Uses available horizontal space cleanly) */}
-        <div className="relative z-10 hidden md:flex items-center w-40 lg:w-56 xl:w-64 flex-shrink-0 pr-2">
-          <span className="text-xs text-white/45 truncate font-medium">
-            {track.album && track.album !== 'Single' ? track.album : '—'}
-          </span>
-        </div>
+        {/* Dedicated Album Column on Wide Desktop (shrinks gracefully, never crushes Title) */}
+        {track.album && track.album !== 'Single' && (
+          <div className="relative z-10 hidden xl:flex items-center flex-1 min-w-0 max-w-[190px] pr-2">
+            <span className="text-xs text-white/45 truncate font-medium">
+              {track.album}
+            </span>
+          </div>
+        )}
 
         {/* Right: Aligned Status Badge + Controls (Offline Pill, Like, Duration, More •••) */}
         <div className="relative z-10 flex items-center gap-2 sm:gap-3 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
-          {/* Aligned Offline Badge */}
-          <div className="hidden sm:flex items-center justify-end w-[74px] flex-shrink-0">
-            {trackIsOffline && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/25 whitespace-nowrap">
-                <svg className="w-2.5 h-2.5 text-emerald-300" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M13 2L4.5 13.5H11l-1 8.5L19.5 10.5H13l0-8.5z" />
-                </svg>
-                <span>Offline</span>
-              </span>
-            )}
-          </div>
+          {/* Offline Badge (only takes space when track is cached offline) */}
+          {trackIsOffline && (
+            <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/25 whitespace-nowrap flex-shrink-0">
+              <svg className="w-2.5 h-2.5 text-emerald-300" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M13 2L4.5 13.5H11l-1 8.5L19.5 10.5H13l0-8.5z" />
+              </svg>
+              <span>Offline</span>
+            </span>
+          )}
 
           {/* 1. Like Button with HeartBurst physics */}
           <div
