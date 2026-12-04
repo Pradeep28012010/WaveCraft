@@ -982,42 +982,73 @@ export default function TopBar() {
               <div
                 role="menu"
                 aria-label="Studio Tools"
-                className="absolute right-0 top-11 w-64 rounded-2xl bg-[#0e101c]/90 backdrop-blur-3xl backdrop-saturate-200 p-2 shadow-[0_24px_64px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.22)] z-50 border border-white/15 space-y-1"
+                className="absolute right-0 top-11 w-72 rounded-2xl bg-[#0b0d18]/92 backdrop-blur-3xl backdrop-saturate-200 p-2 shadow-[0_24px_64px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.22)] z-50 border border-white/15 space-y-1"
               >
-                <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
+                <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white/45">
                   Audio Studio & Modes
                 </div>
                 <button
                   type="button"
                   onClick={() => { setOpenTopMenu(null); setStudioModalOpen(true); }}
-                  className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold text-white/90 hover:bg-white/10 cursor-pointer"
+                  className="w-full flex items-center justify-between px-2 py-2 rounded-xl text-xs font-semibold text-white/90 hover:bg-white/[0.09] cursor-pointer transition-colors"
                 >
-                  <span className="flex items-center gap-2"><span>🎛️</span><span>Studio FX & EQ</span></span>
-                  <span className="text-[10px] text-white/55">{activeFxLabel}</span>
+                  <span className="flex items-center gap-2.5">
+                    <span className="w-7 h-7 rounded-xl bg-amber-500/15 ring-1 ring-amber-400/25 flex items-center justify-center text-amber-300">
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.1}>
+                        <path strokeLinecap="round" d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
+                      </svg>
+                    </span>
+                    <span>Studio FX & EQ</span>
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-white/[0.07] ring-1 ring-white/10 text-[10px] text-white/75">{activeFxLabel}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => { setOpenTopMenu(null); openStudioWithTab('atmosphere'); }}
-                  className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold text-white/90 hover:bg-white/10 cursor-pointer"
+                  className="w-full flex items-center justify-between px-2 py-2 rounded-xl text-xs font-semibold text-white/90 hover:bg-white/[0.09] cursor-pointer transition-colors"
                 >
-                  <span className="flex items-center gap-2"><span>🌧️</span><span>Atmosphere & Timers</span></span>
-                  <span className="text-[10px] text-white/55">{hasActiveAmbient || sleepActive || pomodoroActive ? 'Active' : 'Off'}</span>
+                  <span className="flex items-center gap-2.5">
+                    <span className="w-7 h-7 rounded-xl bg-cyan-500/15 ring-1 ring-cyan-400/25 flex items-center justify-center text-cyan-300">
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M20 16.2A4.5 4.5 0 0017.5 8h-1.8A7 7 0 104 14.9M8 19v2m4-3v3m4-2v2" />
+                      </svg>
+                    </span>
+                    <span>Atmosphere & Timers</span>
+                  </span>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${hasActiveAmbient || sleepActive || pomodoroActive ? 'bg-cyan-500/20 text-cyan-200 ring-1 ring-cyan-400/30' : 'bg-white/[0.06] text-white/50'}`}>
+                    {hasActiveAmbient || sleepActive || pomodoroActive ? 'Active' : 'Off'}
+                  </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => { setOpenTopMenu(null); setSmartDJOpen(true); }}
-                  className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold text-white/90 hover:bg-white/10 cursor-pointer"
+                  className="w-full flex items-center justify-between px-2 py-2 rounded-xl text-xs font-semibold text-white/90 hover:bg-white/[0.09] cursor-pointer transition-colors"
                 >
-                  <span className="flex items-center gap-2"><span>🎧</span><span>Smart DJ Console</span></span>
-                  <span className="text-[10px] text-rose-300/80">Automix</span>
+                  <span className="flex items-center gap-2.5">
+                    <span className="w-7 h-7 rounded-xl bg-rose-500/15 ring-1 ring-rose-400/25 flex items-center justify-center text-rose-300">
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M3 18v-6a9 9 0 0118 0v6" />
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z" />
+                      </svg>
+                    </span>
+                    <span>Smart DJ Console</span>
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-rose-500/15 ring-1 ring-rose-400/25 text-[10px] text-rose-200">Automix</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => { setOpenTopMenu(null); setNightstandOpen(true); }}
-                  className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold text-white/90 hover:bg-white/10 cursor-pointer"
+                  className="w-full flex items-center justify-between px-2 py-2 rounded-xl text-xs font-semibold text-white/90 hover:bg-white/[0.09] cursor-pointer transition-colors"
                 >
-                  <span className="flex items-center gap-2"><span>🌙</span><span>Nightstand Mode</span></span>
-                  <span className="text-[10px] text-purple-200/80">OLED</span>
+                  <span className="flex items-center gap-2.5">
+                    <span className="w-7 h-7 rounded-xl bg-purple-500/15 ring-1 ring-purple-400/25 flex items-center justify-center text-purple-300">
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+                      </svg>
+                    </span>
+                    <span>Nightstand Mode</span>
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-purple-500/15 ring-1 ring-purple-400/25 text-[10px] text-purple-200">OLED</span>
                 </button>
               </div>
             )}
@@ -1055,9 +1086,9 @@ export default function TopBar() {
               <div
                 role="menu"
                 aria-label="App and Status"
-                className="absolute right-0 top-11 w-64 rounded-2xl bg-[#0e101c]/90 backdrop-blur-3xl backdrop-saturate-200 p-2 shadow-[0_24px_64px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.22)] z-50 border border-white/15 space-y-1"
+                className="absolute right-0 top-11 w-72 rounded-2xl bg-[#0b0d18]/92 backdrop-blur-3xl backdrop-saturate-200 p-2 shadow-[0_24px_64px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.22)] z-50 border border-white/15 space-y-1"
               >
-                <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
+                <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white/45">
                   Connection & App
                 </div>
                 <button
@@ -1066,23 +1097,34 @@ export default function TopBar() {
                     triggerAndroidHaptic('medium');
                     toggleOfflineModeOnly();
                   }}
-                  className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold text-white/90 hover:bg-white/10 cursor-pointer"
+                  className="w-full flex items-center justify-between px-2 py-2 rounded-xl text-xs font-semibold text-white/90 hover:bg-white/[0.09] cursor-pointer transition-colors"
                 >
-                  <span className="flex items-center gap-2">
-                    <span className={`w-2 h-2 rounded-full ${offlineModeOnly ? 'bg-emerald-400' : 'bg-white/40'}`} />
+                  <span className="flex items-center gap-2.5">
+                    <span className={`w-7 h-7 rounded-xl flex items-center justify-center ring-1 ${offlineModeOnly ? 'bg-emerald-500/15 ring-emerald-400/30 text-emerald-300' : 'bg-white/[0.06] ring-white/12 text-white/60'}`}>
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M13 2L4.5 13.5H11l-1 8.5L19.5 10.5H13l0-8.5z" />
+                      </svg>
+                    </span>
                     <span>Offline Vault Mode</span>
                   </span>
-                  <span className={`text-[10px] font-bold ${offlineModeOnly ? 'text-emerald-300' : 'text-white/50'}`}>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${offlineModeOnly ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/30' : 'bg-white/[0.06] text-white/50'}`}>
                     {offlineModeOnly ? 'ON' : 'OFF'}
                   </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => { setOpenTopMenu(null); navigate('/jam'); }}
-                  className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold text-white/90 hover:bg-white/10 cursor-pointer"
+                  className="w-full flex items-center justify-between px-2 py-2 rounded-xl text-xs font-semibold text-white/90 hover:bg-white/[0.09] cursor-pointer transition-colors"
                 >
-                  <span className="flex items-center gap-2"><span>📡</span><span>Live Jam Room</span></span>
-                  <span className="text-[10px] text-emerald-300/85">{roomCode || 'Open'}</span>
+                  <span className="flex items-center gap-2.5">
+                    <span className="w-7 h-7 rounded-xl bg-emerald-500/15 ring-1 ring-emerald-400/25 flex items-center justify-center text-emerald-300">
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M8.5 16.5a5 5 0 017 0M5 13a10 10 0 0114 0M12 20h.01" />
+                      </svg>
+                    </span>
+                    <span>Live Jam Room</span>
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 ring-1 ring-emerald-400/25 text-[10px] text-emerald-200">{roomCode || 'Open'}</span>
                 </button>
                 {!isInstalled && (
                   <>
@@ -1090,18 +1132,33 @@ export default function TopBar() {
                     <button
                       type="button"
                       onClick={() => { setOpenTopMenu(null); navigate('/download'); }}
-                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold text-white/90 hover:bg-white/10 cursor-pointer"
+                      className="w-full flex items-center justify-between px-2 py-2 rounded-xl text-xs font-semibold text-white/90 hover:bg-white/[0.09] cursor-pointer transition-colors"
                     >
-                      <span className="flex items-center gap-2"><span>⬇️</span><span>Download Native App</span></span>
-                      <span className="text-[10px] text-emerald-300/80">.apk / .exe</span>
+                      <span className="flex items-center gap-2.5">
+                        <span className="w-7 h-7 rounded-xl bg-indigo-500/15 ring-1 ring-indigo-400/25 flex items-center justify-center text-indigo-300">
+                          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+                          </svg>
+                        </span>
+                        <span>Download Native App</span>
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-white/[0.06] ring-1 ring-white/10 text-[10px] text-emerald-300">.apk / .exe</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => { setOpenTopMenu(null); triggerInstall(); }}
-                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold text-white/90 hover:bg-white/10 cursor-pointer"
+                      className="w-full flex items-center justify-between px-2 py-2 rounded-xl text-xs font-semibold text-white/90 hover:bg-white/[0.09] cursor-pointer transition-colors"
                     >
-                      <span className="flex items-center gap-2"><span>💻</span><span>Install Web App (PWA)</span></span>
-                      <span className="text-[10px] text-white/50">Desktop</span>
+                      <span className="flex items-center gap-2.5">
+                        <span className="w-7 h-7 rounded-xl bg-white/[0.06] ring-1 ring-white/12 flex items-center justify-center text-white/80">
+                          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                            <rect x="2" y="3" width="20" height="14" rx="2" />
+                            <path strokeLinecap="round" d="M8 21h8M12 17v4" />
+                          </svg>
+                        </span>
+                        <span>Install Web App (PWA)</span>
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-white/[0.06] text-[10px] text-white/55">Desktop</span>
                     </button>
                   </>
                 )}

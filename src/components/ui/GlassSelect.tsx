@@ -195,10 +195,11 @@ export default function GlassSelect<T extends string | number = string>({
                   top: pos.openUpward ? undefined : pos.top,
                   bottom: pos.openUpward ? window.innerHeight - pos.top : undefined,
                   left: pos.left,
-                  width: pos.width,
+                  minWidth: pos.width,
+                  maxWidth: 'min(360px, calc(100vw - 24px))',
                   zIndex: 99999
                 }}
-                className={`rounded-2xl liquid-glass bg-[#0c0e1a]/95 backdrop-blur-3xl shadow-[0_24px_70px_rgba(0,0,0,0.95)] border-0 ring-1 ring-white/15 p-1.5 max-h-72 overflow-y-auto no-scrollbar space-y-0.5 ${menuClassName}`}
+                className={`rounded-2xl bg-[#0b0d18]/90 backdrop-blur-3xl backdrop-saturate-200 shadow-[0_24px_70px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.22)] border border-white/15 p-1.5 max-h-72 overflow-y-auto no-scrollbar space-y-0.5 ${menuClassName}`}
               >
                 {options.map((opt) => {
                   const active = String(opt.value) === String(value);
@@ -211,19 +212,19 @@ export default function GlassSelect<T extends string | number = string>({
                         onChange(opt.value);
                         setIsOpen(false);
                       }}
-                      className={`w-full flex items-center justify-between ${currentSize.item} transition-colors cursor-pointer select-none ${
+                      className={`w-full flex items-center justify-between gap-3 ${currentSize.item} transition-all cursor-pointer select-none ${
                         active
-                          ? 'bg-[var(--color-accent)] text-white font-bold shadow-md'
-                          : 'text-white/80 hover:text-white hover:bg-white/10'
+                          ? 'bg-white/[0.14] ring-1 ring-white/25 text-white font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_4px_14px_rgba(0,0,0,0.3)]'
+                          : 'text-white/80 hover:text-white hover:bg-white/[0.08]'
                       }`}
                     >
-                      <div className="flex items-center gap-2 truncate">
+                      <div className="flex items-center gap-2 min-w-0">
                         {opt.icon && <span className="flex-shrink-0 text-xs">{opt.icon}</span>}
-                        <span className="truncate">{opt.label}</span>
+                        <span className="whitespace-nowrap">{opt.label}</span>
                       </div>
                       {active && (
                         <svg
-                          className="w-3.5 h-3.5 flex-shrink-0 ml-1.5 text-white"
+                          className="w-3.5 h-3.5 flex-shrink-0 text-cyan-300"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="currentColor"

@@ -479,8 +479,8 @@ export default function PlaylistView() {
                   </button>
 
                   {showFolderDropdown && (
-                    <div className="absolute top-full left-0 mt-1.5 w-56 rounded-2xl glass-heavy liquid-glass border border-white/15 p-1.5 shadow-[0_24px_64px_rgba(0,0,0,0.92)] z-50 space-y-0.5">
-                      <div className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-white/40">
+                    <div className="absolute top-full left-0 mt-1.5 w-60 rounded-2xl bg-[#0b0d18]/92 backdrop-blur-3xl backdrop-saturate-200 border border-white/15 p-1.5 shadow-[0_24px_64px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.22)] z-50 space-y-0.5">
+                      <div className="px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-white/45">
                         Select Folder
                       </div>
                       <button
@@ -489,13 +489,16 @@ export default function PlaylistView() {
                           movePlaylistToFolder(playlist.id, undefined);
                           setShowFolderDropdown(false);
                         }}
-                        className={`w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
+                        className={`w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2.5 cursor-pointer transition-all ${
                           !playlist.folderId
-                            ? 'glass-button-primary text-white shadow-sm'
+                            ? 'bg-white/[0.14] ring-1 ring-white/25 text-white shadow-sm'
                             : 'text-white/75 hover:bg-white/[0.08] hover:text-white'
                         }`}
                       >
-                        <span>📁</span> <span>None (Unorganized)</span>
+                        <svg className="w-3.5 h-3.5 text-amber-300/90 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+                        </svg>
+                        <span>None (Unorganized)</span>
                       </button>
                       {folders.map((f) => (
                         <button
@@ -505,13 +508,13 @@ export default function PlaylistView() {
                             movePlaylistToFolder(playlist.id, f.id);
                             setShowFolderDropdown(false);
                           }}
-                          className={`w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
+                          className={`w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2.5 cursor-pointer transition-all ${
                             playlist.folderId === f.id
-                              ? 'glass-button-primary text-white shadow-sm'
+                              ? 'bg-white/[0.14] ring-1 ring-white/25 text-white shadow-sm'
                               : 'text-white/75 hover:bg-white/[0.08] hover:text-white'
                           }`}
                         >
-                          <span>{f.icon || '📁'}</span> <span className="truncate">{f.name}</span>
+                          <span className="flex-shrink-0">{f.icon || '📁'}</span> <span className="truncate">{f.name}</span>
                         </button>
                       ))}
                     </div>
@@ -777,7 +780,7 @@ export default function PlaylistView() {
                 animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
                 exit={{ opacity: 0, y: -4, scale: 0.96, filter: 'blur(8px)' }}
                 transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                className="absolute right-0 top-12 z-50 w-64 rounded-2xl glass-heavy liquid-glass border-0 p-1.5 shadow-[0_24px_64px_rgba(0,0,0,0.92)] space-y-0.5 text-xs"
+                className="absolute right-0 top-12 z-50 w-72 rounded-2xl bg-[#0b0d18]/92 backdrop-blur-3xl backdrop-saturate-200 border border-white/15 p-2 shadow-[0_24px_64px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.22)] space-y-0.5 text-xs"
                 onClick={() => setShowOptionsMenu(false)}
               >
                 {/* Live Sync Management in Menu (User playlists only) */}
@@ -788,12 +791,17 @@ export default function PlaylistView() {
                         type="button"
                         onClick={handleManualSync}
                         disabled={isSyncing}
-                        className="w-full text-left px-3 py-2 rounded-xl hover:bg-white/[0.08] text-emerald-300 flex items-center gap-2.5 cursor-pointer transition-colors"
+                        className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-white/[0.09] text-emerald-300 flex items-center gap-2.5 cursor-pointer transition-colors"
                       >
-                        <span className={isSyncing ? 'animate-spin' : ''}>↻</span>
+                        <span className="w-7 h-7 rounded-xl bg-emerald-500/15 ring-1 ring-emerald-400/25 flex items-center justify-center flex-shrink-0">
+                          <svg className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h5M20 20v-5h-5" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M20.49 9A9 9 0 005.64 5.64L4 9m16 6l-1.64 3.36A9 9 0 013.51 15" />
+                          </svg>
+                        </span>
                         <div className="min-w-0 flex-1">
                           <div className="font-bold">{isSyncing ? 'Syncing Now...' : 'Sync Live Now'}</div>
-                          <div className="text-[10px] text-emerald-400/60">Pull updates from source</div>
+                          <div className="text-[10px] text-emerald-300/65">Pull updates from source</div>
                         </div>
                       </button>
 
@@ -804,9 +812,13 @@ export default function PlaylistView() {
                             syncStrategy: playlist.syncStrategy === 'mirror' ? 'append' : 'mirror'
                           })
                         }
-                        className="w-full text-left px-3 py-2 rounded-xl hover:bg-white/[0.08] text-white/90 hover:text-white flex items-center gap-2.5 cursor-pointer transition-colors"
+                        className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-white/[0.09] text-white/90 hover:text-white flex items-center gap-2.5 cursor-pointer transition-colors"
                       >
-                        <span>🔄</span>
+                        <span className="w-7 h-7 rounded-xl bg-cyan-500/15 ring-1 ring-cyan-400/25 flex items-center justify-center text-cyan-300 flex-shrink-0">
+                          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.1}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3" />
+                          </svg>
+                        </span>
                         <div className="min-w-0 flex-1">
                           <div className="font-bold">
                             Mode: {playlist.syncStrategy === 'mirror' ? 'Exact Mirror' : 'Auto-Append'}
@@ -826,9 +838,11 @@ export default function PlaylistView() {
                             isLiveSync: !playlist.isLiveSync
                           })
                         }
-                        className="w-full text-left px-3 py-2 rounded-xl hover:bg-white/[0.08] text-white/90 hover:text-white flex items-center gap-2.5 cursor-pointer transition-colors"
+                        className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-white/[0.09] text-white/90 hover:text-white flex items-center gap-2.5 cursor-pointer transition-colors"
                       >
-                        <span>{playlist.isLiveSync ? '🟢' : '⚪'}</span>
+                        <span className={`w-7 h-7 rounded-xl ring-1 flex items-center justify-center flex-shrink-0 ${playlist.isLiveSync ? 'bg-emerald-500/15 ring-emerald-400/25' : 'bg-white/[0.06] ring-white/12'}`}>
+                          <span className={`w-2 h-2 rounded-full ${playlist.isLiveSync ? 'bg-emerald-400 animate-pulse' : 'bg-white/40'}`} />
+                        </span>
                         <div className="min-w-0 flex-1">
                           <div className="font-bold">
                             Auto-Sync: {playlist.isLiveSync ? 'Enabled' : 'Paused'}
@@ -837,22 +851,26 @@ export default function PlaylistView() {
                         </div>
                       </button>
 
-                      <div className="h-[1px] bg-white/[0.08] my-1" />
+                      <div className="h-[1px] bg-white/10 my-1" />
                     </>
                   ) : (
                     <>
                       <button
                         type="button"
                         onClick={() => setShowAttachSource(true)}
-                        className="w-full text-left px-3 py-2 rounded-xl hover:bg-white/[0.08] text-emerald-300 flex items-center gap-2.5 cursor-pointer transition-colors"
+                        className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-white/[0.09] text-emerald-300 flex items-center gap-2.5 cursor-pointer transition-colors"
                       >
-                        <span>🔗</span>
+                        <span className="w-7 h-7 rounded-xl bg-emerald-500/15 ring-1 ring-emerald-400/25 flex items-center justify-center flex-shrink-0">
+                          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.1}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" />
+                          </svg>
+                        </span>
                         <div className="min-w-0 flex-1">
                           <div className="font-bold">Connect Live Sync URL</div>
-                          <div className="text-[10px] text-emerald-400/60">Link Spotify or YouTube playlist</div>
+                          <div className="text-[10px] text-emerald-300/65">Link Spotify or YouTube playlist</div>
                         </div>
                       </button>
-                      <div className="h-[1px] bg-white/[0.08] my-1" />
+                      <div className="h-[1px] bg-white/10 my-1" />
                     </>
                   )
                 )}
@@ -861,9 +879,14 @@ export default function PlaylistView() {
                   <button
                     type="button"
                     onClick={() => setIsEditModalOpen(true)}
-                    className="w-full text-left px-3 py-2 rounded-xl hover:bg-white/[0.08] text-white/90 hover:text-white flex items-center gap-2.5 cursor-pointer transition-colors"
+                    className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-white/[0.09] text-white/90 hover:text-white flex items-center gap-2.5 cursor-pointer transition-colors"
                   >
-                    <span className="text-base flex-shrink-0">✏️</span>
+                    <span className="w-7 h-7 rounded-xl bg-white/[0.06] ring-1 ring-white/12 flex items-center justify-center text-white/80 flex-shrink-0">
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                      </svg>
+                    </span>
                     <div className="min-w-0 flex-1">
                       <div className="font-bold">Edit Details</div>
                       <div className="text-[10px] text-white/50">Change title & description</div>
@@ -874,9 +897,13 @@ export default function PlaylistView() {
                 <button
                   type="button"
                   onClick={() => exportToM3U8(playlist)}
-                  className="w-full text-left px-3 py-2 rounded-xl hover:bg-white/[0.08] text-white/90 hover:text-white flex items-center gap-2.5 cursor-pointer transition-colors"
+                  className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-white/[0.09] text-white/90 hover:text-white flex items-center gap-2.5 cursor-pointer transition-colors"
                 >
-                  <span className="text-base flex-shrink-0">🎵</span>
+                  <span className="w-7 h-7 rounded-xl bg-indigo-500/15 ring-1 ring-indigo-400/25 flex items-center justify-center text-indigo-300 flex-shrink-0">
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 18V5l12-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zm12-2a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  </span>
                   <div className="min-w-0 flex-1">
                     <div className="font-bold">M3U8 Playlist (.m3u8)</div>
                     <div className="text-[10px] text-white/50">For Apple, VLC & players</div>
@@ -886,9 +913,13 @@ export default function PlaylistView() {
                 <button
                   type="button"
                   onClick={() => exportToJSON(playlist)}
-                  className="w-full text-left px-3 py-2 rounded-xl hover:bg-white/[0.08] text-white/90 hover:text-white flex items-center gap-2.5 cursor-pointer transition-colors"
+                  className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-white/[0.09] text-white/90 hover:text-white flex items-center gap-2.5 cursor-pointer transition-colors"
                 >
-                  <span className="text-base flex-shrink-0">📦</span>
+                  <span className="w-7 h-7 rounded-xl bg-purple-500/15 ring-1 ring-purple-400/25 flex items-center justify-center text-purple-300 flex-shrink-0">
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M21 8v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8m18 0l-2-4H5L3 8m18 0H3m9 4v5m0 0l-2.5-2.5M12 17l2.5-2.5" />
+                    </svg>
+                  </span>
                   <div className="min-w-0 flex-1">
                     <div className="font-bold">WaveCraft JSON (.json)</div>
                     <div className="text-[10px] text-white/50">Full backup with metadata</div>
@@ -898,9 +929,14 @@ export default function PlaylistView() {
                 <button
                   type="button"
                   onClick={handleCopyTrackList}
-                  className="w-full text-left px-3 py-2 rounded-xl hover:bg-white/[0.08] text-white/90 hover:text-white flex items-center gap-2.5 cursor-pointer transition-colors"
+                  className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-white/[0.09] text-white/90 hover:text-white flex items-center gap-2.5 cursor-pointer transition-colors"
                 >
-                  <span className="text-base flex-shrink-0">📋</span>
+                  <span className="w-7 h-7 rounded-xl bg-white/[0.06] ring-1 ring-white/12 flex items-center justify-center text-white/80 flex-shrink-0">
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                      <rect x="9" y="9" width="13" height="13" rx="2" />
+                      <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+                    </svg>
+                  </span>
                   <div className="min-w-0 flex-1">
                     <div className="font-bold">
                       {copyFeedback ? 'Copied to Clipboard!' : 'Copy Track List'}
@@ -911,17 +947,22 @@ export default function PlaylistView() {
 
                 {!isSmartId && (
                   <>
-                    <div className="h-[1px] bg-white/[0.08] my-1" />
+                    <div className="h-[1px] bg-white/10 my-1" />
 
                     <button
                       type="button"
                       onClick={handleDelete}
-                      className="w-full text-left px-3 py-2 rounded-xl hover:bg-red-500/20 text-red-400 flex items-center gap-2.5 cursor-pointer transition-colors"
+                      className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-rose-500/20 text-rose-300 flex items-center gap-2.5 cursor-pointer transition-colors"
                     >
-                      <span className="text-base flex-shrink-0">🗑️</span>
+                      <span className="w-7 h-7 rounded-xl bg-rose-500/15 ring-1 ring-rose-400/25 flex items-center justify-center text-rose-300 flex-shrink-0">
+                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                          <polyline points="3 6 5 6 21 6" />
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
+                        </svg>
+                      </span>
                       <div className="min-w-0 flex-1">
                         <div className="font-bold">Delete Playlist</div>
-                        <div className="text-[10px] text-red-400/60">Remove from library</div>
+                        <div className="text-[10px] text-rose-300/65">Remove from library</div>
                       </div>
                     </button>
                   </>
