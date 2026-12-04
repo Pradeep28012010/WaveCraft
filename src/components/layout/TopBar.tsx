@@ -84,7 +84,18 @@ export default function TopBar() {
   const isFocusedRef = useRef<boolean>(false);
 
   const [isListeningVoice, setIsListeningVoice] = useState(false);
+  const [voiceFeedback, setVoiceFeedback] = useState<string | null>(null);
+  const voiceFeedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const recognitionRef = useRef<{ stop: () => void; abort: () => void } | null>(null);
+
+  const showVoiceFeedback = (msg: string) => {
+    setVoiceFeedback(msg);
+    if (voiceFeedbackTimerRef.current) clearTimeout(voiceFeedbackTimerRef.current);
+    voiceFeedbackTimerRef.current = setTimeout(() => {
+      setVoiceFeedback(null);
+      voiceFeedbackTimerRef.current = null;
+    }, 3600);
+  };
 
   const desktopSearchRef = useRef<HTMLDivElement>(null);
   const mobileSearchRef = useRef<HTMLDivElement>(null);
@@ -285,6 +296,7 @@ export default function TopBar() {
     window.__wavecraft_voice_error = (errorMsg: string) => {
       console.warn('Voice recognition:', errorMsg);
       setIsListeningVoice(false);
+      if (errorMsg) showVoiceFeedback(errorMsg);
     };
 
     window.__wavecraft_voice_end = () => {
@@ -299,8 +311,9 @@ export default function TopBar() {
     };
   }, [navigate]);
 
-  const toggleVoiceSearch = async () => {
+  const toggleVoiceSearch = () => {
     triggerAndroidHaptic('medium');
+    setVoiceFeedback(null);
 
     if (isListeningVoice) {
       if (window.AndroidAudioBridge?.stopVoiceSearch) {
@@ -323,31 +336,20 @@ export default function TopBar() {
       } catch (err) {
         console.warn('Native voice search start failed:', err);
         setIsListeningVoice(false);
+        showVoiceFeedback('Could not start Android voice search.');
       }
       return;
     }
 
-    // 2. Mobile Browser / Web / PWA / Electron:
-    // Explicitly request microphone permission via getUserMedia so browser permission modal triggers on Android & iOS
-    if (typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia) {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        // Release audio stream tracks immediately so SpeechRecognition can bind to the microphone
-        stream.getTracks().forEach((track) => track.stop());
-      } catch (err) {
-        console.warn('Microphone permission denied or unavailable:', err);
-        setIsListeningVoice(false);
-        return;
-      }
-    }
-
+    // 2. Web / PWA / Electron: Start SpeechRecognition SYNCHRONOUSLY inside the click handler
+    // so the browser preserves the user-gesture token (awaiting getUserMedia before rec.start() breaks it).
     type SpeechRecConstructor = new () => {
       lang: string;
       interimResults: boolean;
       maxAlternatives: number;
       onstart: (() => void) | null;
       onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-      onerror: (() => void) | null;
+      onerror: ((event: { error?: string }) => void) | null;
       onend: (() => void) | null;
       start: () => void;
       stop: () => void;
@@ -360,14 +362,18 @@ export default function TopBar() {
     };
     const SpeechRec = windowWithSpeech.SpeechRecognition || windowWithSpeech.webkitSpeechRecognition;
     if (!SpeechRec) {
+      showVoiceFeedback('Voice search is not supported in this browser. Try Chrome or Edge.');
       navigate('/search');
       return;
     }
 
     try {
+      try {
+        recognitionRef.current?.abort();
+      } catch {}
       const rec = new SpeechRec();
       recognitionRef.current = rec;
-      rec.lang = 'en-US';
+      rec.lang = (typeof navigator !== 'undefined' && navigator.language) || 'en-US';
       rec.interimResults = true;
       rec.maxAlternatives = 1;
 
@@ -384,11 +390,25 @@ export default function TopBar() {
           navigate(`/search?q=${encodeURIComponent(cleaned)}`);
         }
       };
-      rec.onerror = () => setIsListeningVoice(false);
+      rec.onerror = (ev) => {
+        setIsListeningVoice(false);
+        const code = ev?.error || '';
+        if (code === 'not-allowed' || code === 'service-not-allowed') {
+          showVoiceFeedback('Microphone access blocked — allow mic permission in browser settings.');
+        } else if (code === 'audio-capture') {
+          showVoiceFeedback('No microphone detected on this device.');
+        } else if (code === 'network') {
+          showVoiceFeedback('Browser voice service unavailable here (Edge InPrivate or offline).');
+        } else if (code === 'no-speech') {
+          showVoiceFeedback('No speech detected — tap the mic and speak clearly.');
+        }
+      };
       rec.onend = () => setIsListeningVoice(false);
+      setIsListeningVoice(true);
       rec.start();
     } catch {
       setIsListeningVoice(false);
+      showVoiceFeedback('Unable to start voice recognition.');
     }
   };
 
@@ -800,6 +820,12 @@ export default function TopBar() {
           )}
         </div>
       </header>
+      {voiceFeedback && (
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-[9999] px-4 py-2 rounded-full bg-[#0b0d18]/92 backdrop-blur-2xl border border-white/15 text-xs font-semibold text-white shadow-[0_16px_40px_rgba(0,0,0,0.75)] flex items-center gap-2 max-w-[92vw]">
+          <span className="w-2 h-2 rounded-full bg-amber-400 flex-shrink-0" />
+          <span className="truncate">{voiceFeedback}</span>
+        </div>
+      )}
       {suggestionsPortal}
       </>
     );
@@ -1167,6 +1193,12 @@ export default function TopBar() {
           </div>
         </div>
       </header>
+      {voiceFeedback && (
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-[9999] px-4 py-2 rounded-full bg-[#0b0d18]/92 backdrop-blur-2xl border border-white/15 text-xs font-semibold text-white shadow-[0_16px_40px_rgba(0,0,0,0.75)] flex items-center gap-2 max-w-[92vw]">
+          <span className="w-2 h-2 rounded-full bg-amber-400 flex-shrink-0" />
+          <span className="truncate">{voiceFeedback}</span>
+        </div>
+      )}
       {suggestionsPortal}
 
       {/* Fallback PWA Install Instructions Modal — only for browser contexts */}
