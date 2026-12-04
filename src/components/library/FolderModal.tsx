@@ -158,21 +158,21 @@ export default function FolderModal({ isOpen, onClose, editFolder }: FolderModal
         </div>
 
         {/* Sculpted Icon & Aura Matrix */}
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <div className="sm:col-span-7 p-3.5 rounded-2xl bg-white/[0.03] ring-1 ring-white/10">
+        <div className="space-y-3">
+          <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10">
             <label className="block text-[10px] font-bold text-white/50 mb-2.5 uppercase tracking-widest">
               Glyph
             </label>
-            <div className="grid grid-cols-6 gap-1.5">
+            <div className="grid grid-cols-6 sm:grid-cols-9 gap-2">
               {PRESET_ICONS.map((emoji) => (
                 <button
                   key={emoji}
                   type="button"
                   onClick={() => setIcon(emoji)}
-                  className={`h-9 rounded-xl flex items-center justify-center text-base transition-all cursor-pointer ${
+                  className={`aspect-square w-full rounded-xl flex items-center justify-center text-base transition-all cursor-pointer ${
                     icon === emoji
                       ? 'ring-2 ring-white scale-105 bg-white/20 shadow-md'
-                      : 'bg-white/[0.03] hover:bg-white/[0.1] hover:scale-105'
+                      : 'bg-white/[0.04] hover:bg-white/[0.1] hover:scale-105'
                   }`}
                 >
                   {emoji}
@@ -181,23 +181,23 @@ export default function FolderModal({ isOpen, onClose, editFolder }: FolderModal
             </div>
           </div>
 
-          <div className="sm:col-span-5 p-3.5 rounded-2xl bg-white/[0.03] ring-1 ring-white/10 flex flex-col justify-between">
+          <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10">
             <label className="block text-[10px] font-bold text-white/50 mb-2.5 uppercase tracking-widest">
               Aura Tint
             </label>
-            <div className="grid grid-cols-5 gap-2.5 my-auto">
+            <div className="grid grid-cols-5 sm:grid-cols-10 gap-2.5 place-items-center">
               {PRESET_COLORS.map((c) => (
                 <button
                   key={c.hex}
                   type="button"
                   title={c.name}
                   onClick={() => setColor(c.hex)}
-                  className={`w-7 h-7 rounded-full transition-all cursor-pointer mx-auto ${
-                    color === c.hex ? 'ring-2 ring-white scale-115' : 'hover:scale-110 opacity-75 hover:opacity-100'
+                  className={`w-7 h-7 rounded-full transition-all cursor-pointer ${
+                    color === c.hex ? 'ring-2 ring-white scale-110' : 'hover:scale-110 opacity-80 hover:opacity-100'
                   }`}
                   style={{
                     backgroundColor: c.hex,
-                    boxShadow: color === c.hex ? `0 0 18px ${c.hex}` : undefined
+                    boxShadow: color === c.hex ? `0 0 14px ${c.hex}` : undefined
                   }}
                 />
               ))}
