@@ -397,19 +397,26 @@ export default function CreatePlaylist({ isOpen, onClose, editPlaylist }: Create
         </div>
 
         {/* ── Footer Actions ── */}
-        <div className="sticky bottom-0 z-10 bg-[#0d0e18]/90 backdrop-blur-2xl py-3 -mx-2 px-2 mt-1 border-t border-white/[0.08] flex items-center justify-end gap-2.5">
+        <div className="pt-3.5 mt-2 border-t border-white/10 flex items-center justify-end gap-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] ring-1 ring-white/10 text-xs font-semibold text-white/75 hover:text-white transition-all cursor-pointer active:scale-95"
+            className="px-4 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-semibold text-white/80 hover:text-white transition-all cursor-pointer active:scale-95"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="px-5 py-2.5 rounded-xl glass-button-primary text-xs font-bold text-white transition-all shadow-lg active:scale-95 cursor-pointer"
+            className="px-5 py-2 rounded-full glass-button-primary border border-white/25 text-xs font-bold text-white inline-flex items-center gap-1.5 transition-all shadow-[0_8px_24px_rgba(250,45,72,0.3)] hover:scale-[1.02] active:scale-95 cursor-pointer"
           >
-            {editPlaylist ? 'Save Changes' : 'Create Playlist'}
+            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4}>
+              {editPlaylist ? (
+                <polyline strokeLinecap="round" strokeLinejoin="round" points="20 6 9 17 4 12" />
+              ) : (
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14M5 12h14" />
+              )}
+            </svg>
+            <span>{editPlaylist ? 'Save Changes' : 'Create Playlist'}</span>
           </button>
         </div>
       </form>
