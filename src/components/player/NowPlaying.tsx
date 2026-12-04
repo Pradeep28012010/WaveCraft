@@ -555,14 +555,14 @@ function NowPlayingContent({ onClose }: { onClose: () => void }) {
             <div className="relative z-10 flex-1 flex flex-col justify-between p-4 sm:p-8">
               {/* Top Compact Floating Capsule & Popover Grid */}
               <div ref={visualizerPickerRef} className="relative w-full flex items-center justify-between gap-2 mt-1 select-none">
-                <div className="hidden sm:block w-[92px] flex-shrink-0" aria-hidden="true" />
+                <div className="hidden sm:block w-[104px] flex-shrink-0" aria-hidden="true" />
                 <div className="flex-1 min-w-0 flex justify-center">
-                  <div className="flex items-center gap-1 p-1 rounded-full liquid-glass border-0 shadow-2xl backdrop-blur-2xl max-w-full">
+                  <div className="flex items-center gap-1 p-1 rounded-full bg-black/35 border border-white/15 shadow-[0_16px_44px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.2)] backdrop-blur-2xl max-w-full">
                     {/* Previous Visualizer */}
                     <button
                       type="button"
                       onClick={() => cycleVisualizer(-1)}
-                      className="w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+                      className="w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
                       title="Previous visualizer style"
                     >
                       <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -578,15 +578,17 @@ function NowPlayingContent({ onClose }: { onClose: () => void }) {
                         triggerAndroidHaptic('light');
                         setShowVisualizerPicker((prev) => !prev);
                       }}
-                      className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full glass-button-primary pointer-events-auto text-xs font-bold text-white shadow-[0_4px_16px_rgba(250,45,72,0.35)] cursor-pointer select-none hover:brightness-110 active:scale-[0.96] transition-all relative z-20 min-w-0"
+                      className="flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white/[0.12] hover:bg-white/[0.18] ring-1 ring-white/25 pointer-events-auto text-xs font-bold text-white shadow-sm cursor-pointer select-none active:scale-[0.96] transition-all relative z-20 min-w-0"
                       title="Change visualizer style"
                     >
-                      <span className="text-xs flex-shrink-0">✨</span>
-                      <span className="drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)] truncate">
+                      <svg className="w-3.5 h-3.5 text-cyan-300 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M3 12h3l2-6 4 12 3-8 2 2h4" />
+                      </svg>
+                      <span className="truncate">
                         {VISUALIZER_MODES.find((m) => m.id === visualizerStyle)?.label || 'Visualizer'}
                       </span>
-                      <span className="text-[10px] text-white/60 font-semibold tabular-nums flex-shrink-0">
-                        ({Math.max(1, VISUALIZER_MODES.findIndex((m) => m.id === visualizerStyle) + 1)}/{VISUALIZER_MODES.length})
+                      <span className="text-[10px] text-white/60 font-mono tabular-nums flex-shrink-0">
+                        {Math.max(1, VISUALIZER_MODES.findIndex((m) => m.id === visualizerStyle) + 1)}/{VISUALIZER_MODES.length}
                       </span>
                       <svg
                         className={`w-3.5 h-3.5 flex-shrink-0 text-white/70 transition-transform duration-200 ${
@@ -605,7 +607,7 @@ function NowPlayingContent({ onClose }: { onClose: () => void }) {
                     <button
                       type="button"
                       onClick={() => cycleVisualizer(1)}
-                      className="w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+                      className="w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
                       title="Next visualizer style"
                     >
                       <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -622,7 +624,7 @@ function NowPlayingContent({ onClose }: { onClose: () => void }) {
                     triggerAndroidHaptic('light');
                     setZenMode(false);
                   }}
-                  className="flex-shrink-0 h-10 px-3 sm:px-3.5 rounded-full liquid-glass border-0 text-white/75 hover:text-white hover:bg-white/10 flex items-center gap-1.5 text-xs font-semibold cursor-pointer active:scale-95 transition-all shadow-lg"
+                  className="flex-shrink-0 h-10 px-3.5 rounded-full bg-black/35 hover:bg-white/[0.14] border border-white/15 backdrop-blur-2xl text-white/85 hover:text-white flex items-center gap-1.5 text-xs font-semibold cursor-pointer active:scale-95 transition-all shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
                   title="Exit Zen Mode to standard player"
                 >
                   <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -631,7 +633,7 @@ function NowPlayingContent({ onClose }: { onClose: () => void }) {
                   <span className="hidden sm:inline">Exit Zen</span>
                 </button>
 
-                {/* Frosted Glass Dropdown Grid of all 14 Visualizer Styles */}
+                {/* Frosted Glass Dropdown Grid of all Visualizer Styles */}
                 <AnimatePresence>
                   {showVisualizerPicker && (
                     <motion.div
@@ -639,18 +641,22 @@ function NowPlayingContent({ onClose }: { onClose: () => void }) {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -8, scale: 0.94 }}
                       transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                      className="absolute top-12 left-1/2 -translate-x-1/2 z-50 w-[90vw] max-w-lg p-3 rounded-2xl liquid-glass border-0 shadow-[0_24px_60px_rgba(0,0,0,0.85)] backdrop-blur-3xl max-h-[65vh] overflow-y-auto no-scrollbar flex flex-col gap-2"
+                      className="absolute top-12 left-1/2 -translate-x-1/2 z-50 w-[90vw] max-w-lg p-3 rounded-2xl bg-[#0b0d18]/92 backdrop-blur-3xl backdrop-saturate-200 border border-white/15 shadow-[0_24px_64px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.22)] max-h-[65vh] overflow-y-auto no-scrollbar flex flex-col gap-2"
                     >
-                      <div className="flex items-center justify-between px-2 pb-1 border-b border-white/10">
-                        <span className="text-[11px] font-bold text-white/80 tracking-widest uppercase">
+                      <div className="flex items-center justify-between px-2 pb-1.5 border-b border-white/10">
+                        <span className="text-[11px] font-bold text-white/80 tracking-[0.16em] uppercase">
                           Visualizer Engine ({VISUALIZER_MODES.length})
                         </span>
                         <button
                           type="button"
                           onClick={() => setShowVisualizerPicker(false)}
-                          className="w-6 h-6 rounded-full flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 text-xs transition-colors"
+                          className="w-6 h-6 rounded-full bg-white/[0.06] hover:bg-white/[0.14] flex items-center justify-center text-white/70 hover:text-white transition-colors cursor-pointer"
+                          aria-label="Close visualizer picker"
                         >
-                          ✕
+                          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}>
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                          </svg>
                         </button>
                       </div>
 
@@ -668,16 +674,16 @@ function NowPlayingContent({ onClose }: { onClose: () => void }) {
                               }}
                               className={`p-2.5 rounded-xl text-xs font-bold text-left transition-all cursor-pointer flex flex-col gap-1 ${
                                 isSel
-                                  ? 'glass-button-primary text-white shadow-[0_0_15px_rgba(250,45,72,0.4)]'
-                                  : 'glass-button text-white/70 hover:text-white hover:bg-white/10'
+                                  ? 'bg-white/[0.14] ring-1 ring-white/30 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
+                                  : 'bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-white/75 hover:text-white'
                               }`}
                             >
                               <div className="flex items-center justify-between">
-                                <span className="text-[10px] text-white/40 font-mono">
+                                <span className="text-[10px] text-white/45 font-mono">
                                   {idx + 1 < 10 ? `0${idx + 1}` : idx + 1}
                                 </span>
                                 {isSel && (
-                                  <span className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_6px_#fff]" />
+                                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_#67e8f9]" />
                                 )}
                               </div>
                               <span className="truncate">{m.label}</span>
@@ -691,13 +697,13 @@ function NowPlayingContent({ onClose }: { onClose: () => void }) {
               </div>
 
               {/* Bottom Upgraded Floating Liquid Glass Music Card */}
-              <div className="w-full max-w-xl mx-auto rounded-3xl liquid-glass border-0 p-4 sm:p-5 shadow-2xl backdrop-blur-2xl">
+              <div className="relative overflow-hidden w-full max-w-xl mx-auto rounded-3xl bg-black/40 backdrop-blur-3xl backdrop-saturate-200 border border-white/15 p-4 sm:p-5 shadow-[0_24px_64px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.22)]">
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3.5 min-w-0">
                     <img
                       src={artSrc}
                       alt={currentTrack.title}
-                      className={`w-12 h-12 rounded-full object-cover border-0 shadow-lg will-change-transform ${
+                      className={`w-12 h-12 rounded-full object-cover ring-1 ring-white/25 shadow-lg will-change-transform ${
                         isPlaying ? 'animate-spin' : ''
                       }`}
                       style={{ animationDuration: '8s' }}
@@ -762,7 +768,7 @@ function NowPlayingContent({ onClose }: { onClose: () => void }) {
                         onClick={togglePlay}
                         aria-label={isPlaying ? 'Pause' : 'Play'}
                         title={isPlaying ? 'Pause' : 'Play'}
-                        className="w-11 h-11 p-0 rounded-full glass-button-primary text-white flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+                        className="w-11 h-11 p-0 rounded-full bg-white text-black flex items-center justify-center shadow-[0_6px_20px_rgba(255,255,255,0.25)] hover:scale-105 active:scale-95 transition-transform cursor-pointer"
                       >
                         {isPlaying ? (
                           <svg className="w-5 h-5 block" viewBox="0 0 24 24" fill="currentColor">
