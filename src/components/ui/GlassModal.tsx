@@ -78,7 +78,7 @@ const GlassModal = ({ isOpen, onClose, title, children, size = 'md' }: GlassModa
                 </button>
               </div>
             )}
-            <div className="overflow-y-auto no-scrollbar px-2 py-1 -mx-2 -my-1">{children}</div>
+            <div className="overflow-y-auto no-scrollbar px-5 py-4 -mx-5 -my-4">{children}</div>
           </motion.div>
         </motion.div>
       )}

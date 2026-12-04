@@ -397,7 +397,7 @@ export default function CreatePlaylist({ isOpen, onClose, editPlaylist }: Create
         </div>
 
         {/* ── Footer Actions ── */}
-        <div className="pt-3.5 mt-2 border-t border-white/10 flex items-center justify-end gap-2.5">
+        <div className="pt-3.5 pb-1 mt-2 border-t border-white/10 flex items-center justify-end gap-2.5">
           <button
             type="button"
             onClick={onClose}
@@ -407,7 +407,7 @@ export default function CreatePlaylist({ isOpen, onClose, editPlaylist }: Create
           </button>
           <button
             type="submit"
-            className="px-5 py-2 rounded-full glass-button-primary border border-white/25 text-xs font-bold text-white inline-flex items-center gap-1.5 transition-all shadow-[0_8px_24px_rgba(250,45,72,0.3)] hover:scale-[1.02] active:scale-95 cursor-pointer"
+            className="px-5 py-2 rounded-full glass-button-primary border border-white/25 text-xs font-bold text-white inline-flex items-center gap-1.5 transition-all shadow-[0_4px_12px_rgba(250,45,72,0.28)] hover:scale-[1.02] active:scale-95 cursor-pointer"
           >
             <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4}>
               {editPlaylist ? (
