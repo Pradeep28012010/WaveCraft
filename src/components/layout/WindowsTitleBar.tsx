@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { usePlayerStore } from '../../stores/playerStore';
 import { useDevicePreset } from '../../hooks/useDevicePreset';
+import { WaveCraftLogo } from '../ui/WaveCraftLogo';
 
 
 export default function WindowsTitleBar() {
@@ -70,17 +71,8 @@ export default function WindowsTitleBar() {
     <header className="relative z-50 h-9 w-full bg-[#06060b]/90 backdrop-blur-xl flex items-center justify-between select-none app-region-drag flex-shrink-0">
       {/* Left: Branding & Windows Edition Pill */}
       <div className="flex items-center gap-2.5 px-3">
-        {/* Flame / Purple Wave Logo Icon */}
-        <div className="w-5 h-5 rounded-md bg-gradient-to-tr from-[var(--color-accent)] to-purple-600 flex items-center justify-center p-0.5 shadow-sm shadow-[var(--color-accent)]/30 flex-shrink-0">
-          <svg viewBox="0 0 100 100" className="w-3.5 h-3.5" fill="none">
-            <path
-              d="M28 36v28M40 26v48M52 18v64M64 26v48M76 36v28"
-              stroke="white"
-              strokeWidth="9"
-              strokeLinecap="round"
-            />
-          </svg>
-        </div>
+        {/* Liquid Glass WaveCraft Emblem */}
+        <WaveCraftLogo className="w-5 h-5 flex-shrink-0" />
 
         <div className="flex items-center gap-1.5">
           <span className="text-xs font-black tracking-tight text-white/90">

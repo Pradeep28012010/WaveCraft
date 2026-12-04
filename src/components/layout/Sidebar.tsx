@@ -11,6 +11,7 @@ import { usePWAInstall } from '../../hooks/usePWAInstall';
 import { preloadRoute } from '../../utils/routePreloader';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { useOverlayEscape } from '../ui/dialogStack';
+import { WaveCraftLogo } from '../ui/WaveCraftLogo';
 import type { Playlist } from '../../types';
 
 const CreatePlaylist = lazyWithRetry(() => import('../library/CreatePlaylist'));
@@ -336,11 +337,7 @@ export default function Sidebar() {
               {/* Header */}
               <div className="flex items-center justify-between px-5 h-16 border-0 flex-shrink-0">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[var(--color-accent)] via-rose-500 to-purple-600 flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/30">
-                    <svg className="w-5.5 h-5.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-                      <path d="M12 3v18M17 6v12M21 10v4M7 6v12M3 10v4" />
-                    </svg>
-                  </div>
+                  <WaveCraftLogo className="w-10 h-10 drop-shadow-[0_6px_16px_rgba(34,211,238,0.25)]" />
                   <div className="flex flex-col">
                     <div className="flex items-center gap-1.5">
                       <span className="text-base font-black tracking-tight text-white leading-none">
@@ -548,11 +545,7 @@ export default function Sidebar() {
               title={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
             >
               <div className="relative group">
-                <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[var(--color-accent)] via-rose-500 to-purple-600 flex items-center justify-center shadow-lg shadow-[var(--color-accent)]/25 flex-shrink-0 transition-transform group-hover:scale-105 active:scale-95">
-                  <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-                    <path d="M12 3v18M17 6v12M21 10v4M7 6v12M3 10v4" />
-                  </svg>
-                </div>
+                <WaveCraftLogo className="w-9 h-9 drop-shadow-[0_6px_16px_rgba(34,211,238,0.22)] flex-shrink-0 transition-transform group-hover:scale-105 active:scale-95" />
                 {collapsed && isPlaying && (
                   <span className="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-[var(--color-accent)] border-2 border-black animate-pulse" />
                 )}
