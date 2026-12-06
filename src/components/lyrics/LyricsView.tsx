@@ -581,19 +581,21 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
   return (
     <div className="relative w-full h-full flex flex-col liquid-glass rounded-3xl overflow-hidden border-0 shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
       {/* Clean Lyrics Header */}
-      <div className="h-12 sm:h-14 px-4 sm:px-5 flex items-center justify-between gap-3 flex-shrink-0 z-20">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <div className="min-h-12 sm:min-h-14 py-2 px-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-2 flex-shrink-0 z-20">
+        <div className="flex items-center gap-2 min-w-0">
           {headerTitle ? (
-            <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-[var(--color-accent)] flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse" />
-              <span>{headerTitle}</span>
+            <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-[var(--color-accent)] flex items-center gap-1.5 whitespace-nowrap">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse flex-shrink-0" />
+              <span className="truncate">{headerTitle}</span>
             </span>
           ) : (
-            <h3 className="text-xs sm:text-sm font-extrabold text-white tracking-wide">
+            <h3 className="text-xs sm:text-sm font-extrabold text-white tracking-wide whitespace-nowrap">
               Lyrics
             </h3>
           )}
+        </div>
 
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end flex-shrink-0 max-w-full">
           {/* 1-Tap Translation & Script Toggle (Romanized vs Native Script) */}
           {hasNonLatinLyrics && (
             <button
@@ -608,7 +610,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
                   if (match) handleSwitchCandidate(match);
                 }
               }}
-              className={`px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide transition-all cursor-pointer flex items-center gap-1.5 backdrop-blur-xl ${
+              className={`px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide transition-all cursor-pointer flex items-center gap-1.5 backdrop-blur-xl flex-shrink-0 whitespace-nowrap ${
                 scriptPreference === 'romanized'
                   ? 'bg-white/[0.1] hover:bg-white/[0.16] ring-1 ring-white/20 text-white shadow-sm'
                   : 'bg-emerald-500/15 hover:bg-emerald-500/25 ring-1 ring-emerald-400/30 text-emerald-200'
@@ -616,7 +618,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
               title="Toggle between Romanized phonetics and original native script"
             >
               <svg
-                className={`w-3 h-3 ${scriptPreference === 'romanized' ? 'text-cyan-300' : 'text-emerald-300'}`}
+                className={`w-3 h-3 flex-shrink-0 ${scriptPreference === 'romanized' ? 'text-cyan-300' : 'text-emerald-300'}`}
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -634,21 +636,24 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
               <span>{scriptPreference === 'romanized' ? 'Romanized' : 'Native'}</span>
             </button>
           )}
-        </div>
 
-        <div className="flex items-center gap-2 flex-shrink-0">
           {(userOffset !== 0 || autoOffset !== 0) && (
             <span
               onClick={() => {
                 setShowSearchDrawer(true);
                 setShowSyncDrawer(true);
               }}
-              className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border-0 cursor-pointer hover:bg-amber-500/30 transition-colors"
+              className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border-0 cursor-pointer hover:bg-amber-500/30 transition-colors flex-shrink-0 whitespace-nowrap"
               title="Lyrics sync timing offset (Click to calibrate)"
             >
-              {userOffset !== 0
-                ? `${userOffset > 0 ? '+' : ''}${userOffset.toFixed(1)}s`
-                : `⚡ Auto ${autoOffset > 0 ? '+' : ''}${autoOffset.toFixed(1)}s`}
+              {userOffset !== 0 ? (
+                `${userOffset > 0 ? '+' : ''}${userOffset.toFixed(1)}s`
+              ) : (
+                <>
+                  ⚡ <span className="hidden sm:inline">Auto </span>
+                  {`${autoOffset > 0 ? '+' : ''}${autoOffset.toFixed(1)}s`}
+                </>
+              )}
             </span>
           )}
 
@@ -663,7 +668,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
                 setShowSyncDrawer(true);
               }
             }}
-            className={`w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+            className={`w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer flex-shrink-0 ${
               showSearchDrawer || showSyncDrawer
                 ? 'glass-button-primary text-white shadow-[0_0_12px_rgba(255,255,255,0.2)]'
                 : 'glass-button text-white/70 hover:text-white'
