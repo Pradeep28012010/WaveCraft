@@ -619,6 +619,43 @@ export async function searchTracks(
         console.warn('/api/music search error:', err);
       }
 
+      // Client-side fallback via Piped API when backend is unreachable or disabled
+      try {
+        for (const filter of ['music_songs', 'videos']) {
+          const pipedRes = await fetch(
+            `https://api.piped.private.coffee/search?q=${encodeURIComponent(trimmedQuery)}&filter=${filter}`,
+            { signal: AbortSignal.timeout(6500) }
+          ).catch(() => null);
+          if (!pipedRes?.ok) continue;
+
+          const pipedData = await pipedRes.json();
+          const items: any[] = Array.isArray(pipedData?.items) ? pipedData.items : [];
+          const mapped: Track[] = items
+            .map((item) => {
+              const idMatch = typeof item?.url === 'string' ? item.url.match(/[?&]v=([^&]+)/) : null;
+              const id = idMatch?.[1];
+              if (!id || !item?.title) return null;
+              return {
+                id,
+                title: String(item.title),
+                artist: String(item.uploaderName || 'Unknown Artist'),
+                duration: typeof item.duration === 'number' && item.duration > 0 ? item.duration : 180,
+                thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
+              } as Track;
+            })
+            .filter((t): t is Track => Boolean(t));
+
+          const deduped = deduplicateTracks(mapped);
+          const ranked = rankTracksByRelevance(deduped, trimmedQuery);
+          if (ranked.length > 0) {
+            setBoundedCache(searchCache, cleanKey, ranked, MAX_SEARCH_CACHE_ENTRIES);
+            return ranked;
+          }
+        }
+      } catch (fallbackErr) {
+        console.warn('Piped fallback search error:', fallbackErr);
+      }
+
       return [];
     })();
 
@@ -817,6 +854,25 @@ export async function searchSuggestions(query: string, signal?: AbortSignal): Pr
     if (fallbackRes.ok && !signal?.aborted) {
       const d = await fallbackRes.json();
       const sugs = Array.isArray(d?.[1]) ? (d[1] as string[]) : [];
+      const unique = deduplicateSuggestions(sugs, key);
+      if (unique.length > 0) {
+        setBoundedCache(suggestionsCache, key, unique, MAX_SUGGESTIONS_CACHE_ENTRIES);
+        return unique;
+      }
+    }
+  } catch {}
+
+  if (signal?.aborted) return [];
+
+  try {
+    const pipedSugSignal = combineSignals(signal, AbortSignal.timeout(2500));
+    const pipedSugRes = await fetch(
+      `https://api.piped.private.coffee/suggestions?query=${encodeURIComponent(query.trim())}`,
+      { signal: pipedSugSignal }
+    );
+    if (pipedSugRes.ok && !signal?.aborted) {
+      const d = await pipedSugRes.json();
+      const sugs = Array.isArray(d) ? (d as string[]) : [];
       const unique = deduplicateSuggestions(sugs, key);
       if (unique.length > 0) {
         setBoundedCache(suggestionsCache, key, unique, MAX_SUGGESTIONS_CACHE_ENTRIES);
