@@ -5,7 +5,8 @@ import {
   searchTracks,
   getCachedSearch,
   getTrending,
-  getCachedTrending
+  getCachedTrending,
+  searchSuggestions
 } from '../../services/youtube';
 import { searchAlbums, searchArtists, getAlbumTracks } from '../../services/itunes';
 import { playTrackWithSmartQueue } from '../../services/recommendationEngine';
@@ -97,10 +98,45 @@ export default function SearchResults() {
 
   const [activeTab, setActiveTab] = useState<'all' | 'songs' | 'artists' | 'playlists' | 'albums'>('all');
   const [heroInput, setHeroInput] = useState(() => query);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [isListeningVoice, setIsListeningVoice] = useState(false);
+
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchBoxRef = useRef<HTMLDivElement>(null);
+  const isFocusedRef = useRef(false);
+  const sugTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const liveSearchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const suggestionAbortRef = useRef<AbortController | null>(null);
+  const lastDebouncedQueryRef = useRef<string | null>(null);
+  const recognitionRef = useRef<any>(null);
 
   useEffect(() => {
+    if (lastDebouncedQueryRef.current === query) {
+      lastDebouncedQueryRef.current = null;
+      return;
+    }
     setHeroInput(query);
   }, [query]);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent | TouchEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+        isFocusedRef.current = false;
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('touchstart', handleOutside, { passive: true });
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('touchstart', handleOutside);
+      if (sugTimerRef.current) clearTimeout(sugTimerRef.current);
+      if (liveSearchTimerRef.current) clearTimeout(liveSearchTimerRef.current);
+      suggestionAbortRef.current?.abort();
+      try { recognitionRef.current?.stop?.(); } catch {}
+    };
+  }, []);
   const [tracks, setTracks] = useState<Track[]>(() => (query ? getCachedSearch(query) || [] : []));
   const [albums, setAlbums] = useState<AlbumResult[]>([]);
   const [artists, setArtists] = useState<ArtistResult[]>([]);
@@ -348,11 +384,211 @@ export default function SearchResults() {
   };
 
   const handleQuickSearch = (term: string) => {
-    saveSearchTerm(term);
+    const clean = term.trim();
+    if (!clean) return;
+    if (sugTimerRef.current) clearTimeout(sugTimerRef.current);
+    if (liveSearchTimerRef.current) clearTimeout(liveSearchTimerRef.current);
+    suggestionAbortRef.current?.abort();
+    setShowSuggestions(false);
+    setSuggestions([]);
+    isFocusedRef.current = false;
+    searchInputRef.current?.blur();
+    saveSearchTerm(clean);
     setSelectedAlbum(null);
     setActiveTab('all');
-    setSearchParams({ q: term });
+    setHeroInput(clean);
+    setSearchParams({ q: clean });
   };
+
+  const handleSearchInputChange = (val: string) => {
+    setHeroInput(val);
+    if (sugTimerRef.current) clearTimeout(sugTimerRef.current);
+    if (liveSearchTimerRef.current) clearTimeout(liveSearchTimerRef.current);
+    suggestionAbortRef.current?.abort();
+
+    const trimmed = val.trim();
+    if (!trimmed) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      if (query) {
+        liveSearchTimerRef.current = setTimeout(() => {
+          lastDebouncedQueryRef.current = '';
+          setSearchParams({}, { replace: true });
+        }, 220);
+      }
+      return;
+    }
+
+    if (trimmed.length >= 2) {
+      sugTimerRef.current = setTimeout(async () => {
+        const ac = new AbortController();
+        suggestionAbortRef.current = ac;
+        try {
+          const sugs = await searchSuggestions(trimmed, ac.signal);
+          if (isFocusedRef.current && !ac.signal.aborted) {
+            setSuggestions(sugs.slice(0, 6));
+            setShowSuggestions(sugs.length > 0);
+          }
+        } catch {
+          if (!ac.signal.aborted) setSuggestions([]);
+        }
+      }, 180);
+    } else {
+      setSuggestions([]);
+      setShowSuggestions(false);
+    }
+
+    liveSearchTimerRef.current = setTimeout(() => {
+      if (trimmed && trimmed !== query.trim()) {
+        lastDebouncedQueryRef.current = trimmed;
+        saveSearchTerm(trimmed);
+        setSelectedAlbum(null);
+        setSearchParams({ q: trimmed }, { replace: true });
+      }
+    }, 480);
+  };
+
+  const handleClearSearch = () => {
+    if (sugTimerRef.current) clearTimeout(sugTimerRef.current);
+    if (liveSearchTimerRef.current) clearTimeout(liveSearchTimerRef.current);
+    suggestionAbortRef.current?.abort();
+    setHeroInput('');
+    setSuggestions([]);
+    setShowSuggestions(false);
+    if (query) {
+      setSearchParams({}, { replace: true });
+    }
+    searchInputRef.current?.focus();
+  };
+
+  const supportsVoice = typeof window !== 'undefined' && Boolean((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
+
+  const handleVoiceSearch = () => {
+    const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRec) return;
+    if (isListeningVoice) {
+      try { recognitionRef.current?.stop?.(); } catch {}
+      setIsListeningVoice(false);
+      return;
+    }
+    try {
+      const rec = new SpeechRec();
+      recognitionRef.current = rec;
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      rec.onresult = (event: any) => {
+        const transcript = event.results?.[0]?.[0]?.transcript?.trim();
+        setIsListeningVoice(false);
+        if (transcript) {
+          handleQuickSearch(transcript);
+        }
+      };
+      rec.onerror = () => setIsListeningVoice(false);
+      rec.onend = () => setIsListeningVoice(false);
+      setIsListeningVoice(true);
+      rec.start();
+    } catch {
+      setIsListeningVoice(false);
+    }
+  };
+
+  const renderInlineSearchBar = () => (
+    <div ref={searchBoxRef} className="relative z-30">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (heroInput.trim()) {
+            handleQuickSearch(heroInput.trim());
+          } else {
+            handleClearSearch();
+          }
+        }}
+        className="flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-black/40 ring-1 ring-white/15 focus-within:ring-white/35 backdrop-blur-2xl transition-all shadow-inner"
+      >
+        <svg className="w-4 h-4 ml-2.5 text-white/45 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input
+          ref={searchInputRef}
+          type="text"
+          inputMode="search"
+          enterKeyHint="search"
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          value={heroInput}
+          onFocus={() => {
+            isFocusedRef.current = true;
+            if (suggestions.length > 0 && heroInput.trim().length >= 2) {
+              setShowSuggestions(true);
+            }
+          }}
+          onChange={(e) => handleSearchInputChange(e.target.value)}
+          placeholder="Search songs, artists, albums, or moods..."
+          className="flex-1 bg-transparent py-2 px-1.5 text-base sm:text-sm text-white placeholder:text-white/35 focus:outline-none min-w-0"
+        />
+        {heroInput && (
+          <button
+            type="button"
+            onClick={handleClearSearch}
+            className="w-7 h-7 rounded-full hover:bg-white/10 text-white/55 hover:text-white text-xs flex items-center justify-center cursor-pointer flex-shrink-0"
+            title="Clear search"
+            aria-label="Clear search"
+          >
+            ✕
+          </button>
+        )}
+        {supportsVoice && (
+          <button
+            type="button"
+            onClick={handleVoiceSearch}
+            title={isListeningVoice ? 'Listening...' : 'Voice Search'}
+            aria-label="Voice Search"
+            className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 transition cursor-pointer ${
+              isListeningVoice
+                ? 'bg-rose-500/25 text-rose-300 ring-1 ring-rose-400/50 animate-pulse'
+                : 'bg-white/[0.06] hover:bg-white/[0.12] text-white/65 hover:text-white'
+            }`}
+          >
+            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="23" />
+              <line x1="8" y1="23" x2="16" y2="23" />
+            </svg>
+          </button>
+        )}
+        <button
+          type="submit"
+          className="px-3.5 sm:px-5 h-9 rounded-xl glass-button-primary text-xs font-bold text-white cursor-pointer active:scale-95 transition-transform flex-shrink-0"
+        >
+          Search
+        </button>
+      </form>
+
+      {showSuggestions && suggestions.length > 0 && (
+        <div className="absolute left-0 right-0 top-full mt-2 rounded-2xl bg-[#0e101c]/95 backdrop-blur-3xl border border-white/15 shadow-[0_24px_64px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.16)] p-1.5 space-y-0.5 z-50">
+          {suggestions.map((sug) => (
+            <button
+              key={sug}
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => handleQuickSearch(sug)}
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-medium text-white/85 hover:text-white hover:bg-white/10 active:bg-white/15 transition cursor-pointer"
+            >
+              <svg className="w-3.5 h-3.5 text-white/40 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <span className="truncate">{sug}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 
   const handlePlayTrendingTerm = async (term: string) => {
     try {
@@ -423,12 +659,14 @@ export default function SearchResults() {
         <div className="space-y-10">
           {/* Search & Discover Header with Quick Vibe Inspiration Chips */}
           {/* Editorial Liquid Glass Search & Discover Hero */}
-          <div className="relative rounded-3xl bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent ring-1 ring-white/15 p-5 sm:p-7 overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.45)] space-y-5">
-            <div className="absolute inset-x-8 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none" />
-            <div
-              className="absolute -top-24 -right-24 w-72 h-72 rounded-full opacity-25 blur-3xl pointer-events-none"
-              style={{ background: 'radial-gradient(circle, var(--color-accent) 0%, transparent 70%)' }}
-            />
+          <div className="relative rounded-3xl bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent ring-1 ring-white/15 p-5 sm:p-7 shadow-[0_24px_60px_rgba(0,0,0,0.45)] space-y-5">
+            <div className="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none">
+              <div className="absolute inset-x-8 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+              <div
+                className="absolute -top-24 -right-24 w-72 h-72 rounded-full opacity-25 blur-3xl"
+                style={{ background: 'radial-gradient(circle, var(--color-accent) 0%, transparent 70%)' }}
+              />
+            </div>
 
             <div className="relative z-10 flex flex-col gap-1.5">
               <div className="flex items-center gap-2">
@@ -446,42 +684,7 @@ export default function SearchResults() {
             </div>
 
             {/* Inline Hero Liquid Glass Search Bar */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (heroInput.trim()) {
-                  handleQuickSearch(heroInput.trim());
-                }
-              }}
-              className="relative z-10 flex items-center gap-2 p-1.5 rounded-2xl bg-black/35 ring-1 ring-white/15 focus-within:ring-white/30 transition-all shadow-inner"
-            >
-              <svg className="w-4 h-4 ml-3 text-white/45 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-              <input
-                type="text"
-                value={heroInput}
-                onChange={(e) => setHeroInput(e.target.value)}
-                placeholder="Search songs, artists, albums, or paste a mood..."
-                className="flex-1 bg-transparent py-2 px-2 text-xs sm:text-sm text-white placeholder:text-white/35 focus:outline-none min-w-0"
-              />
-              {heroInput && (
-                <button
-                  type="button"
-                  onClick={() => setHeroInput('')}
-                  className="w-7 h-7 rounded-full hover:bg-white/10 text-white/50 hover:text-white text-xs flex items-center justify-center cursor-pointer"
-                >
-                  ✕
-                </button>
-              )}
-              <button
-                type="submit"
-                className="px-4 sm:px-5 h-9 rounded-xl glass-button-primary text-xs font-bold text-white cursor-pointer active:scale-95 transition-transform flex-shrink-0"
-              >
-                Search
-              </button>
-            </form>
+            {renderInlineSearchBar()}
 
             {/* Quick Inspiration Tags Strip */}
             <div
@@ -643,48 +846,7 @@ export default function SearchResults() {
         /* ============================================================== */
         <div className="space-y-8">
           {/* Single Dedicated Inline Search Bar on /search */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (heroInput.trim()) {
-                handleQuickSearch(heroInput.trim());
-              } else {
-                setSearchParams({});
-              }
-            }}
-            className="flex items-center gap-2 p-1.5 rounded-2xl bg-black/35 ring-1 ring-white/15 focus-within:ring-white/30 backdrop-blur-2xl transition-all shadow-inner"
-          >
-            <svg className="w-4 h-4 ml-3 text-white/45 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input
-              type="text"
-              value={heroInput}
-              onChange={(e) => setHeroInput(e.target.value)}
-              placeholder="Search songs, artists, albums, or paste a mood..."
-              className="flex-1 bg-transparent py-2 px-2 text-xs sm:text-sm text-white placeholder:text-white/35 focus:outline-none min-w-0"
-            />
-            {heroInput && (
-              <button
-                type="button"
-                onClick={() => {
-                  setHeroInput('');
-                  setSearchParams({});
-                }}
-                className="w-7 h-7 rounded-full hover:bg-white/10 text-white/50 hover:text-white text-xs flex items-center justify-center cursor-pointer"
-                title="Clear search"
-              >
-                ✕
-              </button>
-            )}
-            <button
-              type="submit"
-              className="px-4 sm:px-5 h-9 rounded-xl glass-button-primary text-xs font-bold text-white cursor-pointer active:scale-95 transition-transform flex-shrink-0"
-            >
-              Search
-            </button>
-          </form>
+          {renderInlineSearchBar()}
 
           {/* Header & Liquid-Glass Filter Pill Dock */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-0 pb-5">
