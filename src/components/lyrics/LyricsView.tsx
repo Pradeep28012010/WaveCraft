@@ -1,5 +1,5 @@
-import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback, memo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect, useRef, useMemo, useCallback, memo } from 'react';
+import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
 import {
   getLyricsData,
   getSavedLyricsOffset,
@@ -86,33 +86,51 @@ const LyricRow = memo(
 
     return (
       <div className="flex flex-col">
-        <motion.div
+        <div
           ref={(el) => setRowRef(index, el)}
           onClick={() => onSelectLine(line.time)}
-          initial={false}
-          animate={{
-            scale: targetScale,
-            x: targetX,
-            opacity: targetOpacity
-          }}
-          whileHover={{
-            scale: isCurrent ? 1.02 : 1.005,
-            x: isCurrent ? 6 : 3,
-            opacity: 0.98
-          }}
-          transition={{
-            type: 'spring',
-            stiffness: 240,
-            damping: 28,
-            mass: 0.72
-          }}
-          className={`group relative z-10 py-3 px-4 sm:px-5 rounded-2xl cursor-pointer select-text origin-left overflow-hidden ${depthBlurClass} ${
+          className={`group relative z-10 py-3 px-4 sm:px-5 rounded-2xl cursor-pointer select-text ${depthBlurClass} ${
             isCurrent
               ? ''
               : 'hover:bg-white/[0.04] border-0'
           }`}
         >
-          <div className="relative z-10 flex items-center justify-between gap-4">
+          {isCurrent && (
+            <motion.div
+              layoutId="active-lyric-glass-pill"
+              aria-hidden="true"
+              style={{ borderRadius: 16 }}
+              transition={{
+                type: 'spring',
+                stiffness: 260,
+                damping: 30,
+                mass: 0.72
+              }}
+              className="absolute inset-0 bg-gradient-to-r from-white/[0.15] via-white/[0.07] to-white/[0.025] ring-1 ring-white/22 shadow-[0_14px_38px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] pointer-events-none z-0 overflow-hidden"
+            >
+              <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-[var(--color-accent)] shadow-[0_0_12px_var(--color-accent)]" />
+            </motion.div>
+          )}
+          <motion.div
+            initial={false}
+            animate={{
+              scale: targetScale,
+              x: targetX,
+              opacity: targetOpacity
+            }}
+            whileHover={{
+              scale: isCurrent ? 1.02 : 1.005,
+              x: isCurrent ? 6 : 3,
+              opacity: 0.98
+            }}
+            transition={{
+              type: 'spring',
+              stiffness: 240,
+              damping: 28,
+              mass: 0.72
+            }}
+            className="relative z-10 flex items-center justify-between gap-4 origin-left"
+          >
             <div className="min-w-0 flex-1">
               <p
                 className={`text-lg sm:text-2xl md:text-[26px] font-extrabold leading-snug tracking-tight transition-all duration-200 ${
@@ -157,8 +175,8 @@ const LyricRow = memo(
                 </span>
               )}
             </div>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
 
         {isLongBridge && (
           <div className="flex items-center gap-2 pl-6 py-2">
@@ -383,43 +401,10 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
     )
   );
 
-  const listContainerRef = useRef<HTMLDivElement>(null);
-  const [spotlightRect, setSpotlightRect] = useState<{ top: number; height: number } | null>(null);
-
   const setRowRef = useCallback((index: number, el: HTMLDivElement | null) => {
     if (el) lineRefs.current.set(index, el);
     else lineRefs.current.delete(index);
   }, []);
-
-  useLayoutEffect(() => {
-    if (activeIndex < 0 || isLoading || lines.length === 0) {
-      setSpotlightRect(null);
-      return;
-    }
-    const measureSpotlight = () => {
-      const rowEl = lineRefs.current.get(activeIndex);
-      if (!rowEl) return;
-      const top = rowEl.offsetTop;
-      const height = rowEl.offsetHeight;
-      if (height > 0) {
-        setSpotlightRect((prev) =>
-          prev && prev.top === top && prev.height === height ? prev : { top, height }
-        );
-      }
-    };
-    measureSpotlight();
-    const rafId = requestAnimationFrame(measureSpotlight);
-    const listEl = listContainerRef.current;
-    if (!listEl || typeof ResizeObserver === 'undefined') {
-      return () => cancelAnimationFrame(rafId);
-    }
-    const ro = new ResizeObserver(() => measureSpotlight());
-    ro.observe(listEl);
-    return () => {
-      cancelAnimationFrame(rafId);
-      ro.disconnect();
-    };
-  }, [activeIndex, lines.length, isLoading, result, lyricsShowRomanization]);
 
   const handleSelectLine = useCallback(
     (time: number) => {
@@ -990,8 +975,9 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
       </AnimatePresence>
 
       {/* Scrollable Spatial Lyrics Viewport with True Alpha Feather Mask */}
-      <div
+      <motion.div
         ref={containerRef}
+        layoutScroll
         onWheel={handleUserScrollInteraction}
         onTouchMove={handleUserScrollInteraction}
         style={{
@@ -1013,26 +999,8 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
             </p>
           </div>
         ) : lines.length > 0 ? (
-          <div ref={listContainerRef} className="relative flex flex-col gap-3.5 pb-40 pt-8">
-            {activeIndex >= 0 && spotlightRect && (
-              <motion.div
-                aria-hidden="true"
-                initial={false}
-                animate={{
-                  y: spotlightRect.top,
-                  height: spotlightRect.height
-                }}
-                transition={{
-                  type: 'spring',
-                  stiffness: 240,
-                  damping: 28,
-                  mass: 0.7
-                }}
-                className="absolute inset-x-0 top-0 rounded-2xl bg-gradient-to-r from-white/[0.15] via-white/[0.07] to-white/[0.025] ring-1 ring-white/22 shadow-[0_14px_38px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] pointer-events-none z-0 overflow-hidden will-change-transform"
-              >
-                <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-[var(--color-accent)] shadow-[0_0_12px_var(--color-accent)]" />
-              </motion.div>
-            )}
+          <LayoutGroup id="lyrics-spotlight">
+          <div className="relative flex flex-col gap-3.5 pb-40 pt-8">
             {activeIndex === -1 && lines[0]?.time > 3.5 && (
               <div className="flex items-center gap-2.5 py-3 px-4">
                 <span className="w-3 h-3 rounded-full bg-white animate-pulse" />
@@ -1064,6 +1032,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
               );
             })}
           </div>
+          </LayoutGroup>
         ) : (
           <div className="flex flex-col items-center justify-center h-full text-center px-6 text-white/50 max-w-sm mx-auto">
             <div className="w-12 h-12 rounded-2xl bg-white/[0.06] border-0 flex items-center justify-center text-xl mb-3 shadow-md">
@@ -1098,7 +1067,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
             </div>
           </div>
         )}
-      </div>
+      </motion.div>
 
       {/* Floating "Resume Live Sync" Pill when user scrolls manually */}
       <AnimatePresence>
