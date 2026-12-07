@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback, memo } from 'react';
-import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   getLyricsData,
   getSavedLyricsOffset,
@@ -70,9 +70,6 @@ const LyricRow = memo(
       ? 0.16
       : 0.26;
 
-    const targetScale = isCurrent ? 1.015 : distance === 1 ? 0.99 : 0.97;
-    const targetX = isCurrent ? 4 : 0;
-
     // Static lightweight optical depth class instead of per-frame JS blur rasterization
     const depthBlurClass = isCurrent
       ? 'blur-none'
@@ -89,53 +86,27 @@ const LyricRow = memo(
         <div
           ref={(el) => setRowRef(index, el)}
           onClick={() => onSelectLine(line.time)}
-          className={`group relative z-10 py-3 px-4 sm:px-5 rounded-2xl cursor-pointer select-text ${depthBlurClass} ${
+          className={`group relative py-3 px-4 sm:px-5 rounded-2xl cursor-pointer select-text transition-all duration-300 ease-out ${depthBlurClass} ${
             isCurrent
-              ? ''
-              : 'hover:bg-white/[0.04] border-0'
+              ? 'bg-gradient-to-r from-white/[0.14] via-white/[0.06] to-white/[0.02] ring-1 ring-white/22 shadow-[0_14px_38px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)]'
+              : 'bg-transparent ring-0 hover:bg-white/[0.04]'
           }`}
         >
-          {isCurrent && (
-            <motion.div
-              layoutId="active-lyric-glass-pill"
-              aria-hidden="true"
-              style={{ borderRadius: 16 }}
-              transition={{
-                type: 'spring',
-                stiffness: 260,
-                damping: 30,
-                mass: 0.72
-              }}
-              className="absolute inset-0 bg-gradient-to-r from-white/[0.15] via-white/[0.07] to-white/[0.025] ring-1 ring-white/22 shadow-[0_14px_38px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] pointer-events-none z-0 overflow-hidden"
-            >
-              <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-[var(--color-accent)] shadow-[0_0_12px_var(--color-accent)]" />
-            </motion.div>
-          )}
-          <motion.div
-            initial={false}
-            animate={{
-              scale: targetScale,
-              x: targetX,
-              opacity: targetOpacity
-            }}
-            whileHover={{
-              scale: isCurrent ? 1.02 : 1.005,
-              x: isCurrent ? 6 : 3,
-              opacity: 0.98
-            }}
-            transition={{
-              type: 'spring',
-              stiffness: 240,
-              damping: 28,
-              mass: 0.72
-            }}
-            className="relative z-10 flex items-center justify-between gap-4 origin-left"
+          <span
+            aria-hidden="true"
+            className={`absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-[var(--color-accent)] shadow-[0_0_12px_var(--color-accent)] transition-opacity duration-300 pointer-events-none ${
+              isCurrent ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+          <div
+            style={{ opacity: targetOpacity }}
+            className="relative z-10 flex items-center justify-between gap-4 transition-opacity duration-300 ease-out"
           >
             <div className="min-w-0 flex-1">
               <p
-                className={`text-lg sm:text-2xl md:text-[26px] font-extrabold leading-snug tracking-tight transition-all duration-200 ${
+                className={`text-lg sm:text-2xl md:text-[26px] font-extrabold leading-snug tracking-tight transition-colors duration-300 ${
                   isCurrent
-                    ? 'text-white drop-shadow-[0_2px_14px_rgba(255,255,255,0.4)]'
+                    ? 'text-white drop-shadow-[0_2px_14px_rgba(255,255,255,0.35)]'
                     : 'text-white/80 group-hover:text-white'
                 }`}
               >
@@ -165,7 +136,7 @@ const LyricRow = memo(
 
               {line.time >= 0 && (
                 <span
-                  className={`h-6 inline-flex items-center text-[11px] font-semibold tabular-nums px-2.5 rounded-full flex-shrink-0 transition-opacity duration-150 ${
+                  className={`h-6 inline-flex items-center text-[11px] font-semibold tabular-nums px-2.5 rounded-full flex-shrink-0 transition-opacity duration-200 ${
                     isCurrent
                       ? 'opacity-95 bg-white/[0.12] border border-white/[0.12] text-white/90'
                       : 'opacity-0 group-hover:opacity-75 bg-white/[0.06] border border-white/[0.08] text-white/65'
@@ -175,7 +146,7 @@ const LyricRow = memo(
                 </span>
               )}
             </div>
-          </motion.div>
+          </div>
         </div>
 
         {hasBridgeGap && (
@@ -510,8 +481,8 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
         return;
       }
 
-      // Silky critically-damped exponential spring (never overshoots or bounces)
-      const factor = 1 - Math.exp(-8.5 * dt);
+      // Calm monotonic exponential ease (never overshoots or bounces)
+      const factor = 1 - Math.exp(-7.5 * dt);
       container.scrollTop = current + diff * factor;
       scrollAnimRef.current = requestAnimationFrame(step);
     };
@@ -988,9 +959,8 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
       </AnimatePresence>
 
       {/* Scrollable Spatial Lyrics Viewport with True Alpha Feather Mask */}
-      <motion.div
+      <div
         ref={containerRef}
-        layoutScroll
         onWheel={handleUserScrollInteraction}
         onTouchMove={handleUserScrollInteraction}
         style={{
@@ -1012,8 +982,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
             </p>
           </div>
         ) : lines.length > 0 ? (
-          <LayoutGroup id="lyrics-spotlight">
-          <div className="relative flex flex-col gap-3.5 pb-40 pt-8">
+          <div className="flex flex-col gap-3.5 pb-40 pt-8">
             {activeIndex === -1 && lines[0]?.time > 3.5 && (
               <div className="flex items-center gap-2.5 py-3 px-4">
                 <span className="w-3 h-3 rounded-full bg-white animate-pulse" />
@@ -1045,7 +1014,6 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
               );
             })}
           </div>
-          </LayoutGroup>
         ) : (
           <div className="flex flex-col items-center justify-center h-full text-center px-6 text-white/50 max-w-sm mx-auto">
             <div className="w-12 h-12 rounded-2xl bg-white/[0.06] border-0 flex items-center justify-center text-xl mb-3 shadow-md">
@@ -1080,7 +1048,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
             </div>
           </div>
         )}
-      </motion.div>
+      </div>
 
       {/* Floating "Resume Live Sync" Pill when user scrolls manually */}
       <AnimatePresence>
