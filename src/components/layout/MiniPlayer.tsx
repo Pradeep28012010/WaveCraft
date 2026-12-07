@@ -149,10 +149,10 @@ const MiniPlayerScrubber = memo(({ fallbackDuration }: { fallbackDuration: numbe
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       onMouseLeave={() => setHoverTime(null)}
-      className={`absolute top-0 left-4 right-4 ${
+      className={`absolute top-0 left-6 right-6 rounded-full bg-white/[0.08] ${
         isJamGuest ? 'pointer-events-none' : 'cursor-pointer'
       } group z-20 select-none touch-none ${
-        isDragging ? 'h-3 -top-0.5' : 'h-1.5 hover:h-2.5'
+        isDragging ? 'h-2 -top-0.5' : 'h-[3px] hover:h-1.5'
       } transition-all duration-150`}
     >
       {(hoverTime !== null || isDragging) && (
@@ -174,8 +174,8 @@ const MiniPlayerScrubber = memo(({ fallbackDuration }: { fallbackDuration: numbe
 
       {/* Ambient glow */}
       <div
-        className={`pointer-events-none absolute top-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-[var(--color-accent)] via-rose-500 to-purple-500 blur-md ${
-          isDragging ? 'h-4 opacity-75' : 'h-3 opacity-55'
+        className={`pointer-events-none absolute top-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-[var(--color-accent)] via-rose-400 to-white/80 blur-sm ${
+          isDragging ? 'h-3 opacity-70' : 'h-2 opacity-40'
         }`}
         style={{
           left: typeof fillLeft === 'number' ? `${fillLeft}px` : fillLeft,
@@ -186,7 +186,7 @@ const MiniPlayerScrubber = memo(({ fallbackDuration }: { fallbackDuration: numbe
 
       {/* Crisp rounded progress fill with glowing playhead tip */}
       <div
-        className="relative h-full bg-gradient-to-r from-[var(--color-accent)] via-rose-500 to-purple-500 rounded-full"
+        className="relative h-full bg-gradient-to-r from-[var(--color-accent)] via-rose-400 to-white/95 rounded-full"
         style={{
           left: typeof fillLeft === 'number' ? `${fillLeft}px` : fillLeft,
           width: typeof fillWidth === 'number' ? `${fillWidth}px` : fillWidth,
@@ -549,7 +549,7 @@ export default function MiniPlayer() {
           }}
           onTouchMove={handleMiniPlayerTouchMove}
           onTouchEnd={handleMiniPlayerTouchEnd}
-          className="h-20 liquid-glass glass-velocity-pulse rounded-2xl flex items-center px-5 relative overflow-visible shadow-[0_20px_60px_rgba(0,0,0,0.75)] border-0"
+          className="h-[76px] rounded-[24px] bg-[#0b0d17]/82 backdrop-blur-3xl backdrop-saturate-150 glass-velocity-pulse border border-white/[0.14] shadow-[0_24px_64px_rgba(0,0,0,0.82),inset_0_1px_0_rgba(255,255,255,0.16)] flex items-center px-5 relative overflow-visible"
         >
           {/* Isolated 120fps Progress Scrubber */}
           <MiniPlayerScrubber fallbackDuration={currentTrack.duration || 210} />
@@ -628,10 +628,10 @@ export default function MiniPlayer() {
               }
               className={`w-8 h-8 flex items-center justify-center rounded-full transition-colors flex-shrink-0 cursor-pointer ${
                 trackIsOffline
-                  ? 'glass-button-emerald text-emerald-200'
+                  ? 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/30'
                   : isSavingOffline
-                  ? 'glass-button-amber text-amber-200'
-                  : 'glass-button text-white/70 hover:text-white'
+                  ? 'bg-amber-500/15 text-amber-300'
+                  : 'text-white/55 hover:text-white hover:bg-white/[0.08]'
               }`}
             >
               {isSavingOffline ? (
@@ -666,14 +666,16 @@ export default function MiniPlayer() {
                 <span>Host DJ in Control • Synced</span>
               </div>
             ) : (
-              <div className="flex items-center justify-center gap-5">
+              <div className="flex items-center justify-center gap-3.5">
                 <motion.button
                   whileHover={{ scale: 1.12 }}
                   whileTap={{ scale: 0.88 }}
                   onClick={toggleShuffle}
                   title="Shuffle"
                   className={`w-8 h-8 p-0 flex items-center justify-center rounded-full transition-colors cursor-pointer ${
-                    isShuffled ? 'glass-button-primary text-white' : 'glass-button text-white/70 hover:text-white'
+                    isShuffled
+                      ? 'bg-white/[0.12] text-[var(--color-accent)] ring-1 ring-white/20'
+                      : 'text-white/55 hover:text-white hover:bg-white/[0.08]'
                   }`}
                 >
                   <svg className="w-4 h-4 block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -686,7 +688,7 @@ export default function MiniPlayer() {
                   whileTap={{ scale: 0.88 }}
                   onClick={() => prevTrack()}
                   title="Previous"
-                  className="w-9 h-9 p-0 flex items-center justify-center rounded-full glass-button text-white/80 hover:text-white transition-colors cursor-pointer"
+                  className="w-9 h-9 p-0 flex items-center justify-center rounded-full text-white/75 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
                 >
                   <svg className="w-5 h-5 block" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
@@ -694,22 +696,22 @@ export default function MiniPlayer() {
                 </motion.button>
 
                 <motion.button
-                  whileHover={{ scale: 1.09 }}
+                  whileHover={{ scale: 1.08 }}
                   whileTap={{ scale: 0.9 }}
                   transition={{ type: 'spring', stiffness: 400, damping: 20 }}
                   onClick={togglePlay}
                   title={isPlaying ? 'Pause' : 'Play'}
-                  className="w-11 h-11 p-0 flex items-center justify-center rounded-full glass-button-primary text-white cursor-pointer will-change-transform"
+                  className="w-10 h-10 p-0 flex items-center justify-center rounded-full glass-button-primary ring-1 ring-white/25 text-white cursor-pointer will-change-transform shadow-[0_8px_24px_rgba(250,45,72,0.35)]"
                 >
                   {isLoading ? (
-                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <div className="w-4.5 h-4.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                   ) : isPlaying ? (
-                    <svg className="w-5 h-5 block" viewBox="0 0 24 24" fill="currentColor">
+                    <svg className="w-4.5 h-4.5 block" viewBox="0 0 24 24" fill="currentColor">
                       <rect x="6.5" y="5" width="3.5" height="14" rx="1.2" />
                       <rect x="14" y="5" width="3.5" height="14" rx="1.2" />
                     </svg>
                   ) : (
-                    <svg className="w-5 h-5 block" viewBox="0 0 24 24" fill="currentColor">
+                    <svg className="w-4.5 h-4.5 block" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M7.5 5.65c0-.82.89-1.33 1.6-.91l10.05 6.35c.68.43.68 1.39 0 1.82L9.1 19.26c-.71.42-1.6-.09-1.6-.91V5.65z" />
                     </svg>
                   )}
@@ -720,7 +722,7 @@ export default function MiniPlayer() {
                   whileTap={{ scale: 0.88 }}
                   onClick={() => nextTrack()}
                   title="Next"
-                  className="w-9 h-9 p-0 flex items-center justify-center rounded-full glass-button text-white/80 hover:text-white transition-colors cursor-pointer"
+                  className="w-9 h-9 p-0 flex items-center justify-center rounded-full text-white/75 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
                 >
                   <svg className="w-5 h-5 block" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
@@ -746,7 +748,9 @@ export default function MiniPlayer() {
                       : 'Repeat Off'
                   }
                   className={`w-8 h-8 p-0 flex items-center justify-center rounded-full transition-colors cursor-pointer relative ${
-                    repeatMode !== 'off' ? 'glass-button-primary text-white' : 'glass-button text-white/70 hover:text-white'
+                    repeatMode !== 'off'
+                      ? 'bg-white/[0.12] text-[var(--color-accent)] ring-1 ring-white/20'
+                      : 'text-white/55 hover:text-white hover:bg-white/[0.08]'
                   }`}
                 >
                   <svg className="w-4 h-4 block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -789,7 +793,9 @@ export default function MiniPlayer() {
               onClick={() => setIsQueueOpen(!isQueueOpen)}
               title="Queue"
               className={`w-8 h-8 p-0 flex items-center justify-center rounded-full transition-colors cursor-pointer ${
-                isQueueOpen ? 'glass-button-primary text-white' : 'glass-button text-white/75 hover:text-white'
+                isQueueOpen
+                  ? 'bg-white/[0.12] text-white ring-1 ring-white/20'
+                  : 'text-white/60 hover:text-white hover:bg-white/[0.08]'
               }`}
             >
               <svg
@@ -813,8 +819,8 @@ export default function MiniPlayer() {
                 title={isMuted || volume === 0 ? 'Unmute Audio' : 'Mute Audio'}
                 className={`w-7 h-7 p-0 rounded-full flex items-center justify-center transition-colors cursor-pointer flex-shrink-0 ${
                   isMuted || volume === 0
-                    ? 'glass-button-primary text-rose-300'
-                    : 'glass-button text-white/75 hover:text-white'
+                    ? 'bg-rose-500/20 text-rose-300 ring-1 ring-rose-400/35'
+                    : 'text-white/60 hover:text-white hover:bg-white/[0.08]'
                 }`}
               >
                 {isMuted || volume === 0 ? (
@@ -849,9 +855,9 @@ export default function MiniPlayer() {
                 aria-valuemin={0}
                 aria-valuemax={100}
               >
-                <div className="w-full h-1.5 bg-white/20 group-hover:h-2 rounded-full overflow-hidden transition-all duration-150 relative border border-white/10 shadow-[inset_0_1px_2px_rgba(0,0,0,0.25)]">
+                <div className="w-full h-1.5 bg-white/[0.14] group-hover:h-2 rounded-full overflow-hidden transition-all duration-150 relative border border-white/[0.1] shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)]">
                   <div
-                    className="h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full group-hover:from-[var(--color-accent)] group-hover:to-rose-500 transition-all shadow-[0_0_8px_rgba(59,130,246,0.5)]"
+                    className="h-full bg-gradient-to-r from-[var(--color-accent)] via-rose-400 to-white/95 rounded-full transition-all shadow-[0_0_8px_rgba(250,45,72,0.4)]"
                     style={{ width: `${(((isMuted ? 0 : Number.isFinite(volume) ? Math.max(0, Math.min(1, volume)) : 1) * 100)).toFixed(1)}%` }}
                   />
                 </div>
@@ -868,7 +874,7 @@ export default function MiniPlayer() {
             <motion.button
               whileHover={{ scale: 1.12 }}
               whileTap={{ scale: 0.9 }}
-              className="w-8 h-8 p-0 flex items-center justify-center rounded-full glass-button text-white/75 hover:text-white cursor-pointer"
+              className="w-8 h-8 p-0 flex items-center justify-center rounded-full text-white/60 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
               onClick={() => setIsNowPlayingOpen(true)}
               title="Full Screen Player"
             >
