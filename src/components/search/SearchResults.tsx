@@ -410,12 +410,6 @@ export default function SearchResults() {
     if (!trimmed) {
       setSuggestions([]);
       setShowSuggestions(false);
-      if (query) {
-        liveSearchTimerRef.current = setTimeout(() => {
-          lastDebouncedQueryRef.current = '';
-          setSearchParams({}, { replace: true });
-        }, 220);
-      }
       return;
     }
 
@@ -437,15 +431,6 @@ export default function SearchResults() {
       setSuggestions([]);
       setShowSuggestions(false);
     }
-
-    liveSearchTimerRef.current = setTimeout(() => {
-      if (trimmed && trimmed !== query.trim()) {
-        lastDebouncedQueryRef.current = trimmed;
-        saveSearchTerm(trimmed);
-        setSelectedAlbum(null);
-        setSearchParams({ q: trimmed }, { replace: true });
-      }
-    }, 480);
   };
 
   const handleClearSearch = () => {

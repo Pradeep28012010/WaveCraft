@@ -450,17 +450,6 @@ export default function TopBar() {
         }
       }
     }, 180);
-
-    // 2. Only if already on the /search page, sync search results after typing pauses (550ms idle)
-    if (location.pathname.startsWith('/search')) {
-      searchRouteDebounceTimer.current = setTimeout(() => {
-        if (reqId !== searchRequestIdRef.current) return;
-        if (lastPushedQueryRef.current !== trimmed) {
-          lastPushedQueryRef.current = trimmed;
-          navigate(`/search?q=${encodeURIComponent(trimmed)}`, { replace: true });
-        }
-      }, 550);
-    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
