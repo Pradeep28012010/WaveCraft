@@ -70,9 +70,9 @@ export const LiquidGlassSlider: React.FC<LiquidGlassSliderProps> = ({
   const percentRef = useRef(percent);
   percentRef.current = percent;
 
-  // Thumb geometry constants
-  const thumbWidth = 48;
-  const halfThumb = thumbWidth / 2; // 24px
+  // Thumb geometry constants (18px precision VisionOS circular thumb inside 36px touch hit target)
+  const thumbWidth = 18;
+  const halfThumb = thumbWidth / 2; // 9px
 
   const updateFromPointer = useCallback(
     (clientX: number, isInitialPress = false) => {
@@ -235,8 +235,8 @@ export const LiquidGlassSlider: React.FC<LiquidGlassSliderProps> = ({
         }}
         className="relative h-9 w-full flex items-center cursor-pointer touch-none group select-none"
       >
-        {/* Track Bar (Sleek 7px glass tube with rounded caps) */}
-        <div className="w-full h-[7px] rounded-full bg-white/[0.08] dark:bg-white/[0.06] backdrop-blur-md relative overflow-hidden border border-white/[0.14] shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)] transition-all duration-200">
+        {/* Track Bar (Sleek 6px frosted glass tube) */}
+        <div className="w-full h-[6px] rounded-full bg-white/[0.1] relative overflow-hidden border border-white/[0.12] shadow-[inset_0_1px_2px_rgba(0,0,0,0.4)] transition-all duration-200 group-hover:bg-white/[0.13]">
           {/* Active Filled Progress Bar */}
           <div
             className={`h-full bg-gradient-to-r ${currentGradient} rounded-full transition-all ${
@@ -248,58 +248,36 @@ export const LiquidGlassSlider: React.FC<LiquidGlassSliderProps> = ({
                   ? '0%'
                   : percent >= 100
                   ? '100%'
-                  : `calc(24px + (${percent} * (100% - 48px) / 100))`,
+                  : `calc(9px + (${percent} * (100% - 18px) / 100))`,
             }}
           />
         </div>
 
-        {/* Liquid Glass Capsule Pill Thumb (Exact 48px × 28px squircle - 100% Draggable Anywhere on the Pill) */}
+        {/* Precision VisionOS Glass Thumb (18px circle, 36px touch target) */}
         <div
           className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 cursor-grab active:cursor-grabbing will-change-transform z-20 pointer-events-auto touch-none"
           style={{
-            left: `calc(24px + (${percent} * (100% - 48px) / 100))`,
+            left: `calc(9px + (${percent} * (100% - 18px) / 100))`,
             transition: isDragging
               ? 'transform 100ms ease-out'
               : 'left 100ms ease-out, transform 150ms ease-out',
           }}
         >
-          {/* Capsule pill container */}
           <div
-            style={{
-              width: isDragging ? '52px' : isHovered ? '50px' : '48px',
-              height: '28px',
-              borderRadius: '14px',
-              background: 'linear-gradient(180deg, #FFFFFF 0%, #EDF0F5 50%, #D2D7E3 100%)',
-              border: '1px solid rgba(255, 255, 255, 0.95)',
-              boxShadow: isDragging
-                ? '0 6px 18px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.2), inset 0 1.5px 2px #FFFFFF, inset 0 -1.5px 2px rgba(0, 0, 0, 0.08)'
-                : '0 4px 14px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.15), inset 0 1.5px 2px #FFFFFF, inset 0 -1.5px 2px rgba(0, 0, 0, 0.08)',
-              backdropFilter: 'blur(10px)',
-              WebkitBackdropFilter: 'blur(10px)',
-              transform: isDragging ? 'scale(1.04)' : isHovered ? 'scale(1.02)' : 'scale(1)',
-              transition: 'width 150ms ease-out, transform 150ms ease-out, box-shadow 150ms ease-out',
-            }}
-            className="relative flex items-center justify-center overflow-hidden"
+            className={`relative rounded-full flex items-center justify-center transition-all duration-150 ${
+              isDragging
+                ? 'w-5 h-5 scale-105 bg-white ring-4 ring-white/25 shadow-[0_4px_16px_rgba(0,0,0,0.6),0_0_14px_rgba(255,255,255,0.45)]'
+                : isHovered
+                ? 'w-[19px] h-[19px] bg-white ring-2 ring-white/25 shadow-[0_3px_12px_rgba(0,0,0,0.5)]'
+                : 'w-[18px] h-[18px] bg-white/95 ring-1 ring-white/30 shadow-[0_2px_10px_rgba(0,0,0,0.45)]'
+            }`}
           >
-            {/* Top Specular Arc Highlight */}
-            <div className="absolute top-[1.5px] inset-x-2.5 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-white to-transparent opacity-95 pointer-events-none" />
-
-            {/* Tactile Horizontal Center Grip Notch */}
-            <div
-              style={{
-                width: '18px',
-                height: '4px',
-                borderRadius: '9999px',
-                backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                boxShadow: 'inset 0 1px 1px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(255, 255, 255, 0.7)',
-              }}
-              className="pointer-events-none"
-            />
+            <div className="w-1.5 h-1.5 rounded-full bg-black/20 pointer-events-none" />
           </div>
 
           {/* Value tooltip badge on drag */}
           {showValueBadge && isDragging && (
-            <div className="absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-md bg-black/85 backdrop-blur-md text-[10px] font-bold text-white tabular-nums border border-white/10 shadow-lg pointer-events-none whitespace-nowrap">
+            <div className="absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-[#0e101c]/95 backdrop-blur-md text-[10px] font-bold text-white tabular-nums border border-white/15 shadow-lg pointer-events-none whitespace-nowrap">
               {formattedValue || clampedVal}
             </div>
           )}
