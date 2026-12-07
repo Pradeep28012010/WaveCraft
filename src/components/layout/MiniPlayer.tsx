@@ -387,10 +387,10 @@ export default function MiniPlayer() {
           className="fixed inset-x-0 z-40 px-3 pointer-events-none select-none flex justify-center"
         >
           <motion.div
-            initial={{ y: 24, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 24, opacity: 0 }}
-            className="w-full max-w-md pointer-events-auto gpu-layer select-none"
+            initial={{ y: 24 }}
+            animate={{ y: 0 }}
+            exit={{ y: 24 }}
+            className="w-full max-w-md pointer-events-auto select-none"
           >
             <div
               onClick={() => {
@@ -404,7 +404,11 @@ export default function MiniPlayer() {
               }}
               onTouchMove={handleMiniPlayerTouchMove}
               onTouchEnd={handleMiniPlayerTouchEnd}
-              className="h-15 bg-gradient-to-br from-white/[0.14] via-white/[0.05] to-white/[0.09] backdrop-blur-3xl backdrop-saturate-200 glass-velocity-pulse rounded-[24px] flex items-center justify-between px-3 relative overflow-hidden shadow-[0_18px_48px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.28)] border border-white/[0.2] cursor-pointer active:scale-[0.99] transition-transform"
+              style={{
+                backdropFilter: 'blur(42px) saturate(195%) brightness(0.92)',
+                WebkitBackdropFilter: 'blur(42px) saturate(195%) brightness(0.92)'
+              }}
+              className="h-15 bg-[#0c0e1a]/58 bg-gradient-to-br from-white/[0.12] via-white/[0.03] to-white/[0.07] rounded-[24px] flex items-center justify-between px-3 relative overflow-hidden shadow-[0_18px_48px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.28)] border border-white/[0.2] cursor-pointer active:scale-[0.99] transition-transform"
             >
               <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/45 to-transparent" />
               <MiniPlayerScrubber fallbackDuration={currentTrack.duration || 210} />
@@ -537,10 +541,10 @@ export default function MiniPlayer() {
   return (
     <>
       <motion.div
-        initial={{ y: 40, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
+        initial={{ y: 36 }}
+        animate={{ y: 0 }}
         transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-        className="absolute bottom-3.5 inset-x-4 lg:inset-x-6 z-40 pointer-events-none flex justify-center gpu-layer"
+        className="absolute bottom-3.5 inset-x-4 lg:inset-x-6 z-40 pointer-events-none flex justify-center"
       >
         <div
           onMouseEnter={prefetchPlayerPanels}
@@ -550,7 +554,11 @@ export default function MiniPlayer() {
           }}
           onTouchMove={handleMiniPlayerTouchMove}
           onTouchEnd={handleMiniPlayerTouchEnd}
-          className="pointer-events-auto w-full max-w-6xl h-[76px] rounded-[26px] bg-gradient-to-br from-white/[0.13] via-white/[0.045] to-white/[0.08] backdrop-blur-3xl backdrop-saturate-200 glass-velocity-pulse border border-white/[0.2] shadow-[0_20px_56px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(255,255,255,0.08)] flex items-center px-5 relative overflow-visible"
+          style={{
+            backdropFilter: 'blur(42px) saturate(195%) brightness(0.92)',
+            WebkitBackdropFilter: 'blur(42px) saturate(195%) brightness(0.92)'
+          }}
+          className="pointer-events-auto w-full max-w-6xl h-[76px] rounded-[26px] bg-[#0c0e1a]/56 bg-gradient-to-br from-white/[0.12] via-white/[0.03] to-white/[0.07] border border-white/[0.2] shadow-[0_20px_56px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(255,255,255,0.08)] flex items-center px-5 relative overflow-visible"
         >
           {/* Specular Top Glass Rim */}
           <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/45 to-transparent" />
