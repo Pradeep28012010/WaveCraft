@@ -328,22 +328,22 @@ export default function Sidebar() {
                 }
               }}
               onClick={(e) => e.stopPropagation()}
-              className="w-84 max-w-[86vw] h-full liquid-glass bg-[#070714]/98 backdrop-blur-3xl border-0 flex flex-col select-none shadow-[0_24px_80px_rgba(0,0,0,0.95)] z-[10000] relative will-change-transform"
+              className="w-84 max-w-[86vw] h-full bg-[#090b14]/94 backdrop-blur-3xl backdrop-saturate-150 border-r border-white/[0.1] flex flex-col select-none shadow-[0_24px_80px_rgba(0,0,0,0.95)] z-[10000] relative will-change-transform"
               style={{
                 paddingTop: 'max(env(safe-area-inset-top, 0px), 10px)',
                 paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 16px)'
               }}
             >
               {/* Header */}
-              <div className="flex items-center justify-between px-5 h-16 border-0 flex-shrink-0">
+              <div className="flex items-center justify-between px-5 h-16 border-b border-white/[0.07] flex-shrink-0">
                 <div className="flex items-center gap-3">
-                  <WaveCraftLogo className="w-10 h-10 drop-shadow-[0_6px_16px_rgba(34,211,238,0.25)]" />
+                  <WaveCraftLogo className="w-9 h-9 drop-shadow-[0_6px_16px_rgba(34,211,238,0.22)]" />
                   <div className="flex flex-col">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-base font-black tracking-tight text-white leading-none">
+                      <span className="text-base font-extrabold tracking-tight text-white leading-none">
                         WaveCraft
                       </span>
-                      <span className="px-1.5 py-0.5 rounded-md bg-[var(--color-accent)]/20 text-[8px] font-black tracking-widest text-[var(--color-accent)] uppercase border-0">
+                      <span className="px-1.5 py-0.5 rounded-full bg-white/[0.08] border border-white/[0.14] text-[8px] font-bold tracking-widest text-white/80 uppercase">
                         PRO
                       </span>
                     </div>
@@ -359,7 +359,7 @@ export default function Sidebar() {
                     setMobileDrawerOpen(false);
                   }}
                   aria-label="Close navigation menu"
-                  className="w-8 h-8 rounded-full glass-button flex items-center justify-center text-white/70 hover:text-white transition-all cursor-pointer active:scale-90"
+                  className="w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.12] flex items-center justify-center text-white/70 hover:text-white transition-all cursor-pointer active:scale-90"
                 >
                   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
                     <line x1="18" y1="6" x2="6" y2="18" />
@@ -425,8 +425,10 @@ export default function Sidebar() {
                                 <motion.div
                                   layoutId="sidebar-active-pill-mobile"
                                   transition={{ type: 'spring', bounce: 0.15, duration: 0.32 }}
-                                  className="absolute inset-0 rounded-xl liquid-sliding-pill pointer-events-none z-0"
-                                />
+                                  className="absolute inset-0 rounded-2xl bg-gradient-to-r from-white/[0.14] via-white/[0.08] to-white/[0.03] ring-1 ring-white/20 shadow-[0_8px_24px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.2)] pointer-events-none z-0 overflow-hidden"
+                                >
+                                  <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[var(--color-accent)] shadow-[0_0_12px_var(--color-accent)]" />
+                                </motion.div>
                               )}
                               <div className="relative z-10 flex items-center gap-3 min-w-0">
                                 <div className={`w-5 h-5 flex-shrink-0 ${isActive ? 'text-white' : 'text-white/70'}`}>
@@ -471,9 +473,12 @@ export default function Sidebar() {
                       setMobileDrawerOpen(false);
                       setIsImportOpen(true);
                     }}
-                    className="w-full flex items-center justify-center gap-2 px-3 h-9 rounded-xl glass-button text-emerald-300 text-[11px] font-bold cursor-pointer active:scale-98"
+                    className="w-full flex items-center justify-center gap-2 px-3 h-9 rounded-2xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.1] text-emerald-300 text-[11px] font-semibold cursor-pointer active:scale-98 transition-colors"
                   >
-                    <span>↓ Import External Playlist</span>
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>Import External Playlist</span>
                   </button>
 
                   <div className="space-y-0.5 max-h-44 overflow-y-auto no-scrollbar">
@@ -533,14 +538,14 @@ export default function Sidebar() {
         initial={false}
         animate={{ width: collapsed ? 80 : 256 }}
         transition={{ type: 'spring', stiffness: 330, damping: 32, mass: 0.85 }}
-        className="flex flex-col h-full liquid-glass !rounded-l-none bg-[#06060f]/85 backdrop-blur-3xl shadow-[4px_0_30px_rgba(0,0,0,0.5)] select-none z-30 flex-shrink-0 overflow-hidden will-change-[width]"
+        className="flex flex-col h-full bg-[#090b14]/78 backdrop-blur-3xl backdrop-saturate-150 border-r border-white/[0.08] rounded-r-3xl shadow-[8px_0_40px_rgba(0,0,0,0.45),inset_-1px_0_0_rgba(255,255,255,0.06)] select-none z-30 flex-shrink-0 overflow-hidden will-change-[width]"
       >
         {/* Brand Header */}
-        <div className="flex items-center h-18 px-2 flex-shrink-0">
+        <div className="flex items-center h-[72px] px-2 border-b border-white/[0.06] flex-shrink-0">
           <div className="flex items-center w-full min-w-0">
             {/* Logo Icon - Stays anchored */}
             <div
-              className="w-16 h-18 flex items-center justify-center flex-shrink-0 cursor-pointer"
+              className="w-16 h-[72px] flex items-center justify-center flex-shrink-0 cursor-pointer"
               onClick={handleToggleCollapse}
               title={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
             >
@@ -564,7 +569,7 @@ export default function Sidebar() {
                 <span className="text-base font-extrabold tracking-tight text-white leading-none">
                   WaveCraft
                 </span>
-                <span className="px-1.5 py-0.5 rounded-md bg-[var(--color-accent)]/20 text-[8px] font-black tracking-widest text-[var(--color-accent)] uppercase border-0">
+                <span className="px-1.5 py-0.5 rounded-full bg-white/[0.08] border border-white/[0.14] text-[8px] font-bold tracking-widest text-white/80 uppercase">
                   PRO
                 </span>
               </div>
@@ -684,10 +689,9 @@ export default function Sidebar() {
                             <motion.div
                               layoutId="sidebar-active-pill-desktop"
                               transition={{ type: 'spring', bounce: 0.15, duration: 0.32 }}
-                              className="absolute inset-0 rounded-xl liquid-sliding-pill pointer-events-none z-0 overflow-hidden"
+                              className="absolute inset-0 rounded-2xl bg-gradient-to-r from-white/[0.14] via-white/[0.08] to-white/[0.03] ring-1 ring-white/20 shadow-[0_8px_24px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.2)] pointer-events-none z-0 overflow-hidden"
                             >
                               <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[var(--color-accent)] shadow-[0_0_12px_var(--color-accent)]" />
-                              <div className="absolute inset-0 bg-gradient-to-r from-white/10 via-white/5 to-transparent pointer-events-none" />
                             </motion.div>
                           )}
 
@@ -813,10 +817,9 @@ export default function Sidebar() {
                         <motion.div
                           layoutId="sidebar-active-pill-desktop"
                           transition={{ type: 'spring', bounce: 0.15, duration: 0.32 }}
-                          className="absolute inset-0 rounded-xl liquid-sliding-pill pointer-events-none z-0 overflow-hidden"
+                          className="absolute inset-0 rounded-2xl bg-gradient-to-r from-white/[0.14] via-white/[0.08] to-white/[0.03] ring-1 ring-white/20 shadow-[0_8px_24px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.2)] pointer-events-none z-0 overflow-hidden"
                         >
                           <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[var(--color-accent)] shadow-[0_0_12px_var(--color-accent)]" />
-                          <div className="absolute inset-0 bg-gradient-to-r from-white/10 via-white/5 to-transparent pointer-events-none" />
                         </motion.div>
                       )}
 
@@ -849,11 +852,11 @@ export default function Sidebar() {
       </LayoutGroup>
 
         {/* Footer Actions: Collapse Controls */}
-        <div className="p-2 pt-1 space-y-1.5 flex-shrink-0 overflow-hidden">
+        <div className="p-2 pt-2 border-t border-white/[0.06] space-y-1.5 flex-shrink-0 overflow-hidden">
           <button
             onClick={handleToggleCollapse}
             aria-label={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
-            className="flex items-center w-full h-9 rounded-xl text-white/65 hover:text-white glass-button text-xs font-medium cursor-pointer active:scale-95 transition-colors overflow-hidden"
+            className="flex items-center w-full h-9 rounded-2xl text-white/65 hover:text-white bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-xs font-medium cursor-pointer active:scale-95 transition-all overflow-hidden"
             title={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
           >
             <div className="w-16 h-9 flex items-center justify-center flex-shrink-0">

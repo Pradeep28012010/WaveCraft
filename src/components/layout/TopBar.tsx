@@ -13,6 +13,7 @@ import { useSettingsStore } from '../../stores/settingsStore';
 import { useUpdateStore } from '../../stores/updateStore';
 import { preloadRoute } from '../../utils/routePreloader';
 import { useOverlayEscape } from '../ui/dialogStack';
+import { WaveCraftLogo } from '../ui/WaveCraftLogo';
 
 const formatClock = (sec: number) => {
   const m = Math.floor(sec / 60);
@@ -528,7 +529,7 @@ export default function TopBar() {
               width: dropdownPos.width,
               zIndex: 9990
             }}
-            className="bg-[#090a10]/98 backdrop-blur-3xl rounded-2xl p-2 sm:p-2.5 shadow-[0_24px_64px_rgba(0,0,0,0.92)] border-0 max-h-[60vh] overflow-y-auto no-scrollbar"
+            className="bg-[#0c0e1a]/94 backdrop-blur-3xl backdrop-saturate-150 rounded-2xl p-2 sm:p-2.5 shadow-[0_24px_64px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.16)] border border-white/[0.14] max-h-[60vh] overflow-y-auto no-scrollbar"
           >
             {suggestions.map((sug, i) => (
               <button
@@ -567,7 +568,7 @@ export default function TopBar() {
               width: dropdownPos.width,
               zIndex: 9990
             }}
-            className="bg-[#090a10]/98 backdrop-blur-3xl rounded-2xl p-2 sm:p-2.5 shadow-[0_24px_64px_rgba(0,0,0,0.92)] border-0 max-h-[60vh] overflow-y-auto no-scrollbar"
+            className="bg-[#0c0e1a]/94 backdrop-blur-3xl backdrop-saturate-150 rounded-2xl p-2 sm:p-2.5 shadow-[0_24px_64px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.16)] border border-white/[0.14] max-h-[60vh] overflow-y-auto no-scrollbar"
           >
             <div
               className={`flex items-center justify-between px-2.5 sm:px-3 py-1 sm:py-1.5 ${
@@ -639,19 +640,15 @@ export default function TopBar() {
         style={{
           paddingTop: 'max(env(safe-area-inset-top, 0px), 10px)'
         }}
-        className="flex items-center justify-between gap-2 px-3 pb-2.5 relative z-40 bg-[#06060b]/90 backdrop-blur-2xl glass-velocity-pulse shadow-[0_4px_24px_rgba(0,0,0,0.4)] transition-all flex-shrink-0 w-full"
+        className="flex items-center justify-between gap-2 px-3 pb-2.5 relative z-40 bg-[#090b14]/78 backdrop-blur-3xl backdrop-saturate-150 border-b border-white/[0.07] glass-velocity-pulse shadow-[0_8px_30px_rgba(0,0,0,0.35)] transition-all flex-shrink-0 w-full"
       >
         {isRoot ? (
           /* Native App Home Bar: WaveCraft Brand + Pro Badge */
           <div className="flex items-center gap-2.5 py-1 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[var(--color-accent)] to-purple-600 flex items-center justify-center shadow-[0_4px_16px_rgba(250,45,72,0.4)] flex-shrink-0">
-              <svg className="w-4.5 h-4.5 text-white" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
-              </svg>
-            </div>
+            <WaveCraftLogo className="w-8 h-8 drop-shadow-[0_4px_14px_rgba(34,211,238,0.25)] flex-shrink-0" />
             <div className="flex items-center gap-1.5 min-w-0">
-              <span className="font-black text-lg tracking-tight text-white truncate">WaveCraft</span>
-              <span className="px-1.5 py-0.5 rounded-md bg-[var(--color-accent)]/20 border-0 text-[9px] font-black tracking-wider text-[var(--color-accent)] uppercase flex-shrink-0">
+              <span className="font-extrabold text-base tracking-tight text-white truncate">WaveCraft</span>
+              <span className="px-1.5 py-0.5 rounded-full bg-white/[0.08] border border-white/[0.14] text-[8px] font-bold tracking-widest text-white/80 uppercase flex-shrink-0">
                 PRO
               </span>
             </div>
@@ -665,7 +662,7 @@ export default function TopBar() {
                 navigate(-1);
               }}
               aria-label="Go Back"
-              className="w-9 h-9 rounded-full liquid-glass border-0 flex items-center justify-center text-white/90 hover:text-white shadow-md flex-shrink-0 active:scale-90 transition-transform cursor-pointer"
+              className="w-9 h-9 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.12] flex items-center justify-center text-white/90 hover:text-white shadow-sm flex-shrink-0 active:scale-90 transition-all cursor-pointer"
             >
               <svg className="w-4.5 h-4.5 text-white/90" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="15 18 9 12 15 6" />
@@ -682,7 +679,7 @@ export default function TopBar() {
                 navigate(-1);
               }}
               aria-label="Go Back"
-              className="w-9 h-9 rounded-full liquid-glass border-0 flex items-center justify-center text-white/90 hover:text-white shadow-md flex-shrink-0 active:scale-90 transition-transform cursor-pointer"
+              className="w-9 h-9 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.12] flex items-center justify-center text-white/90 hover:text-white shadow-sm flex-shrink-0 active:scale-90 transition-all cursor-pointer"
             >
               <svg className="w-4.5 h-4.5 text-white/90" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="15 18 9 12 15 6" />
@@ -739,10 +736,10 @@ export default function TopBar() {
             }}
             aria-label="Open Studio Menu"
             aria-expanded={openTopMenu === 'studio'}
-            className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 transition-all active:scale-90 cursor-pointer ${
+            className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 transition-all active:scale-90 cursor-pointer border ${
               openTopMenu === 'studio' || fxMode !== 'normal' || hasActiveAmbient || sleepActive || pomodoroActive
-                ? 'glass-button-primary text-white shadow-[0_0_12px_rgba(250,45,72,0.4)]'
-                : 'glass-button text-white/80 hover:text-white'
+                ? 'bg-white/[0.15] border-white/25 text-white shadow-[0_0_16px_rgba(255,255,255,0.12)]'
+                : 'bg-white/[0.07] border-white/[0.12] text-white/80 hover:text-white hover:bg-white/[0.13]'
             }`}
             title="Studio Tools (FX, Smart DJ, Nightstand & Timers)"
           >
@@ -764,7 +761,7 @@ export default function TopBar() {
               toggleMobileDrawer();
             }}
             aria-label="Open Navigation Menu"
-            className="w-9 h-9 rounded-full glass-button flex items-center justify-center text-white/80 hover:text-white active:scale-90 transition-transform cursor-pointer flex-shrink-0"
+            className="w-9 h-9 rounded-full bg-white/[0.07] hover:bg-white/[0.13] border border-white/[0.12] flex items-center justify-center text-white/80 hover:text-white active:scale-90 transition-all cursor-pointer flex-shrink-0"
             title="Menu & Features"
           >
             <svg className="w-4 h-4 text-white/90" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
@@ -837,27 +834,28 @@ export default function TopBar() {
         style={{
           paddingTop: 'env(safe-area-inset-top, 0px)'
         }}
-        className="h-20 flex items-center justify-between px-4 lg:px-8 relative z-40 bg-[#06060b]/85 backdrop-blur-2xl glass-velocity-pulse shadow-[0_4px_24px_rgba(0,0,0,0.35)] transition-all flex-shrink-0 w-full"
+        className="h-[72px] flex items-center justify-between px-4 lg:px-8 relative z-40 bg-[#090b14]/65 backdrop-blur-3xl backdrop-saturate-150 border-b border-white/[0.07] glass-velocity-pulse shadow-[0_8px_32px_rgba(0,0,0,0.3)] transition-all flex-shrink-0 w-full"
       >
         {/* Navigation Controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center p-1 rounded-full bg-white/[0.06] border border-white/[0.11] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
           <button
             onClick={() => navigate(-1)}
             aria-label="Go back"
             title="Back"
-            className="w-9 h-9 flex items-center justify-center rounded-full glass-button text-white/80 hover:text-white cursor-pointer"
+            className="w-7 h-7 flex items-center justify-center rounded-full text-white/70 hover:text-white hover:bg-white/[0.1] active:scale-90 transition-all cursor-pointer"
           >
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3">
               <polyline points="15 18 9 12 15 6" />
             </svg>
           </button>
+          <div className="w-px h-3.5 bg-white/[0.1]" />
           <button
             onClick={() => navigate(1)}
             aria-label="Go forward"
             title="Forward"
-            className="w-9 h-9 flex items-center justify-center rounded-full glass-button text-white/80 hover:text-white cursor-pointer"
+            className="w-7 h-7 flex items-center justify-center rounded-full text-white/70 hover:text-white hover:bg-white/[0.1] active:scale-90 transition-all cursor-pointer"
           >
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3">
               <polyline points="9 18 15 12 9 6" />
             </svg>
           </button>
@@ -898,18 +896,18 @@ export default function TopBar() {
                   ? '🎙️ Listening... say a song title, artist, or lyric line...'
                   : 'Search songs, artists, lyrics, or moods...'
               }
-              className={`w-full bg-white/[0.06] hover:bg-white/[0.1] focus:bg-black/40 ring-1 ring-white/15 focus:ring-white/30 backdrop-blur-2xl rounded-full py-2.5 pl-11 ${
+              className={`w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-[#0d101c]/85 border border-white/[0.12] focus:border-white/25 backdrop-blur-2xl rounded-full py-2 pl-10.5 ${
                 searchQuery.trim() ? 'pr-20' : 'pr-24'
-              } text-sm text-white placeholder-white/40 focus:outline-none shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-all duration-300`}
+              } text-sm text-white placeholder-white/40 focus:outline-none shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-all duration-300`}
             />
-            <div className="absolute right-2.5 inset-y-0 flex items-center gap-1.5">
+            <div className="absolute right-2 inset-y-0 flex items-center gap-1">
               {searchQuery ? (
                 <button
                   type="button"
                   onClick={handleClear}
                   aria-label="Clear search query"
                   title="Clear search"
-                  className="w-7 h-7 rounded-full glass-button flex items-center justify-center text-white/60 hover:text-white transition-colors cursor-pointer"
+                  className="w-7 h-7 rounded-full flex items-center justify-center text-white/55 hover:text-white hover:bg-white/[0.1] transition-colors cursor-pointer"
                 >
                   <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                     <line x1="18" y1="6" x2="6" y2="18" />
@@ -941,8 +939,8 @@ export default function TopBar() {
                 }
                 className={`w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                   isListeningVoice
-                    ? 'glass-button-primary text-white animate-pulse'
-                    : 'glass-button text-white/75 hover:text-white'
+                    ? 'bg-rose-500/20 text-rose-300 ring-1 ring-rose-400/40 animate-pulse'
+                    : 'text-white/60 hover:text-white hover:bg-white/[0.1]'
                 }`}
               >
                 <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -992,15 +990,22 @@ export default function TopBar() {
               aria-label="Studio Menu"
               aria-expanded={openTopMenu === 'studio'}
               title="Studio Tools — FX & EQ, Atmosphere, Smart DJ & Nightstand"
-              className={`flex items-center gap-1.5 px-3 lg:px-3.5 h-9 rounded-full text-xs font-extrabold transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-3.5 h-9 rounded-full text-xs font-semibold border transition-all cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] ${
                 openTopMenu === 'studio' || fxMode !== 'normal' || hasActiveAmbient || sleepActive || pomodoroActive
-                  ? 'glass-button-primary text-white'
-                  : 'glass-button text-white/90 hover:text-white'
+                  ? 'bg-white/[0.14] border-white/25 text-white'
+                  : 'bg-white/[0.06] hover:bg-white/[0.12] border-white/[0.11] text-white/85 hover:text-white'
               }`}
             >
-              <span>🎛️</span>
+              <svg className="w-3.5 h-3.5 text-white/75 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round">
+                <line x1="4" y1="21" x2="4" y2="14" />
+                <line x1="4" y1="10" x2="4" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12" y2="3" />
+                <line x1="20" y1="21" x2="20" y2="16" />
+                <line x1="20" y1="12" x2="20" y2="3" />
+              </svg>
               <span className="hidden sm:inline">{fxMode !== 'normal' ? activeFxLabel : 'Studio'}</span>
-              <svg className={`w-3 h-3 opacity-70 transition-transform ${openTopMenu === 'studio' ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <svg className={`w-3 h-3 opacity-60 transition-transform ${openTopMenu === 'studio' ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
                 <polyline points="6 9 12 15 18 9" />
               </svg>
             </button>
@@ -1092,19 +1097,19 @@ export default function TopBar() {
               aria-label="App and Status Menu"
               aria-expanded={openTopMenu === 'app'}
               title="App & Status — Offline Vault, Live Jam, Download & Install"
-              className={`flex items-center gap-1.5 px-3 h-9 rounded-full text-xs font-extrabold transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-3.5 h-9 rounded-full text-xs font-semibold border transition-all cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] ${
                 offlineModeOnly
-                  ? 'glass-button-emerald text-emerald-200'
+                  ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-200'
                   : !isOnline
-                    ? 'glass-button-amber text-amber-200'
+                    ? 'bg-amber-500/15 border-amber-400/35 text-amber-200'
                     : openTopMenu === 'app'
-                      ? 'glass-button-primary text-white'
-                      : 'glass-button text-white/90 hover:text-white'
+                      ? 'bg-white/[0.14] border-white/25 text-white'
+                      : 'bg-white/[0.06] hover:bg-white/[0.12] border-white/[0.11] text-white/85 hover:text-white'
               }`}
             >
-              <span className={`w-2 h-2 rounded-full ${offlineModeOnly ? 'bg-emerald-400' : !isOnline ? 'bg-amber-400 animate-pulse' : 'bg-white/60'}`} />
+              <span className={`w-2 h-2 rounded-full ${offlineModeOnly ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : !isOnline ? 'bg-amber-400 animate-pulse' : 'bg-emerald-400/80'}`} />
               <span className="hidden lg:inline">{offlineModeOnly ? 'Offline' : 'App'}</span>
-              <svg className={`w-3 h-3 opacity-70 transition-transform ${openTopMenu === 'app' ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <svg className={`w-3 h-3 opacity-60 transition-transform ${openTopMenu === 'app' ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
                 <polyline points="6 9 12 15 18 9" />
               </svg>
             </button>
