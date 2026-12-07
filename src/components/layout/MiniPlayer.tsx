@@ -404,8 +404,9 @@ export default function MiniPlayer() {
               }}
               onTouchMove={handleMiniPlayerTouchMove}
               onTouchEnd={handleMiniPlayerTouchEnd}
-              className="h-15 liquid-glass bg-[#080812]/90 backdrop-blur-3xl glass-velocity-pulse rounded-[24px] flex items-center justify-between px-3 relative overflow-hidden shadow-[0_18px_48px_rgba(0,0,0,0.85)] border-0 cursor-pointer active:scale-[0.99] transition-transform"
+              className="h-15 bg-gradient-to-br from-white/[0.14] via-white/[0.05] to-white/[0.09] backdrop-blur-3xl backdrop-saturate-200 glass-velocity-pulse rounded-[24px] flex items-center justify-between px-3 relative overflow-hidden shadow-[0_18px_48px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.28)] border border-white/[0.2] cursor-pointer active:scale-[0.99] transition-transform"
             >
+              <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/45 to-transparent" />
               <MiniPlayerScrubber fallbackDuration={currentTrack.duration || 210} />
 
             {/* Left: Artwork & Track Info */}
@@ -539,7 +540,7 @@ export default function MiniPlayer() {
         initial={{ y: 40, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-        className="px-4 pb-3 pt-1.5 relative z-30 gpu-layer"
+        className="absolute bottom-3.5 inset-x-4 lg:inset-x-6 z-40 pointer-events-none flex justify-center gpu-layer"
       >
         <div
           onMouseEnter={prefetchPlayerPanels}
@@ -549,8 +550,11 @@ export default function MiniPlayer() {
           }}
           onTouchMove={handleMiniPlayerTouchMove}
           onTouchEnd={handleMiniPlayerTouchEnd}
-          className="h-[76px] rounded-[24px] bg-[#0b0d17]/82 backdrop-blur-3xl backdrop-saturate-150 glass-velocity-pulse border border-white/[0.14] shadow-[0_24px_64px_rgba(0,0,0,0.82),inset_0_1px_0_rgba(255,255,255,0.16)] flex items-center px-5 relative overflow-visible"
+          className="pointer-events-auto w-full max-w-6xl h-[76px] rounded-[26px] bg-gradient-to-br from-white/[0.13] via-white/[0.045] to-white/[0.08] backdrop-blur-3xl backdrop-saturate-200 glass-velocity-pulse border border-white/[0.2] shadow-[0_20px_56px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(255,255,255,0.08)] flex items-center px-5 relative overflow-visible"
         >
+          {/* Specular Top Glass Rim */}
+          <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/45 to-transparent" />
+
           {/* Isolated 120fps Progress Scrubber */}
           <MiniPlayerScrubber fallbackDuration={currentTrack.duration || 210} />
 

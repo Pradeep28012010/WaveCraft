@@ -245,11 +245,12 @@ export default function MainLayout() {
               </div>
             </motion.main>
 
+            {hasCurrentTrack && !hideMobileBars && !isPhone && <MiniPlayer />}
           </div>
         </div>
       </div>
 
-      {hasCurrentTrack && !hideMobileBars && <MiniPlayer />}
+      {hasCurrentTrack && !hideMobileBars && isPhone && <MiniPlayer />}
       <GlobalDownloadIndicator />
       {!hideMobileBars && <MobileBottomNav />}
     </div>
