@@ -34,7 +34,6 @@ interface LyricRowProps {
   nextLineTime: number;
   onSelectLine: (time: number) => void;
   onShareLine?: (quote: string) => void;
-  onAlignToNow?: (time: number) => void;
   setRowRef: (index: number, el: HTMLDivElement | null) => void;
 }
 
@@ -51,7 +50,6 @@ const LyricRow = memo(
     nextLineTime,
     onSelectLine,
     onShareLine,
-    onAlignToNow,
     setRowRef
   }: LyricRowProps) => {
     const isCurrent = index === activeIndex;
@@ -142,26 +140,7 @@ const LyricRow = memo(
               </p>
             </div>
 
-            <div className="flex items-center gap-2 flex-shrink-0">
-              {/* One-Tap "Sync to Now" Alignment Button */}
-              {onAlignToNow && line.time >= 0 && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onAlignToNow(line.time);
-                  }}
-                  title="Snap timing: Click when you hear this line to sync all lyrics instantly"
-                  className="opacity-0 group-hover:opacity-100 px-2 py-0.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border-0 text-[10px] font-bold text-amber-200 hover:text-white transition-all cursor-pointer flex items-center gap-1 flex-shrink-0 shadow-sm"
-                >
-                  <svg className="w-2.5 h-2.5 text-amber-300 fill-current" viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="2.5" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                  <span>Sync Here</span>
-                </button>
-              )}
-
+            <div className="flex items-center gap-1.5 flex-shrink-0">
               {onShareLine && (
                 <button
                   type="button"
@@ -170,9 +149,9 @@ const LyricRow = memo(
                     onShareLine(nextLineText ? `${line.text}\n${nextLineText}` : line.text);
                   }}
                   title="Create 1080×1920 Story Poster with this lyric line"
-                  className="opacity-0 group-hover:opacity-100 px-2.5 py-1 rounded-full glass-button hover:glass-button-primary text-[11px] font-bold text-white/90 hover:text-white transition-all cursor-pointer flex items-center gap-1 whitespace-nowrap flex-shrink-0"
+                  className="opacity-0 group-hover:opacity-100 h-6 px-2.5 rounded-full bg-white/[0.08] hover:bg-white/[0.16] border border-white/[0.12] hover:border-white/25 text-[10px] font-semibold text-white/85 hover:text-white transition-all cursor-pointer flex items-center gap-1 whitespace-nowrap flex-shrink-0"
                 >
-                  <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
                     <rect x="3" y="3" width="18" height="18" rx="3" />
                     <circle cx="8.5" cy="8.5" r="1.5" />
                     <polyline points="21 15 16 10 5 21" />
@@ -183,10 +162,10 @@ const LyricRow = memo(
 
               {line.time >= 0 && (
                 <span
-                  className={`text-[11px] font-semibold tabular-nums px-2.5 py-0.5 rounded-full flex-shrink-0 transition-opacity duration-150 ${
+                  className={`h-6 inline-flex items-center text-[11px] font-semibold tabular-nums px-2.5 rounded-full flex-shrink-0 transition-opacity duration-150 ${
                     isCurrent
-                      ? 'opacity-95 bg-white/12 text-white/90 border-0 shadow-inner'
-                      : 'opacity-0 group-hover:opacity-75 bg-white/[0.07] text-white/65'
+                      ? 'opacity-95 bg-white/[0.12] border border-white/[0.12] text-white/90'
+                      : 'opacity-0 group-hover:opacity-75 bg-white/[0.06] border border-white/[0.08] text-white/65'
                   }`}
                 >
                   {formatTimestamp(line.time)}
@@ -464,20 +443,6 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
     setAutoCalibrationDisabled(true);
     saveLyricsOffset(artist || '', title || '', 0);
   }, [artist, title]);
-
-  // One-tap Snap-to-Current-Vocal: snaps lyrics to exactly what the user is hearing right now!
-  const handleAlignToCurrentTime = useCallback(
-    (lineTime: number) => {
-      const currentAudioTime = usePlayerStore.getState().currentTime;
-      // syncTime = currentAudioTime + neededOffset + 0.20 = lineTime
-      const neededOffset = Math.round((lineTime - currentAudioTime - 0.20) * 10) / 10;
-      const clamped = Math.max(-30, Math.min(30, neededOffset));
-      setAutoCalibrationDisabled(false);
-      setUserOffset(clamped);
-      saveLyricsOffset(artist || '', title || '', clamped);
-    },
-    [artist, title]
-  );
 
   // Switch between candidates (e.g. Devanagari script vs Romanized album cut)
   const handleSwitchCandidate = useCallback((cand: LyricsCandidate) => {
@@ -1060,7 +1025,6 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
                   nextLineTime={nextLineTime}
                   onSelectLine={handleSelectLine}
                   onShareLine={onShareLyric}
-                  onAlignToNow={handleAlignToCurrentTime}
                   setRowRef={setRowRef}
                 />
               );
