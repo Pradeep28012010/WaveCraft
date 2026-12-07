@@ -66,14 +66,14 @@ export const NowPlayingVolumeBar = memo((props: NowPlayingVolumeBarProps) => {
   const pct = Math.round((isMuted ? 0 : safeVolume) * 100);
 
   return (
-    <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-full liquid-glass border-0 flex-shrink-0">
+    <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/[0.06] backdrop-blur-2xl border border-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] flex-shrink-0">
       <button
         onClick={toggleMute}
         title={isMuted || volume === 0 ? 'Unmute Audio' : 'Mute Audio'}
         className={`w-7 h-7 p-0 rounded-full flex items-center justify-center transition-all cursor-pointer flex-shrink-0 ${
           isMuted || volume === 0
-            ? 'glass-button-primary text-rose-300'
-            : 'glass-button text-white/85 hover:text-white'
+            ? 'bg-rose-500/20 text-rose-300 ring-1 ring-rose-400/35'
+            : 'bg-white/[0.08] hover:bg-white/[0.14] text-white/80 hover:text-white'
         }`}
       >
         {isMuted || volume === 0 ? (
@@ -102,16 +102,16 @@ export const NowPlayingVolumeBar = memo((props: NowPlayingVolumeBarProps) => {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="w-20 sm:w-28 h-6 -my-2 flex items-center cursor-pointer relative group touch-none select-none"
+        className="w-16 sm:w-24 h-6 -my-2 flex items-center cursor-pointer relative group touch-none select-none"
         role="slider"
         aria-label="Volume"
         aria-valuenow={pct}
         aria-valuemin={0}
         aria-valuemax={100}
       >
-        <div className="w-full h-1.5 group-hover:h-2 bg-white/20 rounded-full overflow-hidden transition-all duration-150 relative border border-white/10 shadow-[inset_0_1px_2px_rgba(0,0,0,0.25)]">
+        <div className="w-full h-1.5 group-hover:h-2 bg-white/[0.14] rounded-full overflow-hidden transition-all duration-150 relative border border-white/[0.1] shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)]">
           <div
-            className="h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full group-hover:from-[var(--color-accent)] group-hover:to-rose-500 transition-all shadow-[0_0_8px_rgba(59,130,246,0.5)]"
+            className="h-full bg-gradient-to-r from-[var(--color-accent)] via-rose-400 to-white/95 rounded-full transition-all shadow-[0_0_10px_rgba(250,45,72,0.45)]"
             style={{ width: `${pct}%` }}
           />
         </div>
