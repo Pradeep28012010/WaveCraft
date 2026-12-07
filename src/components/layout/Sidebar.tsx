@@ -538,10 +538,10 @@ export default function Sidebar() {
         initial={false}
         animate={{ width: collapsed ? 80 : 256 }}
         transition={{ type: 'spring', stiffness: 330, damping: 32, mass: 0.85 }}
-        className="flex flex-col h-full bg-[#090b14]/78 backdrop-blur-3xl backdrop-saturate-150 border-r border-white/[0.08] rounded-r-3xl shadow-[8px_0_40px_rgba(0,0,0,0.45),inset_-1px_0_0_rgba(255,255,255,0.06)] select-none z-30 flex-shrink-0 overflow-hidden will-change-[width]"
+        className="flex flex-col h-full bg-[#090b14]/70 backdrop-blur-3xl backdrop-saturate-150 border-r border-white/[0.07] select-none z-30 flex-shrink-0 overflow-hidden will-change-[width]"
       >
         {/* Brand Header */}
-        <div className="flex items-center h-[72px] px-2 border-b border-white/[0.06] flex-shrink-0">
+        <div className="flex items-center h-[72px] px-2 border-b border-white/[0.07] flex-shrink-0">
           <div className="flex items-center w-full min-w-0">
             {/* Logo Icon - Stays anchored */}
             <div

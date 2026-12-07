@@ -17,40 +17,40 @@ interface IntensityFactors {
 
 const INTENSITY_CONFIGS: Record<ScrollMotionIntensity, IntensityFactors> = {
   subtle: {
-    maxSkew: 1.5,
-    skewFactor: 0.35,
-    maxBlur: 1.5,
-    blurFactor: 0.45,
-    maxGlassBlur: 10,
-    glassBlurFactor: 2.2,
-    maxGlassSat: 40,
-    glassSatFactor: 8.0,
-    maxScale: 1.012,
-    scaleFactor: 0.002
+    maxSkew: 1.0,
+    skewFactor: 0.18,
+    maxBlur: 0.9,
+    blurFactor: 0.22,
+    maxGlassBlur: 8,
+    glassBlurFactor: 1.5,
+    maxGlassSat: 30,
+    glassSatFactor: 5.5,
+    maxScale: 1.008,
+    scaleFactor: 0.0012
   },
   balanced: {
-    maxSkew: 3.0,
-    skewFactor: 0.65,
-    maxBlur: 3.0,
-    blurFactor: 0.85,
-    maxGlassBlur: 18,
-    glassBlurFactor: 3.8,
-    maxGlassSat: 75,
-    glassSatFactor: 14.0,
-    maxScale: 1.022,
-    scaleFactor: 0.0038
+    maxSkew: 1.9,
+    skewFactor: 0.34,
+    maxBlur: 1.7,
+    blurFactor: 0.4,
+    maxGlassBlur: 14,
+    glassBlurFactor: 2.6,
+    maxGlassSat: 55,
+    glassSatFactor: 9.5,
+    maxScale: 1.014,
+    scaleFactor: 0.0022
   },
   intense: {
-    maxSkew: 4.8,
-    skewFactor: 1.0,
-    maxBlur: 5.0,
-    blurFactor: 1.4,
-    maxGlassBlur: 28,
-    glassBlurFactor: 5.5,
-    maxGlassSat: 110,
-    glassSatFactor: 22.0,
-    maxScale: 1.036,
-    scaleFactor: 0.006
+    maxSkew: 3.0,
+    skewFactor: 0.52,
+    maxBlur: 2.6,
+    blurFactor: 0.62,
+    maxGlassBlur: 22,
+    glassBlurFactor: 4.0,
+    maxGlassSat: 85,
+    glassSatFactor: 15.0,
+    maxScale: 1.022,
+    scaleFactor: 0.0035
   }
 };
 
@@ -85,6 +85,7 @@ export function useScrollMotionDynamics(containerRef: React.RefObject<HTMLElemen
 
     let lastScrollTop = el.scrollTop;
     let lastTime = performance.now();
+    let lastEventTime = 0;
     let currentVelocity = 0;
     let targetVelocity = 0;
     let rafId: number | null = null;
@@ -104,9 +105,14 @@ export function useScrollMotionDynamics(containerRef: React.RefObject<HTMLElemen
     }
 
     function tick() {
-      // Damped spring momentum interpolation
-      currentVelocity += (targetVelocity - currentVelocity) * 0.26;
-      targetVelocity *= 0.84;
+      const now = performance.now();
+      const idleMs = now - lastEventTime;
+
+      // Crisp fast spring convergence + rapid release once finger/wheel stops (>75ms idle)
+      const decay = idleMs > 75 ? 0.52 : 0.68;
+      const lerp = idleMs > 75 ? 0.48 : 0.34;
+      currentVelocity += (targetVelocity - currentVelocity) * lerp;
+      targetVelocity *= decay;
 
       const mode = modeRef.current;
       const intensity = intensityRef.current;
@@ -116,24 +122,30 @@ export function useScrollMotionDynamics(containerRef: React.RefObject<HTMLElemen
       const hasBlur = mode === 'cinematic' || mode === 'artwork' || mode === 'all';
       const hasGlass = mode === 'glass' || mode === 'all';
 
+      // Deadbands prevent gentle reading scrolls from feeling overly sensitive or smudgy
+      const absV = Math.abs(currentVelocity);
+      const blurEffectiveV = Math.max(0, absV - 1.15);
+      const skewEffectiveV = Math.max(0, absV - 0.55) * Math.sign(currentVelocity);
+      const glassEffectiveV = Math.max(0, absV - 0.55);
+
       const skewDeg = hasSkew
-        ? clamp(-cfg.maxSkew, currentVelocity * cfg.skewFactor, cfg.maxSkew)
+        ? clamp(-cfg.maxSkew, skewEffectiveV * cfg.skewFactor, cfg.maxSkew)
         : 0;
 
       const blurPx = hasBlur
-        ? clamp(0, Math.abs(currentVelocity) * cfg.blurFactor, cfg.maxBlur)
+        ? clamp(0, blurEffectiveV * cfg.blurFactor, cfg.maxBlur)
         : 0;
 
       const glassBlurPx = hasGlass
-        ? clamp(0, Math.abs(currentVelocity) * cfg.glassBlurFactor, cfg.maxGlassBlur)
+        ? clamp(0, glassEffectiveV * cfg.glassBlurFactor, cfg.maxGlassBlur)
         : 0;
 
       const glassSatPct = hasGlass
-        ? clamp(0, Math.abs(currentVelocity) * cfg.glassSatFactor, cfg.maxGlassSat)
+        ? clamp(0, glassEffectiveV * cfg.glassSatFactor, cfg.maxGlassSat)
         : 0;
 
       const scaleY = hasSkew
-        ? 1 + clamp(0, Math.abs(currentVelocity) * cfg.scaleFactor, cfg.maxScale - 1)
+        ? 1 + clamp(0, Math.abs(skewEffectiveV) * cfg.scaleFactor, cfg.maxScale - 1)
         : 1;
 
       const rootStyle = document.documentElement.style;
@@ -143,8 +155,10 @@ export function useScrollMotionDynamics(containerRef: React.RefObject<HTMLElemen
       rootStyle.setProperty('--scroll-glass-sat', `${glassSatPct.toFixed(1)}%`);
       rootStyle.setProperty('--scroll-scale-y', `${scaleY.toFixed(4)}`);
 
-      // Idle cutoff: settle to absolute rest and sleep rAF
-      if (Math.abs(currentVelocity) < 0.006 && Math.abs(targetVelocity) < 0.006) {
+      // Snap cleanly to zero once settled so blur never lingers
+      if (absV < 0.04 && Math.abs(targetVelocity) < 0.04) {
+        currentVelocity = 0;
+        targetVelocity = 0;
         cleanupVars(el);
         isScrolling = false;
         rafId = null;
@@ -164,13 +178,14 @@ export function useScrollMotionDynamics(containerRef: React.RefObject<HTMLElemen
 
       lastScrollTop = currentScrollTop;
       lastTime = now;
+      lastEventTime = now;
 
-      // Normalize initial scroll burst deltaTime so the very first wheel/touch notch triggers dynamics cleanly
-      const effectiveDt = rawDeltaTime > 160 ? 24 : Math.max(8, rawDeltaTime);
+      // Ignore sudden huge programmatic jumps, cap normal first-notch dt
+      if (rawDeltaTime > 200 && Math.abs(deltaY) < 4) return;
+      const effectiveDt = rawDeltaTime > 160 ? 32 : Math.max(8, rawDeltaTime);
 
-      // Compute instantaneous velocity (px/ms) safely clamped
-      const v = clamp(-16, deltaY / effectiveDt, 16);
-      targetVelocity = targetVelocity * 0.35 + v * 0.65;
+      const v = clamp(-10, deltaY / effectiveDt, 10);
+      targetVelocity = targetVelocity * 0.4 + v * 0.6;
 
       if (!isScrolling) {
         isScrolling = true;

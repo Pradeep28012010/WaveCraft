@@ -823,7 +823,7 @@ export default function TopBar() {
         style={{
           paddingTop: 'env(safe-area-inset-top, 0px)'
         }}
-        className="h-[72px] flex items-center justify-between px-4 lg:px-8 relative z-40 bg-[#090b14]/65 backdrop-blur-3xl backdrop-saturate-150 border-b border-white/[0.07] glass-velocity-pulse shadow-[0_8px_32px_rgba(0,0,0,0.3)] transition-all flex-shrink-0 w-full"
+        className="h-[72px] flex items-center justify-between px-4 lg:px-8 relative z-40 bg-[#090b14]/70 backdrop-blur-3xl backdrop-saturate-150 border-b border-white/[0.07] glass-velocity-pulse transition-all flex-shrink-0 w-full"
       >
         {/* Navigation Controls */}
         <div className="flex items-center p-1 rounded-full bg-white/[0.06] border border-white/[0.11] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
