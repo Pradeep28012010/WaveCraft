@@ -82,7 +82,7 @@ const LyricRow = memo(
       ? 'blur-[0.7px] hover:blur-none'
       : 'blur-[1.2px] hover:blur-none';
 
-    const isLongBridge = isCurrent && nextLineTime - line.time >= 6;
+    const hasBridgeGap = line.time >= 0 && nextLineTime - line.time >= 6;
 
     return (
       <div className="flex flex-col">
@@ -178,11 +178,15 @@ const LyricRow = memo(
           </motion.div>
         </div>
 
-        {isLongBridge && (
-          <div className="flex items-center gap-2 pl-6 py-2">
-            <span className="w-2 h-2 rounded-full bg-[var(--color-accent)] animate-pulse" />
-            <span className="w-2 h-2 rounded-full bg-[var(--color-accent)] animate-pulse [animation-delay:180ms]" />
-            <span className="w-2 h-2 rounded-full bg-[var(--color-accent)] animate-pulse [animation-delay:360ms]" />
+        {hasBridgeGap && (
+          <div
+            className={`flex items-center gap-2 pl-6 py-2 transition-opacity duration-300 ${
+              isCurrent ? 'opacity-100' : 'opacity-20'
+            }`}
+          >
+            <span className={`w-2 h-2 rounded-full bg-[var(--color-accent)] ${isCurrent ? 'animate-pulse' : ''}`} />
+            <span className={`w-2 h-2 rounded-full bg-[var(--color-accent)] ${isCurrent ? 'animate-pulse [animation-delay:180ms]' : ''}`} />
+            <span className={`w-2 h-2 rounded-full bg-[var(--color-accent)] ${isCurrent ? 'animate-pulse [animation-delay:360ms]' : ''}`} />
             <span className="text-[10px] font-bold uppercase tracking-widest text-white/45 ml-1">
               Musical Interlude
             </span>
@@ -460,22 +464,35 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
     });
   }, []);
 
-  // Native 120Hz/144Hz/240Hz requestAnimationFrame Spring Scroll Interpolator
+  const activeIndexRef = useRef(activeIndex);
+  activeIndexRef.current = activeIndex;
+  const userScrollingRef = useRef(userScrolling);
+  userScrollingRef.current = userScrolling;
+
+  // Native 120Hz/144Hz/240Hz requestAnimationFrame Spring Scroll Interpolator (stable callback, zero re-trigger loops)
   const animateScrollToActive = useCallback(() => {
     const container = containerRef.current;
-    const targetIndex = activeIndex >= 0 ? activeIndex : 0;
+    const targetIndex = activeIndexRef.current >= 0 ? activeIndexRef.current : 0;
     const activeEl = lineRefs.current.get(targetIndex);
     if (!container || !activeEl || container.clientHeight === 0) return;
 
     cancelAnimationFrame(scrollAnimRef.current);
 
-    const containerRect = container.getBoundingClientRect();
-    const lineRect = activeEl.getBoundingClientRect();
-    const relativeTop = lineRect.top - containerRect.top;
-    const targetScrollTop = Math.max(
-      0,
-      container.scrollTop + relativeTop - container.clientHeight * 0.38 + activeEl.clientHeight / 2
-    );
+    // Compute unscaled layout offset relative to scroll container (immune to Framer scale/x transforms)
+    let offsetY = 0;
+    let node: HTMLElement | null = activeEl;
+    while (node && node !== container) {
+      offsetY += node.offsetTop;
+      node = node.offsetParent as HTMLElement | null;
+    }
+
+    const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
+    const idealScroll = offsetY - container.clientHeight * 0.38 + activeEl.offsetHeight / 2;
+    const targetScrollTop = Math.min(maxScroll, Math.max(0, idealScroll));
+
+    if (Math.abs(targetScrollTop - container.scrollTop) < 1) {
+      return;
+    }
 
     isProgrammaticScrollRef.current = true;
     let lastTime = performance.now();
@@ -487,20 +504,20 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
       const current = container.scrollTop;
       const diff = targetScrollTop - current;
 
-      if (Math.abs(diff) < 0.8) {
+      if (Math.abs(diff) < 0.75) {
         container.scrollTop = targetScrollTop;
         isProgrammaticScrollRef.current = false;
         return;
       }
 
-      // Exponential decay spring (frame-rate independent for 60Hz, 120Hz, 144Hz, 240Hz)
-      const factor = 1 - Math.exp(-11.5 * dt);
+      // Silky critically-damped exponential spring (never overshoots or bounces)
+      const factor = 1 - Math.exp(-8.5 * dt);
       container.scrollTop = current + diff * factor;
       scrollAnimRef.current = requestAnimationFrame(step);
     };
 
     scrollAnimRef.current = requestAnimationFrame(step);
-  }, [activeIndex]);
+  }, []);
 
   useEffect(() => {
     if (userScrolling || lines.length === 0 || isLoading) return;
@@ -513,27 +530,23 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
   }, [activeIndex, lines.length, isLoading, userScrolling, animateScrollToActive]);
 
   useEffect(() => {
-    if (lines.length > 0 && !isLoading) {
-      const timer = setTimeout(() => animateScrollToActive(), 120);
-      return () => {
-        clearTimeout(timer);
-        cancelAnimationFrame(scrollAnimRef.current);
-        isProgrammaticScrollRef.current = false;
-      };
-    }
-  }, [result, lines.length, isLoading, animateScrollToActive]);
-
-  useEffect(() => {
     const container = containerRef.current;
     if (!container || typeof ResizeObserver === 'undefined') return;
+    let prevW = container.clientWidth;
+    let prevH = container.clientHeight;
     const ro = new ResizeObserver(() => {
-      if (!userScrolling && lines.length > 0 && !isLoading) {
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w === prevW && h === prevH) return;
+      prevW = w;
+      prevH = h;
+      if (!userScrollingRef.current) {
         animateScrollToActive();
       }
     });
     ro.observe(container);
     return () => ro.disconnect();
-  }, [userScrolling, lines.length, isLoading, animateScrollToActive]);
+  }, [animateScrollToActive]);
 
   const handleUserScrollInteraction = useCallback(() => {
     if (isProgrammaticScrollRef.current) return;
