@@ -896,14 +896,20 @@ textarea,
 }
 
 /* 1. Velocity Inertial Tilt / Skew - kinetic spring skew & vertical stretch on media/tiles when actively scrolling */
+.scroll-motion-skew img,
+.scroll-motion-skew .album-artwork,
+.scroll-motion-skew .track-artwork,
+.scroll-motion-skew .card-artwork,
+.scroll-motion-skew .aspect-square {
+  transform-origin: center center;
+}
+
 [data-scrolling="true"] .scroll-motion-skew img,
 [data-scrolling="true"] .scroll-motion-skew .album-artwork,
 [data-scrolling="true"] .scroll-motion-skew .track-artwork,
 [data-scrolling="true"] .scroll-motion-skew .card-artwork,
 [data-scrolling="true"] .scroll-motion-skew .aspect-square {
   transform: skewY(var(--scroll-skew, 0deg)) scaleY(var(--scroll-scale-y, 1));
-  transform-origin: center center;
-  will-change: transform;
 }
 
 /* 2. Visual Motion Blur - Artwork Blur (images only) vs Motion Blur (page stream) driven by --scroll-blur */
@@ -912,12 +918,10 @@ textarea,
 [data-scrolling="true"] .scroll-motion-blur-artwork .album-artwork,
 [data-scrolling="true"] .scroll-motion-blur-artwork .card-artwork {
   filter: blur(var(--scroll-blur, 0px));
-  will-change: filter;
 }
 
 [data-scrolling="true"] .scroll-motion-blur-page {
   filter: blur(var(--scroll-blur, 0px));
-  will-change: filter;
 }
 
 /* 3. Glass Velocity Pulse for TopBar & Mobile Nav - dynamically boosts glass refraction & saturation while scrolling */

@@ -87,7 +87,6 @@ export function useScrollMotionDynamics(containerRef: React.RefObject<HTMLElemen
     let lastTime = performance.now();
     let lastEventTime = 0;
     let currentVelocity = 0;
-    let targetVelocity = 0;
     let rafId: number | null = null;
     let isScrolling = false;
 
@@ -104,16 +103,7 @@ export function useScrollMotionDynamics(containerRef: React.RefObject<HTMLElemen
       }
     }
 
-    function tick() {
-      const now = performance.now();
-      const idleMs = now - lastEventTime;
-
-      // Crisp fast spring convergence + rapid release once finger/wheel stops (>75ms idle)
-      const decay = idleMs > 75 ? 0.52 : 0.68;
-      const lerp = idleMs > 75 ? 0.48 : 0.34;
-      currentVelocity += (targetVelocity - currentVelocity) * lerp;
-      targetVelocity *= decay;
-
+    function applyVelocityVars(vel: number) {
       const mode = modeRef.current;
       const intensity = intensityRef.current;
       const cfg = INTENSITY_CONFIGS[intensity] || INTENSITY_CONFIGS.balanced;
@@ -122,11 +112,10 @@ export function useScrollMotionDynamics(containerRef: React.RefObject<HTMLElemen
       const hasBlur = mode === 'cinematic' || mode === 'artwork' || mode === 'all';
       const hasGlass = mode === 'glass' || mode === 'all';
 
-      // Deadbands prevent gentle reading scrolls from feeling overly sensitive or smudgy
-      const absV = Math.abs(currentVelocity);
-      const blurEffectiveV = Math.max(0, absV - 1.15);
-      const skewEffectiveV = Math.max(0, absV - 0.55) * Math.sign(currentVelocity);
-      const glassEffectiveV = Math.max(0, absV - 0.55);
+      const absV = Math.abs(vel);
+      const blurEffectiveV = Math.max(0, absV - 0.35);
+      const skewEffectiveV = Math.max(0, absV - 0.25) * Math.sign(vel);
+      const glassEffectiveV = Math.max(0, absV - 0.25);
 
       const skewDeg = hasSkew
         ? clamp(-cfg.maxSkew, skewEffectiveV * cfg.skewFactor, cfg.maxSkew)
@@ -154,17 +143,25 @@ export function useScrollMotionDynamics(containerRef: React.RefObject<HTMLElemen
       rootStyle.setProperty('--scroll-glass-blur', `${glassBlurPx.toFixed(1)}px`);
       rootStyle.setProperty('--scroll-glass-sat', `${glassSatPct.toFixed(1)}%`);
       rootStyle.setProperty('--scroll-scale-y', `${scaleY.toFixed(4)}`);
+    }
 
-      // Snap cleanly to zero once settled so blur never lingers
-      if (absV < 0.04 && Math.abs(targetVelocity) < 0.04) {
+    function tick() {
+      const now = performance.now();
+      const idleMs = now - lastEventTime;
+
+      // Once scroll input pauses (>40ms), decay rapidly to zero so blur disappears right as scrolling stops
+      const decay = idleMs > 40 ? 0.42 : 0.72;
+      currentVelocity *= decay;
+
+      if (Math.abs(currentVelocity) < 0.08) {
         currentVelocity = 0;
-        targetVelocity = 0;
         cleanupVars(el);
         isScrolling = false;
         rafId = null;
         return;
       }
 
+      applyVelocityVars(currentVelocity);
       rafId = requestAnimationFrame(tick);
     }
 
@@ -180,20 +177,28 @@ export function useScrollMotionDynamics(containerRef: React.RefObject<HTMLElemen
       lastTime = now;
       lastEventTime = now;
 
-      // Ignore sudden huge programmatic jumps, cap normal first-notch dt
-      if (rawDeltaTime > 200 && Math.abs(deltaY) < 4) return;
-      const effectiveDt = rawDeltaTime > 160 ? 32 : Math.max(8, rawDeltaTime);
+      if (Math.abs(deltaY) < 1) return;
+      const effectiveDt = rawDeltaTime > 120 ? 16 : Math.max(8, rawDeltaTime);
+      const instantV = clamp(-10, deltaY / effectiveDt, 10);
 
-      const v = clamp(-10, deltaY / effectiveDt, 10);
-      targetVelocity = targetVelocity * 0.4 + v * 0.6;
+      // Zero-lag rise: jump immediately toward faster scroll velocity so blur happens DURING scroll
+      if (Math.abs(instantV) >= Math.abs(currentVelocity) || Math.sign(instantV) !== Math.sign(currentVelocity)) {
+        currentVelocity = instantV;
+      } else {
+        currentVelocity = currentVelocity * 0.55 + instantV * 0.45;
+      }
 
       if (!isScrolling) {
         isScrolling = true;
         document.documentElement.setAttribute('data-scrolling', 'true');
         el.setAttribute('data-scrolling', 'true');
-        if (rafId === null) {
-          rafId = requestAnimationFrame(tick);
-        }
+      }
+
+      // Apply synchronously on scroll event so frame 1 blurs immediately
+      applyVelocityVars(currentVelocity);
+
+      if (rafId === null) {
+        rafId = requestAnimationFrame(tick);
       }
     }
 
