@@ -138,8 +138,8 @@ export default function MainLayout() {
 
   const contentMotionClasses = [
     (scrollMotionMode === 'momentum' || scrollMotionMode === 'all') && 'scroll-motion-skew',
-    (scrollMotionMode === 'cinematic' || scrollMotionMode === 'all') && 'scroll-motion-blur-page',
-    (scrollMotionMode === 'artwork') && 'scroll-motion-blur-artwork'
+    scrollMotionMode === 'cinematic' && 'scroll-motion-blur-page',
+    (scrollMotionMode === 'artwork' || scrollMotionMode === 'all') && 'scroll-motion-blur-artwork'
   ]
     .filter(Boolean)
     .join(' ');

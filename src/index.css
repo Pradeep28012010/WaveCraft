@@ -895,28 +895,35 @@ textarea,
   --scroll-scale-y: 1;
 }
 
-/* 1. Velocity Inertial Tilt / Skew - scoped strictly to artwork when actively scrolling, zero DirectWrite invalidation, zero nested tile shedding */
+/* 1. Velocity Inertial Tilt / Skew - kinetic spring skew & vertical stretch on media/tiles when actively scrolling */
 [data-scrolling="true"] .scroll-motion-skew img,
 [data-scrolling="true"] .scroll-motion-skew .album-artwork,
-[data-scrolling="true"] .scroll-motion-skew .track-artwork {
-  transform: skewY(var(--scroll-skew, 0deg));
-  transform-origin: center top;
+[data-scrolling="true"] .scroll-motion-skew .track-artwork,
+[data-scrolling="true"] .scroll-motion-skew .card-artwork,
+[data-scrolling="true"] .scroll-motion-skew .aspect-square {
+  transform: skewY(var(--scroll-skew, 0deg)) scaleY(var(--scroll-scale-y, 1));
+  transform-origin: center center;
+  will-change: transform;
 }
 
-/* 2. Visual Motion Blur - kept GPU-light so scrolling stays 120fps without per-frame filter repaints */
-[data-scrolling="true"] .scroll-motion-blur-page img,
-[data-scrolling="true"] .scroll-motion-blur-page .album-artwork,
-[data-scrolling="true"] .scroll-motion-blur-page .track-artwork,
+/* 2. Visual Motion Blur - Artwork Blur (images only) vs Motion Blur (page stream) driven by --scroll-blur */
 [data-scrolling="true"] .scroll-motion-blur-artwork img,
 [data-scrolling="true"] .scroll-motion-blur-artwork .track-artwork,
-[data-scrolling="true"] .scroll-motion-blur-artwork .album-artwork {
-  filter: none;
+[data-scrolling="true"] .scroll-motion-blur-artwork .album-artwork,
+[data-scrolling="true"] .scroll-motion-blur-artwork .card-artwork {
+  filter: blur(var(--scroll-blur, 0px));
+  will-change: filter;
 }
 
-/* 3. Glass Velocity Pulse for TopBar, MiniPlayer & Mobile Nav - static blur radius avoids 60fps backdrop re-blurring */
+[data-scrolling="true"] .scroll-motion-blur-page {
+  filter: blur(var(--scroll-blur, 0px));
+  will-change: filter;
+}
+
+/* 3. Glass Velocity Pulse for TopBar & Mobile Nav - dynamically boosts glass refraction & saturation while scrolling */
 .glass-velocity-pulse {
-  backdrop-filter: blur(24px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
+  backdrop-filter: blur(calc(24px + var(--scroll-glass-blur, 0px))) saturate(calc(150% + var(--scroll-glass-sat, 0%))) !important;
+  -webkit-backdrop-filter: blur(calc(24px + var(--scroll-glass-blur, 0px))) saturate(calc(150% + var(--scroll-glass-sat, 0%))) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -927,13 +934,15 @@ textarea,
   .scroll-motion-skew .card-artwork {
     transform: none !important;
   }
+  .scroll-motion-blur-page,
   .scroll-motion-blur-page img,
   .scroll-motion-blur-page .album-artwork,
   .scroll-motion-blur-page .track-artwork,
   .scroll-motion-blur-page .aspect-square,
   .scroll-motion-blur-artwork img,
   .scroll-motion-blur-artwork .track-artwork,
-  .scroll-motion-blur-artwork .album-artwork {
+  .scroll-motion-blur-artwork .album-artwork,
+  .scroll-motion-blur-artwork .card-artwork {
     filter: none !important;
   }
   .glass-velocity-pulse {

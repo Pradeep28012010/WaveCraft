@@ -17,40 +17,40 @@ interface IntensityFactors {
 
 const INTENSITY_CONFIGS: Record<ScrollMotionIntensity, IntensityFactors> = {
   subtle: {
-    maxSkew: 0.35,
-    skewFactor: 0.05,
-    maxBlur: 1.2,
-    blurFactor: 0.15,
-    maxGlassBlur: 8,
-    glassBlurFactor: 0.6,
-    maxGlassSat: 25,
-    glassSatFactor: 2.0,
-    maxScale: 1.004,
-    scaleFactor: 0.0003
+    maxSkew: 1.5,
+    skewFactor: 0.35,
+    maxBlur: 1.5,
+    blurFactor: 0.45,
+    maxGlassBlur: 10,
+    glassBlurFactor: 2.2,
+    maxGlassSat: 40,
+    glassSatFactor: 8.0,
+    maxScale: 1.012,
+    scaleFactor: 0.002
   },
   balanced: {
-    maxSkew: 0.65,
-    skewFactor: 0.09,
-    maxBlur: 2.2,
-    blurFactor: 0.25,
-    maxGlassBlur: 14,
-    glassBlurFactor: 1.0,
-    maxGlassSat: 45,
-    glassSatFactor: 3.5,
-    maxScale: 1.008,
-    scaleFactor: 0.0006
+    maxSkew: 3.0,
+    skewFactor: 0.65,
+    maxBlur: 3.0,
+    blurFactor: 0.85,
+    maxGlassBlur: 18,
+    glassBlurFactor: 3.8,
+    maxGlassSat: 75,
+    glassSatFactor: 14.0,
+    maxScale: 1.022,
+    scaleFactor: 0.0038
   },
   intense: {
-    maxSkew: 1.0,
-    skewFactor: 0.14,
-    maxBlur: 3.5,
-    blurFactor: 0.38,
-    maxGlassBlur: 22,
-    glassBlurFactor: 1.6,
-    maxGlassSat: 70,
-    glassSatFactor: 5.5,
-    maxScale: 1.014,
-    scaleFactor: 0.0010
+    maxSkew: 4.8,
+    skewFactor: 1.0,
+    maxBlur: 5.0,
+    blurFactor: 1.4,
+    maxGlassBlur: 28,
+    glassBlurFactor: 5.5,
+    maxGlassSat: 110,
+    glassSatFactor: 22.0,
+    maxScale: 1.036,
+    scaleFactor: 0.006
   }
 };
 
@@ -159,19 +159,17 @@ export function useScrollMotionDynamics(containerRef: React.RefObject<HTMLElemen
 
       const now = performance.now();
       const currentScrollTop = el.scrollTop;
-      const deltaTime = Math.max(8, now - lastTime);
+      const rawDeltaTime = now - lastTime;
       const deltaY = currentScrollTop - lastScrollTop;
 
       lastScrollTop = currentScrollTop;
       lastTime = now;
 
-      // Filter out spurious jumps (e.g. initial mount or anchor jump)
-      if (deltaTime > 160) {
-        return;
-      }
+      // Normalize initial scroll burst deltaTime so the very first wheel/touch notch triggers dynamics cleanly
+      const effectiveDt = rawDeltaTime > 160 ? 24 : Math.max(8, rawDeltaTime);
 
       // Compute instantaneous velocity (px/ms) safely clamped
-      const v = clamp(-16, deltaY / deltaTime, 16);
+      const v = clamp(-16, deltaY / effectiveDt, 16);
       targetVelocity = targetVelocity * 0.35 + v * 0.65;
 
       if (!isScrolling) {
