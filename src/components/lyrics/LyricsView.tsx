@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo, useCallback, memo } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   getLyricsData,
@@ -86,21 +86,13 @@ const LyricRow = memo(
         <div
           ref={(el) => setRowRef(index, el)}
           onClick={() => onSelectLine(line.time)}
-          className={`group relative py-3 px-4 sm:px-5 rounded-2xl cursor-pointer select-text transition-all duration-300 ease-out ${depthBlurClass} ${
-            isCurrent
-              ? 'bg-gradient-to-r from-white/[0.14] via-white/[0.06] to-white/[0.02] ring-1 ring-white/22 shadow-[0_14px_38px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)]'
-              : 'bg-transparent ring-0 hover:bg-white/[0.04]'
+          className={`group relative z-10 py-3 px-4 sm:px-5 rounded-2xl cursor-pointer select-text transition-colors duration-250 ease-out ${depthBlurClass} ${
+            isCurrent ? '' : 'hover:bg-white/[0.04]'
           }`}
         >
-          <span
-            aria-hidden="true"
-            className={`absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-[var(--color-accent)] shadow-[0_0_12px_var(--color-accent)] transition-opacity duration-300 pointer-events-none ${
-              isCurrent ? 'opacity-100' : 'opacity-0'
-            }`}
-          />
           <div
             style={{ opacity: targetOpacity }}
-            className="relative z-10 flex items-center justify-between gap-4 transition-opacity duration-300 ease-out"
+            className="flex items-center justify-between gap-4 transition-opacity duration-300 ease-out"
           >
             <div className="min-w-0 flex-1">
               <p
@@ -376,10 +368,52 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
     )
   );
 
+  const listContainerRef = useRef<HTMLDivElement>(null);
+  const [spotlightRect, setSpotlightRect] = useState<{ top: number; height: number } | null>(null);
+  const spotlightRectRef = useRef<{ top: number; height: number } | null>(null);
+  const canAnimateSpotlightRef = useRef(false);
+
   const setRowRef = useCallback((index: number, el: HTMLDivElement | null) => {
     if (el) lineRefs.current.set(index, el);
     else lineRefs.current.delete(index);
   }, []);
+
+  useLayoutEffect(() => {
+    if (activeIndex < 0 || isLoading || lines.length === 0) {
+      canAnimateSpotlightRef.current = false;
+      spotlightRectRef.current = null;
+      setSpotlightRect(null);
+      return;
+    }
+    const measureSpotlight = () => {
+      const rowEl = lineRefs.current.get(activeIndex);
+      if (!rowEl) return;
+      const top = rowEl.offsetTop;
+      const height = rowEl.offsetHeight;
+      if (height > 0) {
+        const prev = spotlightRectRef.current;
+        if (prev && prev.top === top && prev.height === height) return;
+        canAnimateSpotlightRef.current = prev !== null;
+        const next = { top, height };
+        spotlightRectRef.current = next;
+        setSpotlightRect(next);
+      }
+    };
+    measureSpotlight();
+    const rafId = requestAnimationFrame(measureSpotlight);
+    const listEl = listContainerRef.current;
+    const rowEl = lineRefs.current.get(activeIndex);
+    if (typeof ResizeObserver === 'undefined') {
+      return () => cancelAnimationFrame(rafId);
+    }
+    const ro = new ResizeObserver(() => measureSpotlight());
+    if (rowEl) ro.observe(rowEl);
+    if (listEl) ro.observe(listEl);
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+    };
+  }, [activeIndex, lines.length, isLoading, result, lyricsShowRomanization]);
 
   const handleSelectLine = useCallback(
     (time: number) => {
@@ -982,7 +1016,22 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
             </p>
           </div>
         ) : lines.length > 0 ? (
-          <div className="flex flex-col gap-3.5 pb-40 pt-8">
+          <div ref={listContainerRef} className="relative flex flex-col gap-3.5 pb-40 pt-8">
+            {activeIndex >= 0 && spotlightRect && (
+              <div
+                aria-hidden="true"
+                style={{
+                  transform: `translate3d(0, ${spotlightRect.top}px, 0)`,
+                  height: `${spotlightRect.height}px`,
+                  transition: canAnimateSpotlightRef.current
+                    ? 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1), height 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease'
+                    : 'opacity 180ms ease'
+                }}
+                className="absolute inset-x-0 top-0 rounded-2xl bg-gradient-to-r from-white/[0.15] via-white/[0.07] to-white/[0.025] ring-1 ring-white/22 shadow-[0_14px_38px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] pointer-events-none z-0 overflow-hidden will-change-transform"
+              >
+                <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-[var(--color-accent)] shadow-[0_0_12px_var(--color-accent)]" />
+              </div>
+            )}
             {activeIndex === -1 && lines[0]?.time > 3.5 && (
               <div className="flex items-center gap-2.5 py-3 px-4">
                 <span className="w-3 h-3 rounded-full bg-white animate-pulse" />
