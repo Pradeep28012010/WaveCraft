@@ -26,6 +26,19 @@ interface LyricsViewProps {
 
 const formatTimestamp = (seconds: number) => (seconds < 0 || isNaN(seconds) ? '' : formatTime(seconds));
 
+const INITIAL_PILL_STYLE = {
+  opacity: 0,
+  height: 0,
+  transform: 'translate3d(0, 0px, 0)'
+} as const;
+
+const LYRICS_MASK_STYLE = {
+  WebkitMaskImage:
+    'linear-gradient(to bottom, transparent 0px, black 36px, black calc(100% - 48px), transparent 100%)',
+  maskImage:
+    'linear-gradient(to bottom, transparent 0px, black 36px, black calc(100% - 48px), transparent 100%)'
+} as const;
+
 interface LyricRowProps {
   line: LyricLine;
   nextLineText?: string;
@@ -507,8 +520,13 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
       return;
     }
 
-    // Seed float scroll accumulator from live DOM position on entry
+    // Seed float scroll accumulator from live DOM position and ensure pill holds its current transform synchronously
     ms.scroll = container.scrollTop;
+    if (pill) {
+      pill.style.transform = `translate3d(0, ${ms.top.toFixed(2)}px, 0)`;
+      pill.style.height = `${ms.height.toFixed(2)}px`;
+      pill.style.opacity = activeIndexRef.current >= 0 ? '1' : '0';
+    }
     let lastTime = performance.now();
 
     const step = (now: number) => {
@@ -1035,12 +1053,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
         ref={containerRef}
         onWheel={handleUserScrollInteraction}
         onTouchMove={handleUserScrollInteraction}
-        style={{
-          WebkitMaskImage:
-            'linear-gradient(to bottom, transparent 0px, black 36px, black calc(100% - 48px), transparent 100%)',
-          maskImage:
-            'linear-gradient(to bottom, transparent 0px, black 36px, black calc(100% - 48px), transparent 100%)'
-        }}
+        style={LYRICS_MASK_STYLE}
         className="flex-1 overflow-y-auto px-6 sm:px-10 py-10 no-scrollbar relative"
       >
         {isLoading ? (
@@ -1058,7 +1071,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
             <div
               ref={pillRef}
               aria-hidden="true"
-              style={{ opacity: 0, height: 0, transform: 'translate3d(0, 0px, 0)' }}
+              style={INITIAL_PILL_STYLE}
               className="absolute inset-x-0 top-0 rounded-2xl bg-gradient-to-r from-white/[0.15] via-white/[0.07] to-white/[0.025] ring-1 ring-white/22 shadow-[0_14px_38px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] pointer-events-none z-0 overflow-hidden will-change-transform transition-opacity duration-200"
             >
               <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-[var(--color-accent)] shadow-[0_0_12px_var(--color-accent)]" />
