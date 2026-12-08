@@ -67,24 +67,15 @@ const LyricRow = memo(
       ? 1
       : distance === 1
       ? isPast
-        ? 0.45
-        : 0.74
+        ? 0.44
+        : 0.72
       : distance === 2
       ? isPast
-        ? 0.28
-        : 0.48
+        ? 0.26
+        : 0.46
       : isPast
-      ? 0.16
-      : 0.26;
-
-    // Static lightweight optical depth class instead of per-frame JS blur rasterization
-    const depthBlurClass = isCurrent
-      ? 'blur-none'
-      : distance === 1
-      ? 'blur-[0.25px] hover:blur-none'
-      : distance === 2
-      ? 'blur-[0.7px] hover:blur-none'
-      : 'blur-[1.2px] hover:blur-none';
+      ? 0.14
+      : 0.24;
 
     const hasBridgeGap = line.time >= 0 && nextLineTime - line.time >= 6;
 
@@ -93,7 +84,7 @@ const LyricRow = memo(
         <div
           ref={localRowRef}
           onClick={() => onSelectLine(line.time)}
-          className={`group relative z-10 py-3 px-4 sm:px-5 rounded-2xl cursor-pointer select-text transition-colors duration-250 ease-out ${depthBlurClass} ${
+          className={`group relative z-10 py-3 px-4 sm:px-5 rounded-2xl cursor-pointer select-text transition-colors duration-250 ease-out ${
             isCurrent ? '' : 'hover:bg-white/[0.04]'
           }`}
         >
@@ -452,6 +443,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
   const motionStateRef = useRef({
     top: 0,
     height: 0,
+    scroll: 0,
     initialized: false,
     rafId: 0
   });
@@ -486,7 +478,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
       const height = el.offsetHeight;
       const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
       const rowOffsetInViewport = listEl.offsetTop + top;
-      const idealScroll = rowOffsetInViewport - container.clientHeight * 0.38 + height / 2;
+      const idealScroll = rowOffsetInViewport - container.clientHeight * 0.34;
       const scroll = Math.min(maxScroll, Math.max(0, idealScroll));
       return { top, height, scroll };
     };
@@ -498,6 +490,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
     if (!ms.initialized || instantSnap) {
       ms.top = initial.top;
       ms.height = initial.height;
+      ms.scroll = userScrollingRef.current ? container.scrollTop : initial.scroll;
       ms.initialized = true;
       if (pill) {
         pill.style.transform = `translate3d(0, ${initial.top.toFixed(2)}px, 0)`;
@@ -514,6 +507,8 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
       return;
     }
 
+    // Seed float scroll accumulator from live DOM position on entry
+    ms.scroll = container.scrollTop;
     let lastTime = performance.now();
 
     const step = (now: number) => {
@@ -527,8 +522,8 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
         return;
       }
 
-      // Unified critically-damped ease: pill & scroll share the exact same clock and curve
-      const ease = 1 - Math.exp(-9.5 * dt);
+      // Unified silky critically-damped ease: pill & float-accumulated scroll move in exact lockstep
+      const ease = 1 - Math.exp(-7.5 * dt);
       ms.top += (t.top - ms.top) * ease;
       ms.height += (t.height - ms.height) * ease;
 
@@ -540,19 +535,20 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
 
       let scrollPending = false;
       if (!userScrollingRef.current) {
-        const currentScroll = container.scrollTop;
-        const diffScroll = t.scroll - currentScroll;
-        if (Math.abs(diffScroll) >= 0.6) {
+        const diffScroll = t.scroll - ms.scroll;
+        if (Math.abs(diffScroll) >= 0.5) {
+          ms.scroll += diffScroll * ease;
           isProgrammaticScrollRef.current = true;
-          container.scrollTop = currentScroll + diffScroll * ease;
+          container.scrollTop = ms.scroll;
           scrollPending = true;
         } else {
+          ms.scroll = t.scroll;
           isProgrammaticScrollRef.current = true;
           container.scrollTop = t.scroll;
         }
       }
 
-      const pillPending = Math.abs(t.top - ms.top) >= 0.35 || Math.abs(t.height - ms.height) >= 0.35;
+      const pillPending = Math.abs(t.top - ms.top) >= 0.3 || Math.abs(t.height - ms.height) >= 0.3;
       if (pillPending || scrollPending) {
         ms.rafId = requestAnimationFrame(step);
       } else {
