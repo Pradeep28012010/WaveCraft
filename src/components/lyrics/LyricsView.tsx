@@ -34,12 +34,12 @@ interface LyricRowProps {
   nextLineTime: number;
   onSelectLine: (time: number) => void;
   onShareLine?: (quote: string) => void;
-  setRowRef: (index: number, el: HTMLDivElement | null) => void;
+  registerRow: (index: number, el: HTMLDivElement | null) => void;
 }
 
 /**
- * Memoized 120fps GPU-accelerated Lyric Row
- * Only re-renders when its own relative distance category to `activeIndex` changes.
+ * Memoized Lyric Row
+ * Unscaled static layout container so row offsetTop & offsetHeight stay exact across all devices.
  */
 const LyricRow = memo(
   ({
@@ -50,8 +50,15 @@ const LyricRow = memo(
     nextLineTime,
     onSelectLine,
     onShareLine,
-    setRowRef
+    registerRow
   }: LyricRowProps) => {
+    const localRowRef = useRef<HTMLDivElement>(null);
+
+    useLayoutEffect(() => {
+      registerRow(index, localRowRef.current);
+      return () => registerRow(index, null);
+    }, [index, registerRow]);
+
     const isCurrent = index === activeIndex;
     const isPast = index < activeIndex;
     const distance = activeIndex === -1 ? Math.min(index, 4) : Math.min(Math.abs(index - activeIndex), 4);
@@ -84,7 +91,7 @@ const LyricRow = memo(
     return (
       <div className="flex flex-col">
         <div
-          ref={(el) => setRowRef(index, el)}
+          ref={localRowRef}
           onClick={() => onSelectLine(line.time)}
           className={`group relative z-10 py-3 px-4 sm:px-5 rounded-2xl cursor-pointer select-text transition-colors duration-250 ease-out ${depthBlurClass} ${
             isCurrent ? '' : 'hover:bg-white/[0.04]'
@@ -161,7 +168,10 @@ const LyricRow = memo(
   (prev, next) => {
     if (
       prev.line !== next.line ||
-      prev.index !== next.index
+      prev.index !== next.index ||
+      prev.nextLineText !== next.nextLineText ||
+      prev.nextLineTime !== next.nextLineTime ||
+      prev.registerRow !== next.registerRow
     ) {
       return false;
     }
@@ -227,7 +237,6 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
   const containerRef = useRef<HTMLDivElement>(null);
   const lineRefs = useRef<Map<number, HTMLDivElement>>(new Map());
   const userScrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const scrollAnimRef = useRef<number>(0);
   const isProgrammaticScrollRef = useRef(false);
 
   const currentTrackDuration = usePlayerStore((s) => s.currentTrack?.duration);
@@ -249,6 +258,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
 
   useEffect(() => {
     lineRefs.current.clear();
+    motionStateRef.current.initialized = false;
     let isMounted = true;
     const fetchLyrics = async () => {
       if (!artist || !title) {
@@ -369,51 +379,12 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
   );
 
   const listContainerRef = useRef<HTMLDivElement>(null);
-  const [spotlightRect, setSpotlightRect] = useState<{ top: number; height: number } | null>(null);
-  const spotlightRectRef = useRef<{ top: number; height: number } | null>(null);
-  const canAnimateSpotlightRef = useRef(false);
+  const pillRef = useRef<HTMLDivElement>(null);
 
-  const setRowRef = useCallback((index: number, el: HTMLDivElement | null) => {
+  const registerRow = useCallback((index: number, el: HTMLDivElement | null) => {
     if (el) lineRefs.current.set(index, el);
     else lineRefs.current.delete(index);
   }, []);
-
-  useLayoutEffect(() => {
-    if (activeIndex < 0 || isLoading || lines.length === 0) {
-      canAnimateSpotlightRef.current = false;
-      spotlightRectRef.current = null;
-      setSpotlightRect(null);
-      return;
-    }
-    const measureSpotlight = () => {
-      const rowEl = lineRefs.current.get(activeIndex);
-      if (!rowEl) return;
-      const top = rowEl.offsetTop;
-      const height = rowEl.offsetHeight;
-      if (height > 0) {
-        const prev = spotlightRectRef.current;
-        if (prev && prev.top === top && prev.height === height) return;
-        canAnimateSpotlightRef.current = prev !== null;
-        const next = { top, height };
-        spotlightRectRef.current = next;
-        setSpotlightRect(next);
-      }
-    };
-    measureSpotlight();
-    const rafId = requestAnimationFrame(measureSpotlight);
-    const listEl = listContainerRef.current;
-    const rowEl = lineRefs.current.get(activeIndex);
-    if (typeof ResizeObserver === 'undefined') {
-      return () => cancelAnimationFrame(rafId);
-    }
-    const ro = new ResizeObserver(() => measureSpotlight());
-    if (rowEl) ro.observe(rowEl);
-    if (listEl) ro.observe(listEl);
-    return () => {
-      cancelAnimationFrame(rafId);
-      ro.disconnect();
-    };
-  }, [activeIndex, lines.length, isLoading, result, lyricsShowRomanization]);
 
   const handleSelectLine = useCallback(
     (time: number) => {
@@ -473,66 +444,140 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
   activeIndexRef.current = activeIndex;
   const userScrollingRef = useRef(userScrolling);
   userScrollingRef.current = userScrolling;
+  const isLoadingRef = useRef(isLoading);
+  isLoadingRef.current = isLoading;
+  const linesCountRef = useRef(lines.length);
+  linesCountRef.current = lines.length;
 
-  // Native 120Hz/144Hz/240Hz requestAnimationFrame Spring Scroll Interpolator (stable callback, zero re-trigger loops)
-  const animateScrollToActive = useCallback(() => {
+  const motionStateRef = useRef({
+    top: 0,
+    height: 0,
+    initialized: false,
+    rafId: 0
+  });
+
+  // Single unified 120fps animation engine driving BOTH the Liquid Glass pill and viewport scroll in exact lockstep
+  const syncLyricsMotion = useCallback((instantSnap = false) => {
+    const ms = motionStateRef.current;
+    cancelAnimationFrame(ms.rafId);
+
     const container = containerRef.current;
-    const targetIndex = activeIndexRef.current >= 0 ? activeIndexRef.current : 0;
-    const activeEl = lineRefs.current.get(targetIndex);
-    if (!container || !activeEl || container.clientHeight === 0) return;
+    const listEl = listContainerRef.current;
+    const pill = pillRef.current;
 
-    cancelAnimationFrame(scrollAnimRef.current);
-
-    // Compute unscaled layout offset relative to scroll container (immune to Framer scale/x transforms)
-    let offsetY = 0;
-    let node: HTMLElement | null = activeEl;
-    while (node && node !== container) {
-      offsetY += node.offsetTop;
-      node = node.offsetParent as HTMLElement | null;
-    }
-
-    const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
-    const idealScroll = offsetY - container.clientHeight * 0.38 + activeEl.offsetHeight / 2;
-    const targetScrollTop = Math.min(maxScroll, Math.max(0, idealScroll));
-
-    if (Math.abs(targetScrollTop - container.scrollTop) < 1) {
+    if (!container || !listEl || isLoadingRef.current || linesCountRef.current === 0) {
+      if (pill) pill.style.opacity = '0';
       return;
     }
 
-    isProgrammaticScrollRef.current = true;
+    const activeIdx = activeIndexRef.current;
+    const targetIdx = activeIdx >= 0 ? activeIdx : 0;
+    const activeEl = lineRefs.current.get(targetIdx);
+    if (!activeEl || container.clientHeight === 0) {
+      if (pill) pill.style.opacity = '0';
+      return;
+    }
+
+    const readTargets = () => {
+      const idx = activeIndexRef.current >= 0 ? activeIndexRef.current : 0;
+      const el = lineRefs.current.get(idx);
+      if (!el) return null;
+      const top = el.offsetTop;
+      const height = el.offsetHeight;
+      const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
+      const rowOffsetInViewport = listEl.offsetTop + top;
+      const idealScroll = rowOffsetInViewport - container.clientHeight * 0.38 + height / 2;
+      const scroll = Math.min(maxScroll, Math.max(0, idealScroll));
+      return { top, height, scroll };
+    };
+
+    const initial = readTargets();
+    if (!initial || initial.height <= 0) return;
+
+    // Snap immediately on first render or explicit reset so the pill never flies in from top or bottom
+    if (!ms.initialized || instantSnap) {
+      ms.top = initial.top;
+      ms.height = initial.height;
+      ms.initialized = true;
+      if (pill) {
+        pill.style.transform = `translate3d(0, ${initial.top.toFixed(2)}px, 0)`;
+        pill.style.height = `${initial.height.toFixed(2)}px`;
+        pill.style.opacity = activeIndexRef.current >= 0 ? '1' : '0';
+      }
+      if (!userScrollingRef.current) {
+        isProgrammaticScrollRef.current = true;
+        container.scrollTop = initial.scroll;
+        requestAnimationFrame(() => {
+          isProgrammaticScrollRef.current = false;
+        });
+      }
+      return;
+    }
+
     let lastTime = performance.now();
 
     const step = (now: number) => {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
-      const current = container.scrollTop;
-      const diff = targetScrollTop - current;
-
-      if (Math.abs(diff) < 0.75) {
-        container.scrollTop = targetScrollTop;
+      const t = readTargets();
+      if (!t || t.height <= 0) {
         isProgrammaticScrollRef.current = false;
+        ms.rafId = 0;
         return;
       }
 
-      // Calm monotonic exponential ease (never overshoots or bounces)
-      const factor = 1 - Math.exp(-7.5 * dt);
-      container.scrollTop = current + diff * factor;
-      scrollAnimRef.current = requestAnimationFrame(step);
+      // Unified critically-damped ease: pill & scroll share the exact same clock and curve
+      const ease = 1 - Math.exp(-9.5 * dt);
+      ms.top += (t.top - ms.top) * ease;
+      ms.height += (t.height - ms.height) * ease;
+
+      if (pill) {
+        pill.style.transform = `translate3d(0, ${ms.top.toFixed(2)}px, 0)`;
+        pill.style.height = `${ms.height.toFixed(2)}px`;
+        pill.style.opacity = activeIndexRef.current >= 0 ? '1' : '0';
+      }
+
+      let scrollPending = false;
+      if (!userScrollingRef.current) {
+        const currentScroll = container.scrollTop;
+        const diffScroll = t.scroll - currentScroll;
+        if (Math.abs(diffScroll) >= 0.6) {
+          isProgrammaticScrollRef.current = true;
+          container.scrollTop = currentScroll + diffScroll * ease;
+          scrollPending = true;
+        } else {
+          isProgrammaticScrollRef.current = true;
+          container.scrollTop = t.scroll;
+        }
+      }
+
+      const pillPending = Math.abs(t.top - ms.top) >= 0.35 || Math.abs(t.height - ms.height) >= 0.35;
+      if (pillPending || scrollPending) {
+        ms.rafId = requestAnimationFrame(step);
+      } else {
+        ms.top = t.top;
+        ms.height = t.height;
+        if (pill) {
+          pill.style.transform = `translate3d(0, ${t.top.toFixed(2)}px, 0)`;
+          pill.style.height = `${t.height.toFixed(2)}px`;
+          pill.style.opacity = activeIndexRef.current >= 0 ? '1' : '0';
+        }
+        isProgrammaticScrollRef.current = false;
+        ms.rafId = 0;
+      }
     };
 
-    scrollAnimRef.current = requestAnimationFrame(step);
+    ms.rafId = requestAnimationFrame(step);
   }, []);
 
-  useEffect(() => {
-    if (userScrolling || lines.length === 0 || isLoading) return;
-    const raf = requestAnimationFrame(() => animateScrollToActive());
+  useLayoutEffect(() => {
+    syncLyricsMotion(false);
     return () => {
-      cancelAnimationFrame(raf);
-      cancelAnimationFrame(scrollAnimRef.current);
+      cancelAnimationFrame(motionStateRef.current.rafId);
       isProgrammaticScrollRef.current = false;
     };
-  }, [activeIndex, lines.length, isLoading, userScrolling, animateScrollToActive]);
+  }, [activeIndex, lines.length, isLoading, userScrolling, lyricsShowRomanization, result, syncLyricsMotion]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -545,17 +590,14 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
       if (w === prevW && h === prevH) return;
       prevW = w;
       prevH = h;
-      if (!userScrollingRef.current) {
-        animateScrollToActive();
-      }
+      syncLyricsMotion(true);
     });
     ro.observe(container);
     return () => ro.disconnect();
-  }, [animateScrollToActive]);
+  }, [syncLyricsMotion]);
 
   const handleUserScrollInteraction = useCallback(() => {
     if (isProgrammaticScrollRef.current) return;
-    cancelAnimationFrame(scrollAnimRef.current);
     setUserScrolling(true);
     if (userScrollTimeoutRef.current) {
       clearTimeout(userScrollTimeoutRef.current);
@@ -567,7 +609,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
 
   useEffect(() => {
     return () => {
-      cancelAnimationFrame(scrollAnimRef.current);
+      cancelAnimationFrame(motionStateRef.current.rafId);
       if (userScrollTimeoutRef.current) clearTimeout(userScrollTimeoutRef.current);
     };
   }, []);
@@ -1017,21 +1059,14 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
           </div>
         ) : lines.length > 0 ? (
           <div ref={listContainerRef} className="relative flex flex-col gap-3.5 pb-40 pt-8">
-            {activeIndex >= 0 && spotlightRect && (
-              <div
-                aria-hidden="true"
-                style={{
-                  transform: `translate3d(0, ${spotlightRect.top}px, 0)`,
-                  height: `${spotlightRect.height}px`,
-                  transition: canAnimateSpotlightRef.current
-                    ? 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1), height 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease'
-                    : 'opacity 180ms ease'
-                }}
-                className="absolute inset-x-0 top-0 rounded-2xl bg-gradient-to-r from-white/[0.15] via-white/[0.07] to-white/[0.025] ring-1 ring-white/22 shadow-[0_14px_38px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] pointer-events-none z-0 overflow-hidden will-change-transform"
-              >
-                <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-[var(--color-accent)] shadow-[0_0_12px_var(--color-accent)]" />
-              </div>
-            )}
+            <div
+              ref={pillRef}
+              aria-hidden="true"
+              style={{ opacity: 0, height: 0, transform: 'translate3d(0, 0px, 0)' }}
+              className="absolute inset-x-0 top-0 rounded-2xl bg-gradient-to-r from-white/[0.15] via-white/[0.07] to-white/[0.025] ring-1 ring-white/22 shadow-[0_14px_38px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] pointer-events-none z-0 overflow-hidden will-change-transform transition-opacity duration-200"
+            >
+              <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-[var(--color-accent)] shadow-[0_0_12px_var(--color-accent)]" />
+            </div>
             {activeIndex === -1 && lines[0]?.time > 3.5 && (
               <div className="flex items-center gap-2.5 py-3 px-4">
                 <span className="w-3 h-3 rounded-full bg-white animate-pulse" />
@@ -1058,7 +1093,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
                   nextLineTime={nextLineTime}
                   onSelectLine={handleSelectLine}
                   onShareLine={onShareLyric}
-                  setRowRef={setRowRef}
+                  registerRow={registerRow}
                 />
               );
             })}
@@ -1109,7 +1144,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
             transition={{ type: 'spring', stiffness: 360, damping: 26 }}
             onClick={() => {
               setUserScrolling(false);
-              animateScrollToActive();
+              syncLyricsMotion(false);
             }}
             className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-full glass-button-primary text-white text-xs font-extrabold tracking-wide flex items-center gap-2 cursor-pointer hover:scale-105 active:scale-95 transition-transform whitespace-nowrap"
           >
