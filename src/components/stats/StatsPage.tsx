@@ -535,23 +535,24 @@ export default function StatsPage() {
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-3xl liquid-glass border-0 p-6 sm:p-10 shadow-2xl"
+        className="relative overflow-hidden rounded-[28px] bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] p-6 sm:p-9 shadow-[0_24px_64px_rgba(0,0,0,0.48)]"
       >
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
         <div
-          className="absolute -right-20 -top-24 w-96 h-96 rounded-full blur-3xl opacity-40 pointer-events-none"
+          className="absolute -right-20 -top-24 w-96 h-96 rounded-full blur-3xl opacity-35 pointer-events-none"
           style={{
             background: `radial-gradient(circle, ${auraProfile.colors[0]}, ${auraProfile.colors[1]}, transparent)`
           }}
         />
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--color-accent)]/20 border border-[var(--color-accent)]/30 text-[11px] font-extrabold uppercase tracking-widest text-[var(--color-accent)] mb-3">
-              <span>🏆 WAVECRAFT WRAPPED • LISTENER PASSPORT</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--color-accent)]/15 ring-1 ring-[var(--color-accent)]/30 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--color-accent)] mb-3">
+              <span>WaveCraft Replay • Listener Passport</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+            <h1 className="text-3xl sm:text-4xl font-black tracking-[-0.03em] text-white">
               Your Audio Aura: <span className="gradient-text">{auraProfile.title}</span>
             </h1>
-            <p className="text-sm sm:text-base text-white/65 mt-2 leading-relaxed">
+            <p className="text-xs sm:text-sm text-white/60 mt-2 leading-relaxed font-medium">
               {auraProfile.subtitle}. You have unlocked{' '}
               <strong className="text-white">
                 {unlockedCount} of {badges.length} Studio Achievements
@@ -565,48 +566,48 @@ export default function StatsPage() {
             whileTap={{ scale: 0.96 }}
             onClick={handleDownloadWrappedPoster}
             disabled={isExportingPoster}
-            className="px-6 py-3.5 rounded-2xl glass-button-primary text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2.5 cursor-pointer flex-shrink-0"
+            className="px-6 py-3 rounded-full glass-button-primary ring-1 ring-white/25 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer flex-shrink-0 shadow-[0_12px_28px_rgba(250,45,72,0.32)]"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            <span>{isExportingPoster ? 'Rendering Poster...' : 'Download Wrapped Poster'}</span>
+            <span>{isExportingPoster ? 'Rendering Poster...' : 'Download Passport'}</span>
           </motion.button>
         </div>
       </motion.div>
 
-      {/* Stats Cards Row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <GlassCard className="p-5 flex flex-col gap-1.5">
-          <span className="text-xs uppercase tracking-wider text-white/45 font-bold">
-            Total Stream Time
+      {/* Bento Stats Row */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4">
+        <div className="rounded-[24px] bg-white/[0.045] backdrop-blur-2xl ring-1 ring-white/[0.1] p-5 flex flex-col gap-1.5">
+          <span className="text-[11px] uppercase tracking-[0.12em] text-white/45 font-bold">
+            Stream Time
           </span>
-          <span className="text-2xl sm:text-3xl font-black text-white">
+          <span className="text-2xl sm:text-3xl font-black text-white tabular-nums">
             {formatListeningTime(totalMinutes)}
           </span>
-        </GlassCard>
-        <GlassCard className="p-5 flex flex-col gap-1.5">
-          <span className="text-xs uppercase tracking-wider text-white/45 font-bold">
+        </div>
+        <div className="rounded-[24px] bg-white/[0.045] backdrop-blur-2xl ring-1 ring-white/[0.1] p-5 flex flex-col gap-1.5">
+          <span className="text-[11px] uppercase tracking-[0.12em] text-white/45 font-bold">
             Tracks Streamed
           </span>
-          <span className="text-2xl sm:text-3xl font-black text-white">{totalListens}</span>
-        </GlassCard>
-        <GlassCard className="p-5 flex flex-col gap-1.5">
-          <span className="text-xs uppercase tracking-wider text-white/45 font-bold">
+          <span className="text-2xl sm:text-3xl font-black text-white tabular-nums">{totalListens}</span>
+        </div>
+        <div className="rounded-[24px] bg-white/[0.045] backdrop-blur-2xl ring-1 ring-white/[0.1] p-5 flex flex-col gap-1.5">
+          <span className="text-[11px] uppercase tracking-[0.12em] text-white/45 font-bold">
             Unique Artists
           </span>
-          <span className="text-2xl sm:text-3xl font-black text-white">{uniqueArtists}</span>
-        </GlassCard>
-        <GlassCard className="p-5 flex flex-col gap-1.5">
-          <span className="text-xs uppercase tracking-wider text-white/45 font-bold">
+          <span className="text-2xl sm:text-3xl font-black text-white tabular-nums">{uniqueArtists}</span>
+        </div>
+        <div className="rounded-[24px] bg-white/[0.045] backdrop-blur-2xl ring-1 ring-white/[0.1] p-5 flex flex-col gap-1.5">
+          <span className="text-[11px] uppercase tracking-[0.12em] text-white/45 font-bold">
             Badges Unlocked
           </span>
-          <span className="text-2xl sm:text-3xl font-black text-[var(--color-accent)]">
+          <span className="text-2xl sm:text-3xl font-black text-[var(--color-accent)] tabular-nums">
             {unlockedCount} / {badges.length}
           </span>
-        </GlassCard>
+        </div>
       </div>
 
       {/* Unlockable Listener Achievements Grid with Live Progress Bars */}
@@ -777,7 +778,7 @@ export default function StatsPage() {
             <h2 className="text-xl font-extrabold text-white">🔥 Most Played Tracks</h2>
             <span className="text-xs text-white/45">Click any track to play</span>
           </div>
-          <GlassCard className="p-2">
+          <div className="rounded-[24px] bg-white/[0.045] backdrop-blur-2xl ring-1 ring-white/[0.1] p-2">
             {topTracks.length > 0 ? (
               <div className="flex flex-col divide-y divide-white/5">
                 {topTracks.map((track, idx) => (
@@ -806,34 +807,34 @@ export default function StatsPage() {
                 Play any song from Listen Now or Search to populate your Top Rotation!
               </div>
             )}
-          </GlassCard>
+          </div>
         </div>
 
         <div className="flex flex-col gap-4">
-          <h2 className="text-xl font-extrabold text-white">👑 Top Artists</h2>
+          <h2 className="text-lg sm:text-[22px] font-bold text-white tracking-[-0.02em]">Top Artists</h2>
           {topArtists.length > 0 ? (
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2.5">
               {topArtists.map((artist, idx) => {
                 const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
                 return (
-                  <GlassCard key={idx} className="p-4 flex items-center justify-between gap-2">
+                  <div key={idx} className="rounded-2xl bg-white/[0.045] backdrop-blur-2xl ring-1 ring-white/[0.1] p-4 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-sm font-bold flex-shrink-0">
                         {medal}
                       </div>
                       <span className="text-sm font-bold text-white truncate">{artist.artist}</span>
                     </div>
-                    <span className="text-xs font-semibold text-white/50 whitespace-nowrap flex-shrink-0">
+                    <span className="text-xs font-semibold text-white/50 whitespace-nowrap flex-shrink-0 tabular-nums">
                       {artist.count} {artist.count === 1 ? 'play' : 'plays'}
                     </span>
-                  </GlassCard>
+                  </div>
                 );
               })}
             </div>
           ) : (
-            <GlassCard className="p-6 text-center text-xs text-white/50">
+            <div className="rounded-[24px] bg-white/[0.045] backdrop-blur-2xl ring-1 ring-white/[0.1] p-6 text-center text-xs text-white/50">
               Your top artists will appear here as you stream.
-            </GlassCard>
+            </div>
           )}
         </div>
       </div>

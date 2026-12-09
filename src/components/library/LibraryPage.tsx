@@ -160,8 +160,8 @@ export default function LibraryPage() {
 
   return (
     <div className="pb-48 sm:pb-32 pt-2 text-white min-h-screen">
-      {/* Editorial Liquid Glass Header Stage */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white/[0.08] via-white/[0.025] to-transparent ring-1 ring-white/15 p-5 sm:p-6 mb-6 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+      {/* Editorial VisionOS Spatial Header Stage */}
+      <div className="relative overflow-hidden rounded-[28px] bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] p-5 sm:p-6 mb-6 shadow-[0_24px_64px_rgba(0,0,0,0.45)]">
         {/* Top specular edge highlight */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
         {/* Subtle ambient accent glow */}
@@ -453,7 +453,7 @@ export default function LibraryPage() {
       )}
 
       {/* Library View Toolbar: Search Filter, Sort, View Toggle */}
-      <div className="relative overflow-hidden flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-8 p-2.5 sm:p-3 rounded-2xl bg-gradient-to-r from-white/[0.06] via-white/[0.03] to-white/[0.05] backdrop-blur-2xl ring-1 ring-white/15 shadow-[0_14px_34px_rgba(0,0,0,0.28)]">
+      <div className="relative overflow-hidden flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-8 p-2.5 sm:p-3 rounded-2xl bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] shadow-[0_14px_34px_rgba(0,0,0,0.28)]">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
         {/* Search within Library */}
         <div className="relative flex-1 max-w-md">

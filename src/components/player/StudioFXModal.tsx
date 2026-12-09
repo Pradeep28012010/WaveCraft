@@ -731,7 +731,7 @@ function StudioFXModalContent({ onClose }: { onClose: () => void }) {
               </span>
             </div>
             <p className="text-[11px] text-white/55 font-medium truncate mt-0.5">
-              360° Spatial Audio • Catmull-Rom Spline EQ • 12AX7 Tube Saturation
+              Spatial Soundstage • 10-Band Spline EQ • Warmth & Ambience
             </p>
           </div>
         </div>

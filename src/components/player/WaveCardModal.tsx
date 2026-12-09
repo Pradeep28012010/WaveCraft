@@ -1199,8 +1199,9 @@ export default function WaveCardModal({
           exit={{ scale: 0.96, opacity: 0, y: 10 }}
           transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
           onClick={(e) => e.stopPropagation()}
-          className="relative z-10 pointer-events-auto w-full max-w-4xl rounded-3xl modal-glass-panel backdrop-blur-2xl backdrop-saturate-150 p-4 sm:p-8 max-h-[90vh] overflow-y-auto glass-heavy liquid-glass"
+          className="relative z-10 pointer-events-auto w-full max-w-4xl rounded-[28px] modal-glass-panel bg-[#0a0c14]/90 backdrop-blur-3xl backdrop-saturate-150 ring-1 ring-white/[0.14] p-4 sm:p-8 max-h-[90vh] overflow-y-auto shadow-[0_32px_90px_rgba(0,0,0,0.8)]"
         >
+          <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-widest text-[var(--color-accent)]">

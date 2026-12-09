@@ -380,10 +380,10 @@ function QueuePanelContent({ onClose }: { onClose: () => void }) {
             animate={isPhone ? { y: 0, opacity: 1, filter: 'blur(0px)' } : { x: 0, opacity: 1, filter: 'blur(0px)' }}
             exit={isPhone ? { y: '100%', opacity: 0, filter: 'blur(10px)', pointerEvents: 'none' } : { x: '104%', opacity: 0, filter: 'blur(10px)', pointerEvents: 'none' }}
             transition={{ type: 'spring', damping: 30, stiffness: 320, mass: 0.65 }}
-            className={`fixed z-[110] pointer-events-auto flex flex-col overflow-hidden text-white select-none ${
+            className={`fixed z-[110] pointer-events-auto flex flex-col overflow-hidden text-white select-none backdrop-blur-3xl bg-[#0a0c14]/88 ${
               isPhone
-                ? 'inset-x-0 bottom-0 max-h-[88vh] rounded-t-[32px] glass-heavy liquid-glass border-0 shadow-[0_-20px_60px_rgba(0,0,0,0.95)]'
-                : 'top-2.5 bottom-2.5 right-2.5 w-[calc(100vw-20px)] max-w-[435px] rounded-3xl glass-heavy liquid-glass border-0 shadow-[0_30px_90px_rgba(0,0,0,0.88)]'
+                ? 'inset-x-0 bottom-0 max-h-[88vh] rounded-t-[32px] ring-1 ring-white/[0.14] shadow-[0_-20px_60px_rgba(0,0,0,0.95)]'
+                : 'top-2.5 bottom-2.5 right-2.5 w-[calc(100vw-20px)] max-w-[435px] rounded-[28px] ring-1 ring-white/[0.14] shadow-[0_30px_90px_rgba(0,0,0,0.88)]'
             }`}
             style={{
               paddingBottom: isPhone ? 'max(env(safe-area-inset-bottom, 0px), 12px)' : undefined

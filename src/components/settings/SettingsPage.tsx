@@ -409,7 +409,7 @@ export default function SettingsPage() {
       {/* ===================================================================== */}
       {/* STUDIO CONTROL CENTER — COMPACT COMMAND DECK                          */}
       {/* ===================================================================== */}
-      <div className="relative rounded-3xl bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent ring-1 ring-white/15 p-5 sm:p-6 overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.5)]">
+      <div className="relative rounded-[28px] bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] p-5 sm:p-6 overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,0.45)]">
         {/* Specular Top Rim */}
         <div className="absolute inset-x-8 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none" />
         {/* Ambient Accent Glow */}
@@ -484,7 +484,7 @@ export default function SettingsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Category Rail: Horizontal Capsule on Mobile, Sticky Vertical Rail on Desktop */}
         <aside className="lg:col-span-3 lg:sticky lg:top-20">
-          <div className="flex lg:flex-col flex-nowrap items-stretch gap-1 p-1.5 lg:p-2 rounded-2xl lg:rounded-3xl bg-white/[0.03] ring-1 ring-white/10 overflow-x-auto lg:overflow-visible no-scrollbar backdrop-blur-2xl">
+          <div className="flex lg:flex-col flex-nowrap items-stretch gap-1 p-1.5 lg:p-2 rounded-2xl lg:rounded-[24px] bg-white/[0.04] ring-1 ring-white/[0.1] overflow-x-auto lg:overflow-visible no-scrollbar backdrop-blur-2xl">
             <LayoutGroup id="settings-category-tabs">
               {[
                 { id: 'all', label: 'All Settings' },
@@ -547,7 +547,7 @@ export default function SettingsPage() {
           <SettingsEqualizer />
 
           {/* Extra Acoustic DSP Punch & Spatial Controls */}
-          <div className="rounded-3xl liquid-glass ring-1 ring-white/10 p-3 sm:p-4 flex flex-col gap-1 shadow-md">
+          <div className="rounded-[24px] bg-white/[0.04] backdrop-blur-2xl ring-1 ring-white/[0.1] p-3 sm:p-4 flex flex-col gap-1 shadow-md">
             <InsetSettingRow
               icon={<span className="text-sm">💥</span>}
               iconBg="bg-rose-500/20 text-rose-300 border-rose-500/30"
@@ -607,7 +607,7 @@ export default function SettingsPage() {
             </p>
           </div>
 
-          <div className="rounded-3xl liquid-glass ring-1 ring-white/10 p-3 sm:p-4 flex flex-col gap-1 shadow-md">
+          <div className="rounded-[24px] bg-white/[0.04] backdrop-blur-2xl ring-1 ring-white/[0.1] p-3 sm:p-4 flex flex-col gap-1 shadow-md">
             <InsetSettingRow
               icon={<span className="text-sm">⚡</span>}
               iconBg="bg-blue-500/20 text-blue-300 border-blue-500/30"
@@ -768,7 +768,7 @@ export default function SettingsPage() {
             </p>
           </div>
 
-          <div className="rounded-3xl liquid-glass ring-1 ring-white/10 p-3 sm:p-4 flex flex-col gap-1 shadow-md">
+          <div className="rounded-[24px] bg-white/[0.04] backdrop-blur-2xl ring-1 ring-white/[0.1] p-3 sm:p-4 flex flex-col gap-1 shadow-md">
             <InsetSettingRow
               icon={<span className="text-sm">🌈</span>}
               iconBg="bg-pink-500/20 text-pink-300 border-pink-500/30"
@@ -1131,7 +1131,7 @@ export default function SettingsPage() {
             </p>
           </div>
 
-          <div className="rounded-3xl liquid-glass ring-1 ring-white/10 p-3 sm:p-4 flex flex-col gap-1 shadow-md">
+          <div className="rounded-[24px] bg-white/[0.04] backdrop-blur-2xl ring-1 ring-white/[0.1] p-3 sm:p-4 flex flex-col gap-1 shadow-md">
             <InsetSettingRow
               icon={<span className="text-sm">📜</span>}
               iconBg="bg-cyan-500/20 text-cyan-300 border-cyan-500/30"
@@ -1235,7 +1235,7 @@ export default function SettingsPage() {
             </p>
           </div>
 
-          <div className="rounded-3xl liquid-glass ring-1 ring-white/10 p-3 sm:p-4 flex flex-col gap-1 shadow-md">
+          <div className="rounded-[24px] bg-white/[0.04] backdrop-blur-2xl ring-1 ring-white/[0.1] p-3 sm:p-4 flex flex-col gap-1 shadow-md">
             <InsetSettingRow
               icon={<span className="text-sm">📳</span>}
               iconBg="bg-amber-500/20 text-amber-300 border-amber-500/30"
@@ -1308,7 +1308,7 @@ export default function SettingsPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Offline Vault Manager */}
-            <div className="rounded-3xl liquid-glass ring-1 ring-white/10 p-4 flex flex-col justify-between shadow-md">
+            <div className="rounded-[24px] bg-white/[0.04] backdrop-blur-2xl ring-1 ring-white/[0.1] p-4 flex flex-col justify-between shadow-md">
               <div>
                 <div className="flex items-center justify-between">
                   <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -1363,7 +1363,7 @@ export default function SettingsPage() {
             </div>
 
             {/* Cache Quota Manager */}
-            <div className="rounded-3xl liquid-glass ring-1 ring-white/10 p-4 flex flex-col justify-between shadow-md">
+            <div className="rounded-[24px] bg-white/[0.04] backdrop-blur-2xl ring-1 ring-white/[0.1] p-4 flex flex-col justify-between shadow-md">
               <div>
                 <div className="flex items-center justify-between">
                   <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -1430,7 +1430,7 @@ export default function SettingsPage() {
             </div>
 
             {/* Cloud Device Sync (Beam to Phone / PC) */}
-            <div className="rounded-3xl liquid-glass ring-1 ring-white/10 p-4 flex flex-col justify-between shadow-md md:col-span-2 border border-violet-500/20 bg-gradient-to-br from-violet-500/[0.04] to-transparent">
+            <div className="rounded-[24px] bg-white/[0.04] backdrop-blur-2xl ring-1 ring-white/[0.1] p-4 flex flex-col justify-between shadow-md md:col-span-2 border border-violet-500/20 bg-gradient-to-br from-violet-500/[0.04] to-transparent">
               <div>
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -1523,7 +1523,7 @@ export default function SettingsPage() {
             </div>
 
             {/* Library Backup & Reset */}
-            <div className="rounded-3xl liquid-glass ring-1 ring-white/10 p-4 flex flex-col justify-between shadow-md md:col-span-2">
+            <div className="rounded-[24px] bg-white/[0.04] backdrop-blur-2xl ring-1 ring-white/[0.1] p-4 flex flex-col justify-between shadow-md md:col-span-2">
               <div>
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -1595,7 +1595,7 @@ export default function SettingsPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Feedback & Bug Reporting */}
-            <div className="rounded-3xl liquid-glass ring-1 ring-white/10 p-4 flex flex-col justify-between shadow-md">
+            <div className="rounded-[24px] bg-white/[0.04] backdrop-blur-2xl ring-1 ring-white/[0.1] p-4 flex flex-col justify-between shadow-md">
               <div>
                 <div className="flex items-center justify-between">
                   <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -1629,7 +1629,7 @@ export default function SettingsPage() {
             </div>
 
             {/* In-App Auto-Updates */}
-            <div className="rounded-3xl liquid-glass ring-1 ring-white/10 p-4 flex flex-col justify-between shadow-md">
+            <div className="rounded-[24px] bg-white/[0.04] backdrop-blur-2xl ring-1 ring-white/[0.1] p-4 flex flex-col justify-between shadow-md">
               <div>
                 <div className="flex items-center justify-between">
                   <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -1691,7 +1691,7 @@ export default function SettingsPage() {
             </div>
 
             {/* About WaveCraft Spatial Edition */}
-            <div className="rounded-3xl liquid-glass ring-1 ring-white/10 p-4 flex flex-col justify-between gap-3 shadow-md md:col-span-2">
+            <div className="rounded-[24px] bg-white/[0.04] backdrop-blur-2xl ring-1 ring-white/[0.1] p-4 flex flex-col justify-between gap-3 shadow-md md:col-span-2">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[var(--color-accent)] to-purple-600 flex items-center justify-center text-white font-extrabold text-xl shadow-lg flex-shrink-0">
                   W

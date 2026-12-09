@@ -398,8 +398,9 @@ export default function PlaylistView() {
         />
       </div>
 
-      {/* Editorial Liquid Glass Playlist Stage */}
-      <div className="relative z-20 rounded-3xl liquid-glass ring-1 ring-white/12 p-5 sm:p-7 mb-6 overflow-visible">
+      {/* Editorial VisionOS Spatial Playlist Stage */}
+      <div className="relative z-20 rounded-[28px] bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] p-5 sm:p-7 mb-6 overflow-visible shadow-[0_24px_64px_rgba(0,0,0,0.45)]">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
         <div
           className="pointer-events-none absolute -top-16 -left-16 w-64 h-64 rounded-full blur-[110px] opacity-25"
           style={{

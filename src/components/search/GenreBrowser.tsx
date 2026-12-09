@@ -46,16 +46,10 @@ function GenreBrowser({
   return (
     <section className="py-2 text-white">
       {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
         <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="w-2 h-2 rounded-full bg-[var(--color-accent)] animate-pulse" />
-            <span className="text-[11px] font-black uppercase tracking-widest text-[var(--color-accent)]">
-              Curated Stations
-            </span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">{title}</h2>
-          <p className="text-white/60 text-xs sm:text-sm mt-1">{subtitle}</p>
+          <h2 className="text-lg sm:text-[22px] font-bold tracking-[-0.02em] text-white">{title}</h2>
+          <p className="text-white/50 text-xs mt-0.5 font-medium">{subtitle}</p>
         </div>
 
         {/* Pure-Horizontal Liquid Glass Filter Pills */}
@@ -81,7 +75,7 @@ function GenreBrowser({
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: Math.min(0.24, idx * 0.025), duration: 0.25 }}
             onClick={() => handleGenreClick(genre.query || genre.name)}
-            className={`group relative overflow-hidden rounded-2xl h-36 sm:h-40 p-4 sm:p-5 text-left ring-1 ring-white/15 hover:ring-white/30 liquid-glass shadow-xl cursor-pointer hover:scale-[1.025] hover:shadow-[0_20px_40px_rgba(0,0,0,0.65)] active:scale-[0.97] transition-all duration-300 select-none ${genre.colorClass}`}
+            className={`group relative overflow-hidden rounded-[24px] h-36 sm:h-40 p-4 sm:p-5 text-left ring-1 ring-white/[0.14] hover:ring-white/30 shadow-xl cursor-pointer hover:scale-[1.02] hover:shadow-[0_20px_40px_rgba(0,0,0,0.65)] active:scale-[0.97] transition-all duration-300 select-none ${genre.colorClass}`}
           >
             {/* Specular Edge & Gradient Sheen */}
             <div className="absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/50 to-transparent opacity-80" />

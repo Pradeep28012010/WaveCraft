@@ -95,8 +95,9 @@ export default function LikedSongs() {
         <GlassBreadcrumb current="Liked Songs" />
       </div>
 
-      {/* Editorial Liquid Glass Stage */}
-      <div className="relative z-20 rounded-3xl liquid-glass ring-1 ring-white/12 p-5 sm:p-7 mb-6 overflow-visible">
+      {/* Editorial VisionOS Spatial Stage */}
+      <div className="relative z-20 rounded-[28px] bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] p-5 sm:p-7 mb-6 overflow-visible shadow-[0_24px_64px_rgba(0,0,0,0.45)]">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
         <div
           className="pointer-events-none absolute -top-16 -left-16 w-64 h-64 rounded-full blur-[110px] opacity-25"
           style={{ background: 'radial-gradient(circle, #f43f5e, transparent 70%)' }}
@@ -111,7 +112,7 @@ export default function LikedSongs() {
           </div>
 
           <div className="flex flex-col gap-2 flex-grow min-w-0">
-            <span className="uppercase text-[10px] font-black tracking-[0.18em] text-rose-300/85">
+            <span className="inline-flex items-center gap-1.5 w-fit px-2.5 py-0.5 rounded-full bg-rose-500/15 ring-1 ring-rose-400/25 uppercase text-[10px] font-bold tracking-[0.14em] text-rose-300">
               Favorites Collection
             </span>
             <h1 className="text-3xl sm:text-5xl font-black tracking-[-0.03em] leading-tight text-white">
@@ -119,7 +120,7 @@ export default function LikedSongs() {
             </h1>
             <p className="text-xs sm:text-sm text-white/60 font-medium">
               <span className="font-bold text-white">{filteredAndSortedSongs.length}</span>{' '}
-              favorite {filteredAndSortedSongs.length === 1 ? 'track' : 'tracks'} • 320kbps Studio HD
+              favorite {filteredAndSortedSongs.length === 1 ? 'track' : 'tracks'}
             </p>
           </div>
         </div>
@@ -240,7 +241,7 @@ export default function LikedSongs() {
       <LayoutGroup id="liked-songs-track-list">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col gap-1.5">
           {filteredAndSortedSongs.length === 0 ? (
-            <div className="text-center py-16 text-white/50 liquid-glass rounded-3xl ring-1 ring-white/10">
+            <div className="text-center py-16 text-white/50 bg-white/[0.04] backdrop-blur-2xl rounded-[28px] ring-1 ring-white/[0.1]">
               <p className="text-lg font-bold text-white">No liked songs yet</p>
               <p className="text-sm mt-1">Tap the heart icon on any track to save it here.</p>
             </div>

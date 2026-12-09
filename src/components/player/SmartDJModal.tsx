@@ -145,7 +145,7 @@ export const SmartDJModal = memo(({ isOpen, onClose }: SmartDJModalProps) => {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 18 }}
             transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-            className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto no-scrollbar rounded-t-[32px] sm:rounded-[30px] modal-glass-panel ring-1 ring-white/20 p-4 sm:p-7 shadow-[0_32px_90px_rgba(0,0,0,0.75)] text-white"
+            className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto no-scrollbar rounded-t-[32px] sm:rounded-[28px] modal-glass-panel ring-1 ring-white/[0.14] p-4 sm:p-7 shadow-[0_32px_90px_rgba(0,0,0,0.75)] text-white"
           >
             {/* Top Specular Rim Reflection */}
             <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />

@@ -279,8 +279,8 @@ export default function DownloadsPage() {
 
       <GlassBreadcrumb backTo="/library" backLabel="Library" current="Offline Audio Vault" className="mb-4" />
 
-      {/* Editorial Liquid Glass Header Stage */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white/[0.08] via-white/[0.025] to-transparent ring-1 ring-white/15 p-5 sm:p-6 mb-6 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+      {/* Editorial VisionOS Spatial Header Stage */}
+      <div className="relative overflow-hidden rounded-[28px] bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] p-5 sm:p-6 mb-6 shadow-[0_24px_64px_rgba(0,0,0,0.45)]">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
         <div
           className="pointer-events-none absolute -right-16 -top-16 w-64 h-64 rounded-full blur-3xl opacity-20"
@@ -418,7 +418,7 @@ export default function DownloadsPage() {
       {/* Bento Storage Telemetry + Drag-and-Drop Console */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-6 items-stretch">
         {/* Left: Storage, Bitrate & Auto-Cache Telemetry (7 cols) */}
-        <div className="lg:col-span-7 relative overflow-hidden rounded-3xl bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent backdrop-blur-2xl ring-1 ring-white/15 p-5 shadow-[0_18px_45px_rgba(0,0,0,0.32)] flex flex-col justify-between gap-4">
+        <div className="lg:col-span-7 relative overflow-hidden rounded-[28px] bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.32)] flex flex-col justify-between gap-4">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
