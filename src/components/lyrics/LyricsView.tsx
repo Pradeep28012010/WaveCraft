@@ -26,6 +26,38 @@ interface LyricsViewProps {
 
 const formatTimestamp = (seconds: number) => (seconds < 0 || isNaN(seconds) ? '' : formatTime(seconds));
 
+const InterludeBadge = ({ label, active }: { label: string; active: boolean }) => (
+  <div
+    className={`flex items-center gap-3 px-4 sm:px-5 py-2.5 transition-opacity duration-300 ${
+      active ? 'opacity-100' : 'opacity-25'
+    }`}
+  >
+    <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/[0.11] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md">
+      <div className="flex items-end gap-[2.5px] h-3">
+        <span
+          className={`w-[2.5px] rounded-full bg-gradient-to-t from-[var(--color-accent)] to-white/90 transition-all ${
+            active ? 'h-2.5 animate-pulse' : 'h-1.5 opacity-60'
+          }`}
+        />
+        <span
+          className={`w-[2.5px] rounded-full bg-gradient-to-t from-[var(--color-accent)] to-white/90 transition-all ${
+            active ? 'h-3 animate-pulse [animation-delay:180ms]' : 'h-2.5 opacity-60'
+          }`}
+        />
+        <span
+          className={`w-[2.5px] rounded-full bg-gradient-to-t from-[var(--color-accent)] to-white/90 transition-all ${
+            active ? 'h-2 animate-pulse [animation-delay:360ms]' : 'h-1 opacity-60'
+          }`}
+        />
+      </div>
+      <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/75">
+        {label}
+      </span>
+    </div>
+    <div className="h-px flex-1 bg-gradient-to-r from-white/[0.12] to-transparent" />
+  </div>
+);
+
 interface LyricRowProps {
   line: LyricLine;
   nextLineText?: string;
@@ -178,20 +210,7 @@ const LyricRow = memo(
           </motion.div>
         </div>
 
-        {hasBridgeGap && (
-          <div
-            className={`flex items-center gap-2 pl-6 py-2 transition-opacity duration-300 ${
-              isCurrent ? 'opacity-100' : 'opacity-20'
-            }`}
-          >
-            <span className={`w-2 h-2 rounded-full bg-[var(--color-accent)] ${isCurrent ? 'animate-pulse' : ''}`} />
-            <span className={`w-2 h-2 rounded-full bg-[var(--color-accent)] ${isCurrent ? 'animate-pulse [animation-delay:180ms]' : ''}`} />
-            <span className={`w-2 h-2 rounded-full bg-[var(--color-accent)] ${isCurrent ? 'animate-pulse [animation-delay:360ms]' : ''}`} />
-            <span className="text-[10px] font-bold uppercase tracking-widest text-white/45 ml-1">
-              Musical Interlude
-            </span>
-          </div>
-        )}
+        {hasBridgeGap && <InterludeBadge label="Musical Interlude" active={isCurrent} />}
       </div>
     );
   },
@@ -1015,14 +1034,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
           <LayoutGroup id="lyrics-spotlight">
           <div className="relative flex flex-col gap-3.5 pb-40 pt-8">
             {activeIndex === -1 && lines[0]?.time > 3.5 && (
-              <div className="flex items-center gap-2.5 py-3 px-4">
-                <span className="w-3 h-3 rounded-full bg-white animate-pulse" />
-                <span className="w-3 h-3 rounded-full bg-white animate-pulse [animation-delay:200ms]" />
-                <span className="w-3 h-3 rounded-full bg-white animate-pulse [animation-delay:400ms]" />
-                <span className="text-xs font-bold uppercase tracking-widest text-white/50 ml-2">
-                  Instrumental Intro
-                </span>
-              </div>
+              <InterludeBadge label="Instrumental Intro" active />
             )}
 
             {lines.map((line, index) => {
