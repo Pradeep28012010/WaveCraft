@@ -183,7 +183,7 @@ export function parseTrackMetadata(rawTitle, rawArtist) {
 export function normalizeForMatch(str) {
   return (str || '')
     .toLowerCase()
-    .replace(/[^\w\s]/g, ' ')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -308,7 +308,7 @@ export async function fetchMultiSourceLyrics(rawTitle, rawArtist, duration = 0) 
           }))
           .filter((c) => c.score >= 0.65)
           .sort((a, b) => {
-            if (Boolean(b.item.syncedLyrics) !== Boolean(a.item.syncedLyrics)) {
+            if (Math.abs(b.score - a.score) <= 0.15 && Boolean(b.item.syncedLyrics) !== Boolean(a.item.syncedLyrics)) {
               return b.item.syncedLyrics ? 1 : -1;
             }
             return b.score - a.score;
@@ -358,7 +358,7 @@ export async function fetchMultiSourceLyrics(rawTitle, rawArtist, duration = 0) 
             }))
             .filter((c) => c.score >= 0.55)
             .sort((a, b) => {
-              if (Boolean(b.item.syncedLyrics) !== Boolean(a.item.syncedLyrics)) {
+              if (Math.abs(b.score - a.score) <= 0.15 && Boolean(b.item.syncedLyrics) !== Boolean(a.item.syncedLyrics)) {
                 return b.item.syncedLyrics ? 1 : -1;
               }
               return b.score - a.score;
