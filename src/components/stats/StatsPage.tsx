@@ -9,7 +9,6 @@ import { useJamStore } from '../../stores/jamStore';
 import { formatListeningTime } from '../../utils/formatTime';
 import { searchTracks } from '../../services/youtube';
 import { unlockAudioEngine } from '../player/YouTubeEmbed';
-import GlassCard from '../ui/GlassCard';
 import { triggerAndroidHaptic } from '../../services/nativeAndroid';
 
 interface AchievementBadge {
