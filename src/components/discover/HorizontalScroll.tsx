@@ -29,22 +29,26 @@ export const HorizontalScroll = memo(({
   };
 
   return (
-    <section
-      className="mb-8 sm:mb-12"
-    >
-      <div className="flex items-center justify-between mb-2 px-1">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">{title}</h2>
-          {subtitle && <p className="text-xs text-white/50 mt-0.5">{subtitle}</p>}
+    <section className="mb-9 sm:mb-12">
+      <div className="flex items-end justify-between mb-3 px-1 gap-3">
+        <div className="min-w-0">
+          <h2 className="text-lg sm:text-[22px] font-bold text-white tracking-[-0.02em] leading-tight truncate">
+            {title}
+          </h2>
+          {subtitle && (
+            <p className="text-xs text-white/50 mt-0.5 font-medium truncate">
+              {subtitle}
+            </p>
+          )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-shrink-0">
           {actionButton}
           {!isPhone && (
-            <div className="flex gap-2">
+            <div className="flex gap-1.5">
               <button
                 type="button"
                 onClick={() => scroll('left')}
-                className="w-9 h-9 flex items-center justify-center rounded-full glass-button text-white/80 hover:text-white cursor-pointer active:scale-90 transition-transform"
+                className="w-8 h-8 flex items-center justify-center rounded-full bg-white/[0.06] hover:bg-white/[0.12] ring-1 ring-white/[0.1] text-white/75 hover:text-white cursor-pointer active:scale-90 transition-all"
                 title="Scroll left"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -54,7 +58,7 @@ export const HorizontalScroll = memo(({
               <button
                 type="button"
                 onClick={() => scroll('right')}
-                className="w-9 h-9 flex items-center justify-center rounded-full glass-button text-white/80 hover:text-white cursor-pointer active:scale-90 transition-transform"
+                className="w-8 h-8 flex items-center justify-center rounded-full bg-white/[0.06] hover:bg-white/[0.12] ring-1 ring-white/[0.1] text-white/75 hover:text-white cursor-pointer active:scale-90 transition-all"
                 title="Scroll right"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

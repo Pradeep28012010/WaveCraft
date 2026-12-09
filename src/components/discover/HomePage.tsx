@@ -774,64 +774,114 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* ================= EDITORIAL VISIONOS LIQUID GLASS HERO ================= */}
-      <div className="px-1 mb-7 w-full min-w-0 max-w-full">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white/[0.08] via-white/[0.025] to-transparent backdrop-blur-2xl border border-white/15 p-5 sm:p-7 shadow-[0_24px_60px_rgba(0,0,0,0.45)] w-full min-w-0 max-w-full">
-        {/* Top Specular Rim Hairline */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
-        {/* Ambient Greeting Aura */}
-        <div
-          className="pointer-events-none absolute -right-20 -top-20 w-72 h-72 rounded-full blur-3xl opacity-20"
-          style={{ background: 'radial-gradient(circle, var(--color-accent), transparent 70%)' }}
-        />
+      {/* ================= EDITORIAL VISIONOS SPATIAL HERO ================= */}
+      <div className="px-1 mb-6 w-full min-w-0 max-w-full">
+        <div className="relative overflow-hidden rounded-[28px] bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] p-5 sm:p-7 shadow-[0_24px_64px_rgba(0,0,0,0.42)] w-full min-w-0 max-w-full">
+          {/* Top Specular Rim Hairline */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+          {/* Ambient Greeting Aura */}
+          <div
+            className="pointer-events-none absolute -right-24 -top-24 w-80 h-80 rounded-full blur-3xl opacity-20"
+            style={{ background: 'radial-gradient(circle, var(--color-accent), transparent 70%)' }}
+          />
 
-        <div className="relative z-10 flex flex-col gap-5">
-          <div className="w-full min-w-0 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div>
-              {/* Editorial Eyebrow Pill */}
-              <div className="inline-flex items-center gap-2 sm:gap-2.5 px-3 py-1 rounded-full bg-white/[0.06] ring-1 ring-white/12 text-[10px] sm:text-[11px] font-bold tracking-[0.16em] uppercase text-white/60 mb-3 flex-wrap min-w-0">
-                <span className="text-white/80">{todayFormatted}</span>
-                <span className="text-white/25">•</span>
-                <span className="inline-flex items-center gap-1.5 text-white/90 font-extrabold tracking-wider">
+          <div className="relative z-10 flex flex-col gap-5">
+            <div className="w-full min-w-0 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+              <div className="min-w-0">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.06] ring-1 ring-white/[0.1] text-[10px] sm:text-[11px] font-bold tracking-[0.14em] uppercase text-white/65 mb-3">
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse" />
-                  {greetingInfo.vibeBadge}
-                </span>
-                <span className="hidden sm:inline text-white/25">•</span>
-                <span className="hidden sm:inline text-white/45 font-semibold tracking-wider">
-                  320kbps Spatial Soundstage
-                </span>
+                  <span className="text-white/85">{todayFormatted}</span>
+                  <span className="text-white/25">•</span>
+                  <span className="text-white/90">{greetingInfo.vibeBadge}</span>
+                </div>
+
+                <h1 className="text-3xl sm:text-5xl font-black tracking-[-0.035em] leading-[1.06] break-words text-white">
+                  {greetingInfo.greeting}
+                </h1>
+                <p className="text-xs sm:text-sm text-white/55 mt-1.5 font-medium leading-relaxed max-w-xl">
+                  {greetingInfo.tagline}
+                </p>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-black tracking-[-0.035em] leading-[1.06] break-words text-white">
-                {greetingInfo.greeting}
-              </h1>
-              <p className="text-xs sm:text-sm text-white/60 mt-1.5 font-medium flex items-center gap-2 flex-wrap min-w-0 leading-relaxed">
-                <span>{greetingInfo.tagline}</span>
-                <span className="text-white/30">•</span>
-                <span className="text-white/85 font-semibold">Lossless Audio & Spatial 3D</span>
-              </p>
+              {/* Primary CTA + Quick Studio Telemetry Dock */}
+              <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 flex-shrink-0">
+                <button
+                  type="button"
+                  onClick={handleLaunchTodayFlow}
+                  className="px-5 py-2.5 rounded-full glass-button-primary ring-1 ring-white/25 text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-[0_10px_28px_rgba(250,45,72,0.32)] hover:scale-[1.03] active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+                >
+                  <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                  <span>Today's Flow</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerAndroidHaptic('light');
+                    navigate('/liked');
+                  }}
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] ring-1 ring-white/[0.1] text-white/85 hover:text-white text-xs font-semibold transition-all cursor-pointer whitespace-nowrap active:scale-95"
+                  title="Liked Songs Library"
+                >
+                  <svg className="w-3.5 h-3.5 text-rose-400" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                  </svg>
+                  <span className="tabular-nums font-bold">{likedSongs.length}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerAndroidHaptic('medium');
+                    navigate('/galaxy');
+                  }}
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] ring-1 ring-white/[0.1] text-white/85 hover:text-white text-xs font-semibold transition-all cursor-pointer whitespace-nowrap active:scale-95"
+                  title="Open 3D Sonic Galaxy"
+                >
+                  <svg className="w-3.5 h-3.5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                    <circle cx="12" cy="12" r="3" />
+                    <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)" />
+                  </svg>
+                  <span>3D Galaxy</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerAndroidHaptic('light');
+                    setStudioModalOpen(true);
+                  }}
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] ring-1 ring-white/[0.1] text-white/85 hover:text-white text-xs font-semibold transition-all cursor-pointer whitespace-nowrap active:scale-95"
+                  title="Studio FX Equalizer & Spatial DSP"
+                >
+                  <svg className="w-3.5 h-3.5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.1}>
+                    <path strokeLinecap="round" d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
+                  </svg>
+                  <span>{activeStudioMode.name}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerAndroidHaptic('light');
+                    navigate('/downloads');
+                  }}
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] ring-1 ring-white/[0.1] text-white/85 hover:text-white text-xs font-semibold transition-all cursor-pointer whitespace-nowrap active:scale-95"
+                  title="Offline Vault Downloads"
+                >
+                  <svg className="w-3.5 h-3.5 text-emerald-300" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M13 2L4.5 13.5H11l-1 8.5L19.5 10.5H13l0-8.5z" />
+                  </svg>
+                  <span>Vault</span>
+                </button>
+              </div>
             </div>
 
-            {/* Quick Launch Today's Flow Mix CTA */}
-            <div className="flex items-center gap-3 flex-shrink-0">
-              <button
-                type="button"
-                onClick={handleLaunchTodayFlow}
-                className="px-5 py-2.5 sm:px-6 sm:py-3 rounded-full glass-button-primary ring-1 ring-white/25 text-white font-black text-xs sm:text-sm flex items-center gap-2.5 shadow-[0_12px_28px_rgba(250,45,72,0.3)] hover:scale-[1.03] active:scale-95 transition-all cursor-pointer whitespace-nowrap"
-              >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-                <span>Play Today's Flow</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Unified Discovery & Navigation Control Dock */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10 w-full min-w-0">
-            {/* Pure-Horizontal Category Filter Pills */}
+            {/* Category Filter Rail */}
             <div
-              className="overflow-x-auto overflow-y-hidden no-scrollbar max-w-full flex items-center"
+              className="overflow-x-auto overflow-y-hidden no-scrollbar max-w-full flex items-center pt-1"
               style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
             >
               <LiquidTabBar<HomeFilter>
@@ -844,105 +894,26 @@ export default function HomePage() {
                 }))}
               />
             </div>
-
-            {/* Quick Soundstage Telemetry & Studio Shortcuts */}
-            <div
-              className="flex items-center gap-2 overflow-x-auto overflow-y-hidden no-scrollbar py-0.5 max-w-full flex-shrink-0 scroll-smooth"
-              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
-            >
-              {/* Liked Songs */}
-              <button
-                type="button"
-                onClick={() => {
-                  triggerAndroidHaptic('light');
-                  navigate('/liked');
-                }}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/25 hover:bg-white/[0.1] text-white/85 hover:text-white text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ring-1 ring-white/12 hover:ring-white/25 active:scale-95 flex-shrink-0"
-                title="Liked Songs Library"
-              >
-                <svg className="w-3.5 h-3.5 text-rose-400" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                </svg>
-                <span>Liked</span>
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-rose-500/20 text-rose-200 font-bold tabular-nums">
-                  {likedSongs.length}
-                </span>
-              </button>
-
-              {/* 3D Sonic Galaxy */}
-              <button
-                type="button"
-                onClick={() => {
-                  triggerAndroidHaptic('medium');
-                  navigate('/galaxy');
-                }}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/25 hover:bg-white/[0.1] text-white/85 hover:text-white text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ring-1 ring-white/12 hover:ring-white/25 active:scale-95 flex-shrink-0"
-                title="Open 3D Sonic Galaxy"
-              >
-                <svg className="w-3.5 h-3.5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                  <circle cx="12" cy="12" r="3" />
-                  <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)" />
-                </svg>
-                <span>3D Galaxy</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-              </button>
-
-              {/* Studio FX */}
-              <button
-                type="button"
-                onClick={() => {
-                  triggerAndroidHaptic('light');
-                  setStudioModalOpen(true);
-                }}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/25 hover:bg-white/[0.1] text-white/85 hover:text-white text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ring-1 ring-white/12 hover:ring-white/25 active:scale-95 flex-shrink-0"
-                title="Studio FX Equalizer & Spatial DSP"
-              >
-                <svg className="w-3.5 h-3.5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.1}>
-                  <path strokeLinecap="round" d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
-                </svg>
-                <span>Studio FX</span>
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-400/15 text-amber-200 font-bold">
-                  {activeStudioMode.name}
-                </span>
-              </button>
-
-              {/* Offline Vault */}
-              <button
-                type="button"
-                onClick={() => {
-                  triggerAndroidHaptic('light');
-                  navigate('/downloads');
-                }}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/25 hover:bg-white/[0.1] text-white/85 hover:text-white text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ring-1 ring-white/12 hover:ring-white/25 active:scale-95 flex-shrink-0"
-                title="Offline Vault Downloads"
-              >
-                <svg className="w-3.5 h-3.5 text-emerald-300" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M13 2L4.5 13.5H11l-1 8.5L19.5 10.5H13l0-8.5z" />
-                </svg>
-                <span>Vault</span>
-              </button>
-            </div>
           </div>
-        </div>
         </div>
       </div>
 
       {/* ================= HERO SPOTLIGHT CAROUSEL ================= */}
       {(activeFilter === 'all' || activeFilter === 'music') && currentSpotlightTrack && (
         <section
-          className="mb-10 px-1 w-full min-w-0 max-w-full relative"
+          className="mb-9 px-1 w-full min-w-0 max-w-full relative"
           onMouseEnter={() => setIsSpotlightPaused(true)}
           onMouseLeave={() => setIsSpotlightPaused(false)}
         >
-          <div className="relative rounded-3xl bg-gradient-to-br from-white/[0.08] via-white/[0.025] to-transparent ring-1 ring-white/18 backdrop-blur-3xl p-5 sm:p-7 shadow-[0_24px_64px_rgba(0,0,0,0.5)] overflow-hidden group w-full min-w-0">
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent z-20" />
+          <div className="relative rounded-[28px] bg-white/[0.04] ring-1 ring-white/[0.12] backdrop-blur-3xl p-5 sm:p-7 shadow-[0_24px_64px_rgba(0,0,0,0.48)] overflow-hidden group w-full min-w-0">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent z-20" />
             {/* Blurred Backdrop */}
-            <div className="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none z-0">
+            <div className="absolute inset-0 rounded-[28px] overflow-hidden pointer-events-none z-0">
               {spotlightCoverArt && !spotlightArtFailed ? (
                 <img
                   src={spotlightCoverArt}
                   alt=""
-                  className="w-full h-full object-cover blur-3xl opacity-35 scale-125 transition-transform duration-1000 group-hover:scale-130"
+                  className="w-full h-full object-cover blur-3xl opacity-40 scale-125 transition-transform duration-1000 group-hover:scale-130"
                   onError={() => {
                     if (currentSpotlightTrack.thumbnail && spotlightCoverArt !== currentSpotlightTrack.thumbnail) {
                       setSpotlightCoverArt(currentSpotlightTrack.thumbnail);
@@ -959,7 +930,7 @@ export default function HomePage() {
                   }}
                 />
               )}
-              <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/35 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/40 to-black/25" />
             </div>
 
             <div className="relative z-10 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-5 sm:gap-6 w-full min-w-0">
@@ -967,13 +938,13 @@ export default function HomePage() {
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 min-w-0 flex-1 w-full">
                 {/* Artwork Container with 3D Vinyl Sleeve Peeking */}
                 <div className="relative flex-shrink-0 group/cover">
-                  <div className="absolute right-0 top-1/2 -translate-y-1/2 w-20 h-20 sm:w-28 sm:h-28 rounded-full vinyl-disc shadow-[0_8px_24px_rgba(0,0,0,0.8)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/cover:translate-x-6 sm:group-hover/cover:translate-x-8 pointer-events-none z-0">
+                  <div className="absolute right-0 top-1/2 -translate-y-1/2 w-22 h-22 sm:w-28 sm:h-28 rounded-full vinyl-disc shadow-[0_8px_24px_rgba(0,0,0,0.8)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/cover:translate-x-6 sm:group-hover/cover:translate-x-8 pointer-events-none z-0">
                     <div className="absolute inset-0 m-auto w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-zinc-800 to-black border border-white/20 flex items-center justify-center">
                       <div className="w-2 h-2 rounded-full bg-black border border-white/40" />
                     </div>
                   </div>
 
-                  <div className="relative z-10 w-24 h-24 sm:w-32 sm:h-32 rounded-2xl overflow-hidden shadow-[0_16px_36px_rgba(0,0,0,0.7)] border-0 group-hover/cover:scale-[1.03] transition-transform duration-500 bg-black/40">
+                  <div className="relative z-10 w-24 h-24 sm:w-32 sm:h-32 rounded-2xl overflow-hidden shadow-[0_16px_36px_rgba(0,0,0,0.68)] ring-1 ring-white/15 group-hover/cover:scale-[1.03] transition-transform duration-500 bg-black/40">
                     {spotlightCoverArt && !spotlightArtFailed ? (
                       <img
                         src={spotlightCoverArt}
@@ -998,7 +969,7 @@ export default function HomePage() {
                     <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/20 to-transparent pointer-events-none" />
 
                     {/* Equalizer Badge */}
-                    <div className="absolute bottom-2 left-2 px-2 py-1 rounded-xl liquid-glass flex items-end gap-1 h-4.5 border-0 shadow-lg">
+                    <div className="absolute bottom-2 left-2 px-2 py-1 rounded-xl bg-black/70 backdrop-blur-md flex items-end gap-1 h-4.5 shadow-lg">
                       <span className="w-1 bg-[var(--color-accent)] rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-full" />
                       <span className="w-1 bg-[var(--color-accent)] rounded-full animate-[pulse_1.1s_ease-in-out_infinite] h-2/3" />
                       <span className="w-1 bg-[var(--color-accent)] rounded-full animate-[pulse_0.6s_ease-in-out_infinite] h-5/6" />
@@ -1007,18 +978,9 @@ export default function HomePage() {
                 </div>
 
                 <div className="min-w-0 flex-1 w-full">
-                  <div className="flex items-center gap-2 mb-2 flex-wrap min-w-0">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-white/[0.1] ring-1 ring-white/20 text-white shadow-sm flex-shrink-0">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse shadow-[0_0_8px_var(--color-accent)]" />
-                      SPOTLIGHT #{spotlightIndex + 1}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/25 ring-1 ring-white/12 text-[10px] font-bold text-white/75 tracking-wider uppercase flex-shrink-0">
-                      320kbps Studio Master
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/15 ring-1 ring-cyan-400/25 text-[10px] font-bold text-cyan-200 tracking-wider uppercase flex-shrink-0">
-                      <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-                      Spatial DSP
-                    </span>
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.14em] bg-white/[0.1] ring-1 ring-white/[0.15] text-white/90 mb-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse" />
+                    <span>Featured • #{spotlightIndex + 1}</span>
                   </div>
 
                   <h2
@@ -1027,7 +989,7 @@ export default function HomePage() {
                       unlockAudioEngine();
                       playTrack(currentSpotlightTrack, spotlightTracks, spotlightIndex);
                     }}
-                    className="text-2xl sm:text-3xl lg:text-4xl font-black text-white truncate tracking-tight leading-tight active:scale-[0.99] transition-transform cursor-pointer block max-w-full drop-shadow-sm"
+                    className="text-2xl sm:text-3xl lg:text-4xl font-black text-white truncate tracking-[-0.025em] leading-tight active:scale-[0.99] transition-transform cursor-pointer block max-w-full drop-shadow-sm"
                   >
                     {currentSpotlightTrack.title}
                   </h2>
@@ -1041,16 +1003,12 @@ export default function HomePage() {
                   >
                     {currentSpotlightTrack.artist}
                   </p>
-
-                  <p className="text-xs text-white/55 mt-1.5 line-clamp-1 max-w-lg hidden sm:block font-medium">
-                    Pure lossless acoustics • Tap to play with ultra-low latency & zero buffering
-                  </p>
                 </div>
               </div>
 
               {/* Action Dock & Carousel Controls */}
-              <div className="flex flex-col sm:flex-row xl:flex-col items-start xl:items-end gap-3 w-full xl:w-auto pt-2 xl:pt-0">
-                <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap w-full xl:w-auto">
+              <div className="flex flex-col sm:flex-row xl:flex-col items-start xl:items-end gap-3 w-full xl:w-auto pt-1 xl:pt-0">
+                <div className="flex items-center gap-2 flex-wrap w-full xl:w-auto">
                   <button
                     type="button"
                     onClick={() => {
@@ -1058,28 +1016,12 @@ export default function HomePage() {
                       unlockAudioEngine();
                       playTrack(currentSpotlightTrack, spotlightTracks, spotlightIndex);
                     }}
-                    className="flex-1 sm:flex-none px-5 sm:px-6 py-2.5 sm:py-3 rounded-full glass-button-primary text-white font-black text-sm flex items-center justify-center gap-2 shadow-xl hover:scale-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+                    className="flex-1 sm:flex-none px-5 sm:px-6 py-2.5 sm:py-3 rounded-full glass-button-primary text-white font-bold text-sm flex items-center justify-center gap-2 shadow-xl hover:scale-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
                   >
                     <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                       <path d="M8 5v14l11-7z" />
                     </svg>
-                    <span>Play Mix Now</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerAndroidHaptic('medium');
-                      navigate('/galaxy');
-                    }}
-                    className="px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-full glass-button ring-1 ring-white/15 text-white/90 hover:text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
-                    title="Visualize in 3D Sonic Galaxy"
-                  >
-                    <svg className="w-3.5 h-3.5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                      <circle cx="12" cy="12" r="3" />
-                      <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)" />
-                    </svg>
-                    <span>3D Galaxy</span>
+                    <span>Play Now</span>
                   </button>
 
                   <button
@@ -1089,10 +1031,10 @@ export default function HomePage() {
                       addToQueue(currentSpotlightTrack);
                       showToast(`Added "${currentSpotlightTrack.title}" to queue`);
                     }}
-                    className="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center glass-button text-white/80 hover:text-white cursor-pointer active:scale-90 transition-all flex-shrink-0"
+                    className="w-10 h-10 rounded-full flex items-center justify-center bg-white/[0.08] hover:bg-white/[0.15] ring-1 ring-white/[0.12] text-white/85 hover:text-white cursor-pointer active:scale-90 transition-all flex-shrink-0"
                     title="Add to queue"
                   >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                     </svg>
                   </button>
@@ -1104,14 +1046,14 @@ export default function HomePage() {
                       toggleLike(currentSpotlightTrack);
                       showToast(likedIds[currentSpotlightTrack.id] ? 'Removed from Liked Songs' : 'Saved to Liked Songs');
                     }}
-                    className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 flex-shrink-0 ${
+                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 flex-shrink-0 ${
                       likedIds[currentSpotlightTrack.id]
                         ? 'glass-button-primary text-[var(--color-accent)]'
-                        : 'glass-button text-white/70 hover:text-white'
+                        : 'bg-white/[0.08] hover:bg-white/[0.15] ring-1 ring-white/[0.12] text-white/80 hover:text-white'
                     }`}
                     title={likedIds[currentSpotlightTrack.id] ? 'Liked' : 'Like'}
                   >
-                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill={likedIds[currentSpotlightTrack.id] ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2">
+                    <svg className="w-4.5 h-4.5" viewBox="0 0 24 24" fill={likedIds[currentSpotlightTrack.id] ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2">
                       <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                     </svg>
                   </button>
@@ -1126,10 +1068,10 @@ export default function HomePage() {
                         spotlightTracks
                       );
                     }}
-                    className="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center glass-button text-white/70 hover:text-white cursor-pointer active:scale-90 transition-all flex-shrink-0"
+                    className="w-10 h-10 rounded-full flex items-center justify-center bg-white/[0.08] hover:bg-white/[0.15] ring-1 ring-white/[0.12] text-white/80 hover:text-white cursor-pointer active:scale-90 transition-all flex-shrink-0"
                     title="More options"
                   >
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-4.5 h-4.5" fill="currentColor" viewBox="0 0 24 24">
                       <circle cx="12" cy="5" r="2" />
                       <circle cx="12" cy="12" r="2" />
                       <circle cx="12" cy="19" r="2" />
@@ -1139,22 +1081,22 @@ export default function HomePage() {
 
                 {/* Carousel Navigation Indicators */}
                 {spotlightTracks.length > 1 && (
-                  <div className="flex items-center gap-2 pt-1 self-end">
+                  <div className="flex items-center gap-1.5 pt-1 self-end">
                     <button
                       type="button"
                       onClick={() => {
                         triggerAndroidHaptic('light');
                         setSpotlightIndex((prev) => (prev - 1 + spotlightTracks.length) % spotlightTracks.length);
                       }}
-                      className="w-8 h-8 rounded-full glass-button text-white/70 hover:text-white flex items-center justify-center active:scale-90 transition-all cursor-pointer"
+                      className="w-7 h-7 rounded-full bg-white/[0.07] hover:bg-white/[0.14] ring-1 ring-white/[0.1] text-white/75 hover:text-white flex items-center justify-center active:scale-90 transition-all cursor-pointer"
                       title="Previous Spotlight"
                     >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M15 19l-7-7 7-7" />
                       </svg>
                     </button>
 
-                    <div className="flex items-center gap-1.5 px-2 py-1 rounded-full liquid-glass">
+                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/[0.06] ring-1 ring-white/[0.1]">
                       {spotlightTracks.map((_, dotIdx) => (
                         <button
                           key={dotIdx}
@@ -1165,7 +1107,7 @@ export default function HomePage() {
                           }}
                           className={`h-1.5 rounded-full transition-all cursor-pointer ${
                             dotIdx === spotlightIndex
-                              ? 'w-6 bg-[var(--color-accent)] shadow-[0_0_8px_var(--color-accent)]'
+                              ? 'w-5 bg-[var(--color-accent)] shadow-[0_0_8px_var(--color-accent)]'
                               : 'w-1.5 bg-white/30 hover:bg-white/60'
                           }`}
                           title={`Slide ${dotIdx + 1}`}
@@ -1179,10 +1121,10 @@ export default function HomePage() {
                         triggerAndroidHaptic('light');
                         setSpotlightIndex((prev) => (prev + 1) % spotlightTracks.length);
                       }}
-                      className="w-8 h-8 rounded-full glass-button text-white/70 hover:text-white flex items-center justify-center active:scale-90 transition-all cursor-pointer"
+                      className="w-7 h-7 rounded-full bg-white/[0.07] hover:bg-white/[0.14] ring-1 ring-white/[0.1] text-white/75 hover:text-white flex items-center justify-center active:scale-90 transition-all cursor-pointer"
                       title="Next Spotlight"
                     >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 5l7 7-7 7" />
                       </svg>
                     </button>
@@ -1200,15 +1142,16 @@ export default function HomePage() {
           className="mb-10 px-1"
           style={{ contentVisibility: 'auto', containIntrinsicSize: '1px 360px' }}
         >
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-black uppercase tracking-wider text-white/75 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[var(--color-accent)] animate-pulse" />
-              Quick Jump In
-            </h3>
-            <span className="text-[11px] text-white/45 font-semibold">Instant Sessions & Favorites</span>
+          <div className="flex items-end justify-between mb-3.5">
+            <div>
+              <h2 className="text-lg sm:text-[22px] font-bold text-white tracking-[-0.02em]">
+                Quick Jump In
+              </h2>
+              <p className="text-xs text-white/50 mt-0.5 font-medium">Instant sessions & recent favorites</p>
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3">
             {quickMixTracks.map((track, i) => {
               const isThisPlaying = currentTrackId === track.id;
               return (
@@ -1233,14 +1176,12 @@ export default function HomePage() {
                       quickMixTracks
                     );
                   }}
-                  className={`group relative flex items-center gap-2.5 sm:gap-3 p-2 sm:p-2.5 rounded-2xl backdrop-blur-xl transition-all duration-300 cursor-pointer shadow-sm hover:shadow-lg overflow-hidden active:scale-[0.98] ${
+                  className={`group relative flex items-center gap-3 p-2 rounded-2xl backdrop-blur-2xl transition-all duration-300 cursor-pointer overflow-hidden active:scale-[0.98] ${
                     isThisPlaying
-                      ? 'bg-white/[0.1] border border-white/30 shadow-[0_12px_32px_rgba(0,0,0,0.38)]'
-                      : 'bg-gradient-to-br from-white/[0.06] via-white/[0.02] to-transparent border border-white/15 hover:border-white/30 hover:bg-white/[0.08]'
+                      ? 'bg-white/[0.11] ring-1 ring-white/30 shadow-[0_12px_32px_rgba(0,0,0,0.38)]'
+                      : 'bg-white/[0.045] hover:bg-white/[0.085] ring-1 ring-white/[0.08] hover:ring-white/[0.2]'
                   }`}
                 >
-                  <div className={`absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent ${isThisPlaying ? 'via-white/40' : 'via-white/18'} to-transparent pointer-events-none`} />
-
                   <div className="relative w-12 h-12 sm:w-13 sm:h-13 rounded-xl overflow-hidden flex-shrink-0 shadow-[0_4px_12px_rgba(0,0,0,0.4)] bg-white/5">
                     <img
                       src={track.thumbnail || DEFAULT_THUMBNAIL}
@@ -1252,7 +1193,7 @@ export default function HomePage() {
                     />
 
                     {isThisPlaying && isPlaying ? (
-                      <div className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md bg-black/85 backdrop-blur-md flex items-end gap-0.5 h-3.5 shadow-md border-0 pointer-events-none z-[2]">
+                      <div className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md bg-black/80 backdrop-blur-md flex items-end gap-0.5 h-3.5 shadow-md pointer-events-none z-[2]">
                         <span className="w-0.5 bg-[var(--color-accent)] rounded-full animate-[pulse_0.7s_ease-in-out_infinite] h-full" />
                         <span className="w-0.5 bg-[var(--color-accent)] rounded-full animate-[pulse_1.0s_ease-in-out_infinite] h-3/5" />
                         <span className="w-0.5 bg-[var(--color-accent)] rounded-full animate-[pulse_0.5s_ease-in-out_infinite] h-4/5" />
@@ -1268,18 +1209,13 @@ export default function HomePage() {
                     )}
                   </div>
 
-                  <div className="min-w-0 flex-1 pr-1 sm:pr-2">
-                    <div className="flex items-center gap-1.5">
-                      <h4 className={`text-xs sm:text-sm font-bold truncate leading-snug transition-colors ${
-                        isThisPlaying ? 'text-[var(--color-accent)]' : 'text-white group-hover:text-[var(--color-accent)]'
-                      }`}>
-                        {track.title}
-                      </h4>
-                      {isThisPlaying && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse flex-shrink-0" />
-                      )}
-                    </div>
-                    <p className="text-[10px] sm:text-[11px] text-white/55 truncate leading-snug mt-0.5 font-medium">
+                  <div className="min-w-0 flex-1 pr-1">
+                    <h4 className={`text-xs sm:text-sm font-bold truncate leading-snug transition-colors ${
+                      isThisPlaying ? 'text-[var(--color-accent)]' : 'text-white group-hover:text-[var(--color-accent)]'
+                    }`}>
+                      {track.title}
+                    </h4>
+                    <p className="text-[11px] text-white/50 truncate leading-snug mt-0.5 font-medium">
                       {track.artist}
                     </p>
                   </div>
@@ -1313,31 +1249,30 @@ export default function HomePage() {
             <div
               key={pl.id}
               onClick={() => handlePlaySmartPlaylist(pl, false)}
-              className="min-w-[200px] max-w-[200px] sm:min-w-[230px] sm:max-w-[230px] flex-shrink-0 snap-start rounded-3xl p-4.5 bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent backdrop-blur-2xl border border-white/15 hover:border-white/30 flex flex-col justify-between group cursor-pointer relative overflow-hidden active:scale-[0.98] transition-all duration-300 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
+              className="min-w-[210px] max-w-[210px] sm:min-w-[235px] sm:max-w-[235px] flex-shrink-0 snap-start rounded-[24px] p-4.5 bg-white/[0.045] hover:bg-white/[0.075] backdrop-blur-2xl ring-1 ring-white/[0.1] hover:ring-white/[0.22] flex flex-col justify-between group cursor-pointer relative overflow-hidden active:scale-[0.98] transition-all duration-300 shadow-[0_16px_40px_rgba(0,0,0,0.34)]"
             >
               <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-              <div className="absolute inset-0 bg-gradient-to-br from-white/[0.04] via-transparent to-transparent pointer-events-none" />
 
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-2xl p-2 rounded-2xl bg-white/10 backdrop-blur-md shadow-sm">
+                  <span className="text-xl w-10 h-10 rounded-2xl bg-white/[0.08] ring-1 ring-white/[0.1] flex items-center justify-center">
                     {pl.icon}
                   </span>
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/10 text-white/90">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/[0.07] text-white/75">
                     {pl.badge}
                   </span>
                 </div>
 
-                <h3 className="font-extrabold text-sm sm:text-base text-white group-hover:text-[var(--color-accent)] transition-colors line-clamp-1">
+                <h3 className="font-bold text-sm sm:text-base text-white group-hover:text-[var(--color-accent)] transition-colors line-clamp-1">
                   {pl.name}
                 </h3>
-                <p className="text-[11px] text-white/60 line-clamp-2 mt-1 font-medium leading-relaxed">
+                <p className="text-[11px] text-white/55 line-clamp-2 mt-1 font-medium leading-relaxed">
                   {pl.description}
                 </p>
               </div>
 
-              <div className="flex items-center justify-between mt-4 pt-3 border-t border-white/10">
-                <span className="text-[10px] font-bold text-white/50">
+              <div className="flex items-center justify-between mt-4 pt-3 border-t border-white/[0.08]">
+                <span className="text-[11px] font-semibold text-white/45 tabular-nums">
                   {pl.tracks?.length || 0} tracks
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -1347,7 +1282,7 @@ export default function HomePage() {
                       e.stopPropagation();
                       handlePlaySmartPlaylist(pl, true);
                     }}
-                    className="w-8 h-8 rounded-full glass-button text-white/80 hover:text-white flex items-center justify-center active:scale-90 transition-all cursor-pointer"
+                    className="w-8 h-8 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-white/80 hover:text-white flex items-center justify-center active:scale-90 transition-all cursor-pointer"
                     title="Shuffle Mix"
                   >
                     <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -1379,31 +1314,29 @@ export default function HomePage() {
             <div
               key={mix.id}
               onClick={() => handlePlayDailyMix(mix)}
-              className="min-w-[200px] max-w-[200px] sm:min-w-[230px] sm:max-w-[230px] flex-shrink-0 snap-start rounded-3xl p-4.5 liquid-glass border-0 flex flex-col justify-between group cursor-pointer relative overflow-hidden active:scale-[0.98] transition-all duration-300 shadow-md hover:shadow-xl"
-              style={{
-                background: `linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(0,0,0,0.65) 100%)`
-              }}
+              className="min-w-[210px] max-w-[210px] sm:min-w-[235px] sm:max-w-[235px] flex-shrink-0 snap-start rounded-[24px] p-4.5 bg-white/[0.045] hover:bg-white/[0.075] backdrop-blur-2xl ring-1 ring-white/[0.1] hover:ring-white/[0.22] flex flex-col justify-between group cursor-pointer relative overflow-hidden active:scale-[0.98] transition-all duration-300 shadow-[0_16px_40px_rgba(0,0,0,0.34)]"
             >
+              <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-2xl p-2 rounded-2xl bg-white/10 backdrop-blur-md shadow-sm">
+                  <span className="text-xl w-10 h-10 rounded-2xl bg-white/[0.08] ring-1 ring-white/[0.1] flex items-center justify-center">
                     {mix.icon}
                   </span>
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[var(--color-accent)]/20 text-[var(--color-accent)]">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[var(--color-accent)]/15 text-[var(--color-accent)]">
                     {mix.badge}
                   </span>
                 </div>
 
-                <h3 className="font-extrabold text-sm sm:text-base text-white group-hover:text-[var(--color-accent)] transition-colors">
+                <h3 className="font-bold text-sm sm:text-base text-white group-hover:text-[var(--color-accent)] transition-colors">
                   {mix.name}
                 </h3>
-                <p className="text-[11px] text-white/60 line-clamp-2 mt-1 font-medium leading-relaxed">
+                <p className="text-[11px] text-white/55 line-clamp-2 mt-1 font-medium leading-relaxed">
                   {mix.sub}
                 </p>
               </div>
 
-              <div className="flex items-center justify-between mt-4 pt-3 border-t border-white/10">
-                <span className="text-[10px] font-extrabold text-cyan-300 tracking-wider uppercase">
+              <div className="flex items-center justify-between mt-4 pt-3 border-t border-white/[0.08]">
+                <span className="text-[10px] font-bold text-cyan-300/90 tracking-wider uppercase">
                   {mix.tag}
                 </span>
                 <button
@@ -1447,37 +1380,37 @@ export default function HomePage() {
               <div
                 key={chart.key}
                 onClick={() => handlePlayChart(chart.key, chart.name)}
-                className={`min-w-[200px] max-w-[200px] sm:min-w-[230px] sm:max-w-[230px] flex-shrink-0 snap-start rounded-3xl p-4.5 backdrop-blur-2xl transition-all duration-300 cursor-pointer relative overflow-hidden flex flex-col justify-between group active:scale-[0.98] shadow-[0_16px_40px_rgba(0,0,0,0.35)] ${
+                className={`min-w-[210px] max-w-[210px] sm:min-w-[235px] sm:max-w-[235px] flex-shrink-0 snap-start rounded-[24px] p-4.5 backdrop-blur-2xl transition-all duration-300 cursor-pointer relative overflow-hidden flex flex-col justify-between group active:scale-[0.98] shadow-[0_16px_40px_rgba(0,0,0,0.34)] ${
                   isChartActive
-                    ? 'bg-white/[0.1] border border-emerald-400/50 shadow-[0_16px_40px_rgba(16,185,129,0.2)]'
-                    : 'bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent border border-white/15 hover:border-white/30'
+                    ? 'bg-white/[0.1] ring-1 ring-emerald-400/50 shadow-[0_16px_40px_rgba(16,185,129,0.2)]'
+                    : 'bg-white/[0.045] hover:bg-white/[0.075] ring-1 ring-white/[0.1] hover:ring-white/[0.22]'
                 }`}
               >
                 <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-2xl p-2 rounded-2xl bg-white/10 backdrop-blur-md shadow-sm">{chart.icon}</span>
-                    <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-white/80">
+                    <span className="text-xl w-10 h-10 rounded-2xl bg-white/[0.08] ring-1 ring-white/[0.1] flex items-center justify-center">{chart.icon}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/[0.07] text-white/75">
                       {chart.badge}
                     </span>
                   </div>
-                  <h3 className="font-extrabold text-sm sm:text-base text-white group-hover:text-emerald-300 transition-colors line-clamp-1">
+                  <h3 className="font-bold text-sm sm:text-base text-white group-hover:text-emerald-300 transition-colors line-clamp-1">
                     {chart.name}
                   </h3>
-                  <p className="text-[11px] text-white/55 line-clamp-2 mt-1 leading-relaxed">
+                  <p className="text-[11px] text-white/55 line-clamp-2 mt-1 leading-relaxed font-medium">
                     {chart.sub}
                   </p>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between pt-2.5 border-t border-white/10">
-                  <span className="text-[10px] font-bold text-emerald-400">
+                <div className="mt-4 flex items-center justify-between pt-3 border-t border-white/[0.08]">
+                  <span className="text-[11px] font-semibold text-emerald-400">
                     {isChartLoading ? (
-                      <span className="flex items-center gap-1 text-emerald-300">
+                      <span className="flex items-center gap-1.5 text-emerald-300">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                         Loading...
                       </span>
                     ) : isChartActive && isPlaying ? (
-                      <span className="flex items-center gap-1 text-emerald-300">
+                      <span className="flex items-center gap-1.5 text-emerald-300">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                         Playing
                       </span>
@@ -1493,7 +1426,7 @@ export default function HomePage() {
                     className={`w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-md ${
                       isChartActive
                         ? 'bg-emerald-500 text-black shadow-[0_0_12px_rgba(16,185,129,0.5)]'
-                        : 'bg-white/10 text-white/80 group-hover:bg-emerald-500 group-hover:text-black'
+                        : 'bg-white/[0.08] text-white/80 group-hover:bg-emerald-500 group-hover:text-black'
                     }`}
                     title={`Play ${chart.name}`}
                   >
@@ -1536,30 +1469,30 @@ export default function HomePage() {
             <div
               key={radio.id}
               onClick={() => handlePlayRadioStation(radio)}
-              className="min-w-[210px] max-w-[210px] sm:min-w-[240px] sm:max-w-[240px] flex-shrink-0 snap-start rounded-3xl p-4.5 bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent backdrop-blur-2xl border border-white/15 hover:border-white/30 flex flex-col justify-between group cursor-pointer relative overflow-hidden active:scale-[0.98] transition-all duration-300 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
+              className="min-w-[215px] max-w-[215px] sm:min-w-[240px] sm:max-w-[240px] flex-shrink-0 snap-start rounded-[24px] p-4.5 bg-white/[0.045] hover:bg-white/[0.075] backdrop-blur-2xl ring-1 ring-white/[0.1] hover:ring-white/[0.22] flex flex-col justify-between group cursor-pointer relative overflow-hidden active:scale-[0.98] transition-all duration-300 shadow-[0_16px_40px_rgba(0,0,0,0.34)]"
             >
               <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-2xl p-2 rounded-2xl bg-white/10 backdrop-blur-md shadow-sm">
+                  <span className="text-xl w-10 h-10 rounded-2xl bg-white/[0.08] ring-1 ring-white/[0.1] flex items-center justify-center">
                     {radio.icon}
                   </span>
-                  <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                  <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/25">
                     <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping" />
-                    LIVE FLOW
+                    LIVE
                   </span>
                 </div>
 
-                <h3 className="font-extrabold text-sm sm:text-base text-white group-hover:text-[var(--color-accent)] transition-colors">
+                <h3 className="font-bold text-sm sm:text-base text-white group-hover:text-[var(--color-accent)] transition-colors">
                   {radio.name}
                 </h3>
-                <p className="text-[11px] text-white/60 line-clamp-2 mt-1 font-medium leading-relaxed">
+                <p className="text-[11px] text-white/55 line-clamp-2 mt-1 font-medium leading-relaxed">
                   {radio.desc}
                 </p>
               </div>
 
-              <div className="flex items-center justify-between mt-4 pt-3 border-t border-white/10">
-                <span className="text-[10px] font-extrabold text-amber-300 tracking-wider uppercase">
+              <div className="flex items-center justify-between mt-4 pt-3 border-t border-white/[0.08]">
+                <span className="text-[10px] font-bold text-amber-300/90 tracking-wider uppercase">
                   {radio.tag}
                 </span>
                 <button
@@ -1569,7 +1502,7 @@ export default function HomePage() {
                     handlePlayRadioStation(radio);
                   }}
                   disabled={tuningStationId === radio.id}
-                  className="px-3 py-1.5 rounded-full glass-button-primary text-white text-xs font-black flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer shadow-md disabled:opacity-75"
+                  className="px-3 py-1.5 rounded-full glass-button-primary text-white text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer shadow-md disabled:opacity-75"
                 >
                   {tuningStationId === radio.id ? (
                     <>
@@ -1594,15 +1527,12 @@ export default function HomePage() {
       {/* ================= DECADE & ERA TIME MACHINE ================= */}
       {(activeFilter === 'all' || activeFilter === 'eras') && (
         <section className="mb-10 px-1">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-end justify-between mb-3.5">
             <div>
-              <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
-                <span>Decade Time Machine</span>
-                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-300 font-bold border border-purple-500/20">
-                  Era Classics
-                </span>
+              <h2 className="text-lg sm:text-[22px] font-bold text-white tracking-[-0.02em]">
+                Decade Time Machine
               </h2>
-              <p className="text-xs text-white/50 mt-0.5">Travel through 50 years of timeless acoustic history</p>
+              <p className="text-xs text-white/50 mt-0.5 font-medium">Travel through 50 years of timeless acoustic history</p>
             </div>
           </div>
 
@@ -1611,28 +1541,28 @@ export default function HomePage() {
               <div
                 key={era.era}
                 onClick={() => handlePlayEra(era)}
-                className="group relative p-4 rounded-3xl bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent backdrop-blur-2xl border border-white/15 hover:border-white/30 transition-all duration-300 cursor-pointer overflow-hidden flex flex-col justify-between active:scale-[0.98] shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
+                className="group relative p-4 rounded-[24px] bg-white/[0.045] hover:bg-white/[0.075] backdrop-blur-2xl ring-1 ring-white/[0.1] hover:ring-white/[0.22] transition-all duration-300 cursor-pointer overflow-hidden flex flex-col justify-between active:scale-[0.98] shadow-[0_16px_40px_rgba(0,0,0,0.34)]"
               >
                 <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
                 <div>
-                  <div className="flex items-center justify-between mb-2.5">
-                    <span className="text-2xl p-2 rounded-2xl bg-white/10">{era.icon}</span>
-                    <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/10 text-white/80">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xl w-10 h-10 rounded-2xl bg-white/[0.08] ring-1 ring-white/[0.1] flex items-center justify-center">{era.icon}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/[0.07] text-white/75">
                       {era.tag}
                     </span>
                   </div>
 
-                  <h3 className="font-extrabold text-sm sm:text-base text-white group-hover:text-[var(--color-accent)] transition-colors">
+                  <h3 className="font-bold text-sm sm:text-base text-white group-hover:text-[var(--color-accent)] transition-colors">
                     {era.title}
                   </h3>
-                  <p className="text-[11px] text-white/55 line-clamp-2 mt-1 leading-snug">
+                  <p className="text-[11px] text-white/55 line-clamp-2 mt-1 leading-snug font-medium">
                     {era.artists}
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+                <div className="mt-4 pt-3 border-t border-white/[0.08] flex items-center justify-between">
                   <span className="text-xs font-black text-[var(--color-accent)] tracking-wider">
-                    {era.era} ERA
+                    {era.era}
                   </span>
                   <div className="w-7 h-7 rounded-full glass-button-primary text-white flex items-center justify-center active:scale-90 transition-transform">
                     {tuningEra === era.era ? (
@@ -1653,53 +1583,43 @@ export default function HomePage() {
       {/* ================= 3D SONIC GALAXY OBSERVATORY PORTAL BANNER ================= */}
       {(activeFilter === 'all' || activeFilter === 'music') && (
         <section className="mb-10 px-1 w-full min-w-0 max-w-full relative">
-          <div className="relative rounded-3xl bg-gradient-to-br from-white/[0.08] via-white/[0.025] to-transparent ring-1 ring-white/18 backdrop-blur-3xl p-5 sm:p-7 shadow-[0_24px_64px_rgba(0,0,0,0.5)] overflow-hidden group w-full min-w-0">
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent z-20" />
-            <div className="absolute inset-x-12 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none z-10" />
+          <div className="relative rounded-[28px] bg-white/[0.045] ring-1 ring-white/[0.12] backdrop-blur-3xl p-5 sm:p-7 shadow-[0_24px_64px_rgba(0,0,0,0.48)] overflow-hidden group w-full min-w-0">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent z-20" />
 
-            <div className="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none z-0">
-              <div className="absolute inset-0 bg-[#06060b]/75 backdrop-blur-3xl" />
-              <div className="absolute inset-0 bg-gradient-to-r from-white/[0.025] via-transparent to-white/[0.025]" />
+            <div className="absolute inset-0 rounded-[28px] overflow-hidden pointer-events-none z-0">
+              <div className="absolute inset-0 bg-[#06060b]/70" />
               <div
-                className="absolute inset-0 opacity-30 blur-3xl"
+                className="absolute inset-0 opacity-45 blur-3xl"
                 style={{
-                  background: 'radial-gradient(ellipse 60% 50% at 50% 50%, rgba(139, 92, 246, 0.18) 0%, rgba(6, 182, 212, 0.12) 50%, transparent 75%)'
+                  background: 'radial-gradient(ellipse 60% 55% at 65% 50%, rgba(139, 92, 246, 0.25) 0%, rgba(6, 182, 212, 0.16) 50%, transparent 75%)'
                 }}
               />
             </div>
 
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 w-full min-w-0">
               <div className="max-w-2xl min-w-0 flex-1">
-                <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase glass-button border-0 text-violet-200">
-                    <span className="w-2 h-2 rounded-full bg-violet-400 animate-pulse shadow-[0_0_8px_#a78bfa]" />
-                    OBSERVATORY 3.0 • INTERACTIVE 3D MUSIC MAP
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold glass-button text-white/70">
-                    Web Audio 3D Space
-                  </span>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold tracking-[0.14em] uppercase bg-white/[0.08] ring-1 ring-white/[0.12] text-violet-200 mb-2.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse shadow-[0_0_8px_#a78bfa]" />
+                  <span>Observatory 3.0 • Interactive 3D Music Map</span>
                 </div>
 
-                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight">
+                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-[-0.025em] leading-tight">
                   Navigate Your Music Universe in 3D Space
                 </h2>
 
-                <p className="text-xs sm:text-sm text-white/70 mt-2 font-medium leading-relaxed">
-                  Experience your taste across 3 celestial formations — 3D Constellations, Taste Radar & Logarithmic Spiral Galaxy. Orbit audio-reactive star coronas and relativistic accretion cores.
+                <p className="text-xs sm:text-sm text-white/65 mt-2 font-medium leading-relaxed">
+                  Explore 3D Constellations, Taste Spider Radar, and the Logarithmic Spiral Galaxy with audio-reactive star coronas.
                 </p>
 
                 <div className="flex items-center gap-2 mt-4 flex-wrap">
-                  <span className="px-3 py-1 rounded-full text-[11px] font-bold glass-button border-0 text-white/90 flex items-center gap-1.5">
-                    <span>🪐</span> 3 Celestial Formations
+                  <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-white/[0.06] ring-1 ring-white/[0.1] text-white/85 flex items-center gap-1.5">
+                    <span>🪐</span> Constellations
                   </span>
-                  <span className="px-3 py-1 rounded-full text-[11px] font-bold glass-button border-0 text-white/90 flex items-center gap-1.5">
-                    <span>🌀</span> Accretion Core & Jets
+                  <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-white/[0.06] ring-1 ring-white/[0.1] text-white/85 flex items-center gap-1.5">
+                    <span>🌀</span> Spiral Galaxy
                   </span>
-                  <span className="px-3 py-1 rounded-full text-[11px] font-bold glass-button border-0 text-white/90 flex items-center gap-1.5">
-                    <span>🎯</span> 4D Taste Spider Radar
-                  </span>
-                  <span className="px-3 py-1 rounded-full text-[11px] font-bold glass-button border-0 text-white/90 flex items-center gap-1.5">
-                    <span>🛸</span> Cinematic Tour
+                  <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-white/[0.06] ring-1 ring-white/[0.1] text-white/85 flex items-center gap-1.5">
+                    <span>🎯</span> 4D Taste Radar
                   </span>
                 </div>
               </div>
@@ -1711,9 +1631,9 @@ export default function HomePage() {
                     triggerAndroidHaptic('medium');
                     navigate('/galaxy');
                   }}
-                  className="px-6 sm:px-7 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-600 hover:from-violet-500 hover:via-indigo-500 hover:to-cyan-500 text-white font-black text-sm flex items-center justify-center gap-3 shadow-[0_12px_36px_rgba(124,58,237,0.4)] hover:shadow-[0_16px_48px_rgba(124,58,237,0.6)] hover:scale-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+                  className="px-6 py-3 rounded-full bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-600 hover:from-violet-500 hover:via-indigo-500 hover:to-cyan-500 text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-[0_12px_36px_rgba(124,58,237,0.4)] hover:shadow-[0_16px_48px_rgba(124,58,237,0.58)] hover:scale-[1.03] active:scale-95 transition-all cursor-pointer whitespace-nowrap"
                 >
-                  <span>🚀 Launch 3D Observatory</span>
+                  <span>Launch 3D Observatory</span>
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                   </svg>
@@ -1883,15 +1803,12 @@ export default function HomePage() {
             className="mb-10 px-1"
             style={{ contentVisibility: 'auto', containIntrinsicSize: '1px 360px' }}
           >
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-end justify-between mb-4">
               <div>
-                <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
-                  <span>All Moods & Activities</span>
-                  <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-white/70 border border-white/15 font-semibold">
-                    Personalized Mixes
-                  </span>
+                <h2 className="text-lg sm:text-[22px] font-bold text-white tracking-[-0.02em]">
+                  All Moods & Activities
                 </h2>
-                <p className="text-xs text-white/55 mt-0.5 font-medium">{timePhaseSubtitle}</p>
+                <p className="text-xs text-white/50 mt-0.5 font-medium">{timePhaseSubtitle}</p>
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1948,8 +1865,8 @@ export default function HomePage() {
             className="mb-10 px-1"
             style={{ contentVisibility: 'auto', containIntrinsicSize: '1px 360px' }}
           >
-            <h2 className="text-xl sm:text-2xl font-extrabold text-white mb-1">Top Albums & Releases</h2>
-            <p className="text-xs text-white/50 mb-4">Latest studio releases and chart toppers</p>
+            <h2 className="text-lg sm:text-[22px] font-bold text-white tracking-[-0.02em]">Top Albums & Releases</h2>
+            <p className="text-xs text-white/50 mt-0.5 mb-4 font-medium">Latest studio releases and chart toppers</p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {newReleases.map((album) => (
                 <div
