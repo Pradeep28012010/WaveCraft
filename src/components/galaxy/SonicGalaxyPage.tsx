@@ -85,7 +85,6 @@ export default function SonicGalaxyPage() {
   const playHistory = useLibraryStore((s) => s.playHistory);
   const playlists = useLibraryStore((s) => s.playlists);
 
-  const [predictedTracks, setPredictedTracks] = useState<Track[]>([]);
   const [wormholeTracks, setWormholeTracks] = useState<Track[] | null>(null);
   const [activeWormholeLabel, setActiveWormholeLabel] = useState('🌌 My Taste Universe');
   const [warpQuery, setWarpQuery] = useState('');
@@ -171,19 +170,7 @@ export default function SonicGalaxyPage() {
     setIsOrbitLocked(false);
   };
 
-  // Load preview stars only when the user has zero liked songs
-  useEffect(() => {
-    if (likedSongs.length > 0) return;
-    let active = true;
-    searchTracks('Top Global Pop Hits 2025')
-      .then((res) => {
-        if (active) setPredictedTracks(res.slice(0, 12));
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [likedSongs.length]);
+  // Do not inject unplayed global pop songs into the user's personal universe automatically
 
   // Trigger a Hyperjump Warp into an artist/vibe or return to universe
   const triggerWormholeWarp = async (query: string, label?: string) => {
@@ -295,15 +282,25 @@ export default function SonicGalaxyPage() {
       for (const t of wormholeTracks) {
         if (t?.id) map.set(t.id, { track: t, source: 'Wormhole Discovery' });
       }
-    } else if (likedSongs.length > 0) {
+    } else {
       for (const t of likedSongs) {
         if (t?.id) map.set(t.id, { track: t, source: 'Liked Core' });
       }
-    } else {
-      for (const p of predictedTracks.slice(0, 12)) {
-        if (p?.id && !map.has(p.id)) {
-          map.set(p.id, { track: p, source: 'AI Taste Predicted' });
+      for (const r of recentlyPlayed) {
+        const t = r?.track;
+        if (t?.id && !map.has(t.id)) {
+          map.set(t.id, { track: t, source: 'Recent Orbit' });
         }
+      }
+      for (const pl of playlists) {
+        for (const t of pl.tracks || []) {
+          if (t?.id && !map.has(t.id)) {
+            map.set(t.id, { track: t, source: 'Recent Orbit' });
+          }
+        }
+      }
+      if (currentTrack?.id && !map.has(currentTrack.id)) {
+        map.set(currentTrack.id, { track: currentTrack, source: 'Recent Orbit' });
       }
     }
 
@@ -442,7 +439,7 @@ export default function SonicGalaxyPage() {
     });
 
     return rawNodes.sort((a, b) => b.affinityScore - a.affinityScore);
-  }, [wormholeTracks, likedSongs, predictedTracks, userTasteProfile, galaxyLayout]);
+  }, [wormholeTracks, likedSongs, recentlyPlayed, playlists, currentTrack, userTasteProfile, galaxyLayout]);
 
   useEffect(() => {
     if (stars.length === 0) return;
@@ -1683,6 +1680,24 @@ export default function SonicGalaxyPage() {
         onTriggerWormhole={triggerWormholeWarp}
         starCount={stars.length}
       />
+
+      {stars.length === 0 && !isWarping && (
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center p-4">
+          <div className="pointer-events-auto max-w-sm w-full rounded-[28px] bg-[#0a0c14]/80 backdrop-blur-3xl ring-1 ring-white/[0.14] p-6 text-center space-y-3 shadow-2xl">
+            <h2 className="text-lg font-black text-white tracking-tight">Your Galaxy is Empty</h2>
+            <p className="text-xs text-white/60 leading-relaxed">
+              Play or like a few songs to map your personal listening universe, or warp into global discovery stars.
+            </p>
+            <button
+              type="button"
+              onClick={() => triggerWormholeWarp('Top Global Hits', '✨ Discovery Preview')}
+              className="px-5 py-2.5 rounded-full glass-button-primary text-xs font-bold text-white cursor-pointer hover:scale-[1.03] active:scale-95 transition-all"
+            >
+              Explore Discovery Stars
+            </button>
+          </div>
+        </div>
+      )}
 
       <GalaxyTooltip
         selectedStar={selectedStar}
