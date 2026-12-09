@@ -1,5 +1,5 @@
-import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback, memo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect, useRef, useMemo, useCallback, memo } from 'react';
+import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
 import {
   getLyricsData,
   getSavedLyricsOffset,
@@ -26,51 +26,6 @@ interface LyricsViewProps {
 
 const formatTimestamp = (seconds: number) => (seconds < 0 || isNaN(seconds) ? '' : formatTime(seconds));
 
-const INITIAL_PILL_STYLE = {
-  opacity: 0,
-  height: 0,
-  transform: 'translate3d(0, 0px, 0)'
-} as const;
-
-const LYRICS_MASK_STYLE = {
-  WebkitMaskImage:
-    'linear-gradient(to bottom, transparent 0px, black 36px, black calc(100% - 48px), transparent 100%)',
-  maskImage:
-    'linear-gradient(to bottom, transparent 0px, black 36px, black calc(100% - 48px), transparent 100%)'
-} as const;
-
-const InterludeBadge = ({ label, active }: { label: string; active: boolean }) => (
-  <div
-    className={`flex items-center gap-3 px-4 sm:px-5 py-2.5 transition-opacity duration-300 ${
-      active ? 'opacity-100' : 'opacity-25'
-    }`}
-  >
-    <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/[0.11] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md">
-      <div className="flex items-end gap-[2.5px] h-3">
-        <span
-          className={`w-[2.5px] rounded-full bg-gradient-to-t from-[var(--color-accent)] to-white/90 transition-all ${
-            active ? 'h-2.5 animate-pulse' : 'h-1.5 opacity-60'
-          }`}
-        />
-        <span
-          className={`w-[2.5px] rounded-full bg-gradient-to-t from-[var(--color-accent)] to-white/90 transition-all ${
-            active ? 'h-3 animate-pulse [animation-delay:180ms]' : 'h-2.5 opacity-60'
-          }`}
-        />
-        <span
-          className={`w-[2.5px] rounded-full bg-gradient-to-t from-[var(--color-accent)] to-white/90 transition-all ${
-            active ? 'h-2 animate-pulse [animation-delay:360ms]' : 'h-1 opacity-60'
-          }`}
-        />
-      </div>
-      <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/75">
-        {label}
-      </span>
-    </div>
-    <div className="h-px flex-1 bg-gradient-to-r from-white/[0.12] to-transparent" />
-  </div>
-);
-
 interface LyricRowProps {
   line: LyricLine;
   nextLineText?: string;
@@ -79,12 +34,12 @@ interface LyricRowProps {
   nextLineTime: number;
   onSelectLine: (time: number) => void;
   onShareLine?: (quote: string) => void;
-  registerRow: (index: number, el: HTMLDivElement | null) => void;
+  setRowRef: (index: number, el: HTMLDivElement | null) => void;
 }
 
 /**
- * Memoized Lyric Row
- * Unscaled static layout container so row offsetTop & offsetHeight stay exact across all devices.
+ * Memoized 120fps GPU-accelerated Lyric Row
+ * Only re-renders when its own relative distance category to `activeIndex` changes.
  */
 const LyricRow = memo(
   ({
@@ -95,15 +50,8 @@ const LyricRow = memo(
     nextLineTime,
     onSelectLine,
     onShareLine,
-    registerRow
+    setRowRef
   }: LyricRowProps) => {
-    const localRowRef = useRef<HTMLDivElement>(null);
-
-    useLayoutEffect(() => {
-      registerRow(index, localRowRef.current);
-      return () => registerRow(index, null);
-    }, [index, registerRow]);
-
     const isCurrent = index === activeIndex;
     const isPast = index < activeIndex;
     const distance = activeIndex === -1 ? Math.min(index, 4) : Math.min(Math.abs(index - activeIndex), 4);
@@ -112,36 +60,82 @@ const LyricRow = memo(
       ? 1
       : distance === 1
       ? isPast
-        ? 0.44
-        : 0.72
+        ? 0.45
+        : 0.74
       : distance === 2
       ? isPast
-        ? 0.26
-        : 0.46
+        ? 0.28
+        : 0.48
       : isPast
-      ? 0.14
-      : 0.24;
+      ? 0.16
+      : 0.26;
+
+    const targetScale = isCurrent ? 1.015 : distance === 1 ? 0.99 : 0.97;
+    const targetX = isCurrent ? 4 : 0;
+
+    // Static lightweight optical depth class instead of per-frame JS blur rasterization
+    const depthBlurClass = isCurrent
+      ? 'blur-none'
+      : distance === 1
+      ? 'blur-[0.25px] hover:blur-none'
+      : distance === 2
+      ? 'blur-[0.7px] hover:blur-none'
+      : 'blur-[1.2px] hover:blur-none';
 
     const hasBridgeGap = line.time >= 0 && nextLineTime - line.time >= 6;
 
     return (
       <div className="flex flex-col">
         <div
-          ref={localRowRef}
+          ref={(el) => setRowRef(index, el)}
           onClick={() => onSelectLine(line.time)}
-          className={`group relative z-10 py-3 px-4 sm:px-5 rounded-2xl cursor-pointer select-text transition-colors duration-250 ease-out ${
-            isCurrent ? '' : 'hover:bg-white/[0.04]'
+          className={`group relative z-10 py-3 px-4 sm:px-5 rounded-2xl cursor-pointer select-text ${depthBlurClass} ${
+            isCurrent
+              ? ''
+              : 'hover:bg-white/[0.04] border-0'
           }`}
         >
-          <div
-            style={{ opacity: targetOpacity }}
-            className="flex items-center justify-between gap-4 transition-opacity duration-300 ease-out"
+          {isCurrent && (
+            <motion.div
+              layoutId="active-lyric-glass-pill"
+              aria-hidden="true"
+              style={{ borderRadius: 16 }}
+              transition={{
+                type: 'spring',
+                stiffness: 260,
+                damping: 30,
+                mass: 0.72
+              }}
+              className="absolute inset-0 bg-gradient-to-r from-white/[0.15] via-white/[0.07] to-white/[0.025] ring-1 ring-white/22 shadow-[0_14px_38px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] pointer-events-none z-0 overflow-hidden"
+            >
+              <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-[var(--color-accent)] shadow-[0_0_12px_var(--color-accent)]" />
+            </motion.div>
+          )}
+          <motion.div
+            initial={false}
+            animate={{
+              scale: targetScale,
+              x: targetX,
+              opacity: targetOpacity
+            }}
+            whileHover={{
+              scale: isCurrent ? 1.02 : 1.005,
+              x: isCurrent ? 6 : 3,
+              opacity: 0.98
+            }}
+            transition={{
+              type: 'spring',
+              stiffness: 240,
+              damping: 28,
+              mass: 0.72
+            }}
+            className="relative z-10 flex items-center justify-between gap-4 origin-left"
           >
             <div className="min-w-0 flex-1">
               <p
-                className={`text-lg sm:text-2xl md:text-[26px] font-extrabold leading-snug tracking-tight transition-colors duration-300 ${
+                className={`text-lg sm:text-2xl md:text-[26px] font-extrabold leading-snug tracking-tight transition-all duration-200 ${
                   isCurrent
-                    ? 'text-white drop-shadow-[0_2px_14px_rgba(255,255,255,0.35)]'
+                    ? 'text-white drop-shadow-[0_2px_14px_rgba(255,255,255,0.4)]'
                     : 'text-white/80 group-hover:text-white'
                 }`}
               >
@@ -171,7 +165,7 @@ const LyricRow = memo(
 
               {line.time >= 0 && (
                 <span
-                  className={`h-6 inline-flex items-center text-[11px] font-semibold tabular-nums px-2.5 rounded-full flex-shrink-0 transition-opacity duration-200 ${
+                  className={`h-6 inline-flex items-center text-[11px] font-semibold tabular-nums px-2.5 rounded-full flex-shrink-0 transition-opacity duration-150 ${
                     isCurrent
                       ? 'opacity-95 bg-white/[0.12] border border-white/[0.12] text-white/90'
                       : 'opacity-0 group-hover:opacity-75 bg-white/[0.06] border border-white/[0.08] text-white/65'
@@ -181,20 +175,30 @@ const LyricRow = memo(
                 </span>
               )}
             </div>
-          </div>
+          </motion.div>
         </div>
 
-        {hasBridgeGap && <InterludeBadge label="Musical Interlude" active={isCurrent} />}
+        {hasBridgeGap && (
+          <div
+            className={`flex items-center gap-2 pl-6 py-2 transition-opacity duration-300 ${
+              isCurrent ? 'opacity-100' : 'opacity-20'
+            }`}
+          >
+            <span className={`w-2 h-2 rounded-full bg-[var(--color-accent)] ${isCurrent ? 'animate-pulse' : ''}`} />
+            <span className={`w-2 h-2 rounded-full bg-[var(--color-accent)] ${isCurrent ? 'animate-pulse [animation-delay:180ms]' : ''}`} />
+            <span className={`w-2 h-2 rounded-full bg-[var(--color-accent)] ${isCurrent ? 'animate-pulse [animation-delay:360ms]' : ''}`} />
+            <span className="text-[10px] font-bold uppercase tracking-widest text-white/45 ml-1">
+              Musical Interlude
+            </span>
+          </div>
+        )}
       </div>
     );
   },
   (prev, next) => {
     if (
       prev.line !== next.line ||
-      prev.index !== next.index ||
-      prev.nextLineText !== next.nextLineText ||
-      prev.nextLineTime !== next.nextLineTime ||
-      prev.registerRow !== next.registerRow
+      prev.index !== next.index
     ) {
       return false;
     }
@@ -260,6 +264,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
   const containerRef = useRef<HTMLDivElement>(null);
   const lineRefs = useRef<Map<number, HTMLDivElement>>(new Map());
   const userScrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scrollAnimRef = useRef<number>(0);
   const isProgrammaticScrollRef = useRef(false);
 
   const currentTrackDuration = usePlayerStore((s) => s.currentTrack?.duration);
@@ -281,7 +286,6 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
 
   useEffect(() => {
     lineRefs.current.clear();
-    motionStateRef.current.initialized = false;
     let isMounted = true;
     const fetchLyrics = async () => {
       if (!artist || !title) {
@@ -401,10 +405,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
     )
   );
 
-  const listContainerRef = useRef<HTMLDivElement>(null);
-  const pillRef = useRef<HTMLDivElement>(null);
-
-  const registerRow = useCallback((index: number, el: HTMLDivElement | null) => {
+  const setRowRef = useCallback((index: number, el: HTMLDivElement | null) => {
     if (el) lineRefs.current.set(index, el);
     else lineRefs.current.delete(index);
   }, []);
@@ -467,150 +468,66 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
   activeIndexRef.current = activeIndex;
   const userScrollingRef = useRef(userScrolling);
   userScrollingRef.current = userScrolling;
-  const isLoadingRef = useRef(isLoading);
-  isLoadingRef.current = isLoading;
-  const linesCountRef = useRef(lines.length);
-  linesCountRef.current = lines.length;
 
-  const motionStateRef = useRef({
-    top: 0,
-    height: 0,
-    scroll: 0,
-    initialized: false,
-    rafId: 0
-  });
-
-  // Single unified 120fps animation engine driving BOTH the Liquid Glass pill and viewport scroll in exact lockstep
-  const syncLyricsMotion = useCallback((instantSnap = false) => {
-    const ms = motionStateRef.current;
-    cancelAnimationFrame(ms.rafId);
-
+  // Native 120Hz/144Hz/240Hz requestAnimationFrame Spring Scroll Interpolator (stable callback, zero re-trigger loops)
+  const animateScrollToActive = useCallback(() => {
     const container = containerRef.current;
-    const listEl = listContainerRef.current;
-    const pill = pillRef.current;
+    const targetIndex = activeIndexRef.current >= 0 ? activeIndexRef.current : 0;
+    const activeEl = lineRefs.current.get(targetIndex);
+    if (!container || !activeEl || container.clientHeight === 0) return;
 
-    if (!container || !listEl || isLoadingRef.current || linesCountRef.current === 0) {
-      if (pill) pill.style.opacity = '0';
+    cancelAnimationFrame(scrollAnimRef.current);
+
+    // Compute unscaled layout offset relative to scroll container (immune to Framer scale/x transforms)
+    let offsetY = 0;
+    let node: HTMLElement | null = activeEl;
+    while (node && node !== container) {
+      offsetY += node.offsetTop;
+      node = node.offsetParent as HTMLElement | null;
+    }
+
+    const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
+    const idealScroll = offsetY - container.clientHeight * 0.38 + activeEl.offsetHeight / 2;
+    const targetScrollTop = Math.min(maxScroll, Math.max(0, idealScroll));
+
+    if (Math.abs(targetScrollTop - container.scrollTop) < 1) {
       return;
     }
 
-    const activeIdx = activeIndexRef.current;
-    const targetIdx = activeIdx >= 0 ? activeIdx : 0;
-    const activeEl = lineRefs.current.get(targetIdx);
-    if (!activeEl || container.clientHeight === 0) {
-      if (pill) pill.style.opacity = '0';
-      return;
-    }
-
-    const readTargets = () => {
-      const idx = activeIndexRef.current >= 0 ? activeIndexRef.current : 0;
-      const el = lineRefs.current.get(idx);
-      if (!el) return null;
-      const top = el.offsetTop;
-      const height = el.offsetHeight;
-      const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
-      const rowOffsetInViewport = listEl.offsetTop + top;
-      const idealScroll = rowOffsetInViewport - container.clientHeight * 0.34;
-      const scroll = Math.min(maxScroll, Math.max(0, idealScroll));
-      return { top, height, scroll };
-    };
-
-    const initial = readTargets();
-    if (!initial || initial.height <= 0) return;
-
-    // Snap immediately on first render or explicit reset so the pill never flies in from top or bottom
-    if (!ms.initialized || instantSnap) {
-      ms.top = initial.top;
-      ms.height = initial.height;
-      ms.scroll = userScrollingRef.current ? container.scrollTop : initial.scroll;
-      ms.initialized = true;
-      if (pill) {
-        pill.style.transform = `translate3d(0, ${initial.top.toFixed(2)}px, 0)`;
-        pill.style.height = `${initial.height.toFixed(2)}px`;
-        pill.style.opacity = activeIndexRef.current >= 0 ? '1' : '0';
-      }
-      if (!userScrollingRef.current) {
-        isProgrammaticScrollRef.current = true;
-        container.scrollTop = initial.scroll;
-        requestAnimationFrame(() => {
-          isProgrammaticScrollRef.current = false;
-        });
-      }
-      return;
-    }
-
-    // Seed float scroll accumulator from live DOM position and ensure pill holds its current transform synchronously
-    ms.scroll = container.scrollTop;
-    if (pill) {
-      pill.style.transform = `translate3d(0, ${ms.top.toFixed(2)}px, 0)`;
-      pill.style.height = `${ms.height.toFixed(2)}px`;
-      pill.style.opacity = activeIndexRef.current >= 0 ? '1' : '0';
-    }
+    isProgrammaticScrollRef.current = true;
     let lastTime = performance.now();
 
     const step = (now: number) => {
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      const t = readTargets();
-      if (!t || t.height <= 0) {
+      const current = container.scrollTop;
+      const diff = targetScrollTop - current;
+
+      if (Math.abs(diff) < 0.75) {
+        container.scrollTop = targetScrollTop;
         isProgrammaticScrollRef.current = false;
-        ms.rafId = 0;
         return;
       }
 
-      // Unified silky critically-damped ease: pill & float-accumulated scroll move in exact lockstep
-      const ease = 1 - Math.exp(-7.5 * dt);
-      ms.top += (t.top - ms.top) * ease;
-      ms.height += (t.height - ms.height) * ease;
-
-      if (pill) {
-        pill.style.transform = `translate3d(0, ${ms.top.toFixed(2)}px, 0)`;
-        pill.style.height = `${ms.height.toFixed(2)}px`;
-        pill.style.opacity = activeIndexRef.current >= 0 ? '1' : '0';
-      }
-
-      let scrollPending = false;
-      if (!userScrollingRef.current) {
-        const diffScroll = t.scroll - ms.scroll;
-        if (Math.abs(diffScroll) >= 0.5) {
-          ms.scroll += diffScroll * ease;
-          isProgrammaticScrollRef.current = true;
-          container.scrollTop = ms.scroll;
-          scrollPending = true;
-        } else {
-          ms.scroll = t.scroll;
-          isProgrammaticScrollRef.current = true;
-          container.scrollTop = t.scroll;
-        }
-      }
-
-      const pillPending = Math.abs(t.top - ms.top) >= 0.3 || Math.abs(t.height - ms.height) >= 0.3;
-      if (pillPending || scrollPending) {
-        ms.rafId = requestAnimationFrame(step);
-      } else {
-        ms.top = t.top;
-        ms.height = t.height;
-        if (pill) {
-          pill.style.transform = `translate3d(0, ${t.top.toFixed(2)}px, 0)`;
-          pill.style.height = `${t.height.toFixed(2)}px`;
-          pill.style.opacity = activeIndexRef.current >= 0 ? '1' : '0';
-        }
-        isProgrammaticScrollRef.current = false;
-        ms.rafId = 0;
-      }
+      // Silky critically-damped exponential spring (never overshoots or bounces)
+      const factor = 1 - Math.exp(-8.5 * dt);
+      container.scrollTop = current + diff * factor;
+      scrollAnimRef.current = requestAnimationFrame(step);
     };
 
-    ms.rafId = requestAnimationFrame(step);
+    scrollAnimRef.current = requestAnimationFrame(step);
   }, []);
 
-  useLayoutEffect(() => {
-    syncLyricsMotion(false);
+  useEffect(() => {
+    if (userScrolling || lines.length === 0 || isLoading) return;
+    const raf = requestAnimationFrame(() => animateScrollToActive());
     return () => {
-      cancelAnimationFrame(motionStateRef.current.rafId);
+      cancelAnimationFrame(raf);
+      cancelAnimationFrame(scrollAnimRef.current);
       isProgrammaticScrollRef.current = false;
     };
-  }, [activeIndex, lines.length, isLoading, userScrolling, lyricsShowRomanization, result, syncLyricsMotion]);
+  }, [activeIndex, lines.length, isLoading, userScrolling, animateScrollToActive]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -623,14 +540,17 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
       if (w === prevW && h === prevH) return;
       prevW = w;
       prevH = h;
-      syncLyricsMotion(true);
+      if (!userScrollingRef.current) {
+        animateScrollToActive();
+      }
     });
     ro.observe(container);
     return () => ro.disconnect();
-  }, [syncLyricsMotion]);
+  }, [animateScrollToActive]);
 
   const handleUserScrollInteraction = useCallback(() => {
     if (isProgrammaticScrollRef.current) return;
+    cancelAnimationFrame(scrollAnimRef.current);
     setUserScrolling(true);
     if (userScrollTimeoutRef.current) {
       clearTimeout(userScrollTimeoutRef.current);
@@ -642,7 +562,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
 
   useEffect(() => {
     return () => {
-      cancelAnimationFrame(motionStateRef.current.rafId);
+      cancelAnimationFrame(scrollAnimRef.current);
       if (userScrollTimeoutRef.current) clearTimeout(userScrollTimeoutRef.current);
     };
   }, []);
@@ -1068,11 +988,17 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
       </AnimatePresence>
 
       {/* Scrollable Spatial Lyrics Viewport with True Alpha Feather Mask */}
-      <div
+      <motion.div
         ref={containerRef}
+        layoutScroll
         onWheel={handleUserScrollInteraction}
         onTouchMove={handleUserScrollInteraction}
-        style={LYRICS_MASK_STYLE}
+        style={{
+          WebkitMaskImage:
+            'linear-gradient(to bottom, transparent 0px, black 36px, black calc(100% - 48px), transparent 100%)',
+          maskImage:
+            'linear-gradient(to bottom, transparent 0px, black 36px, black calc(100% - 48px), transparent 100%)'
+        }}
         className="flex-1 overflow-y-auto px-6 sm:px-10 py-10 no-scrollbar relative"
       >
         {isLoading ? (
@@ -1086,17 +1012,17 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
             </p>
           </div>
         ) : lines.length > 0 ? (
-          <div ref={listContainerRef} className="relative flex flex-col gap-3.5 pb-40 pt-8">
-            <div
-              ref={pillRef}
-              aria-hidden="true"
-              style={INITIAL_PILL_STYLE}
-              className="absolute inset-x-0 top-0 rounded-2xl bg-gradient-to-r from-white/[0.15] via-white/[0.07] to-white/[0.025] ring-1 ring-white/22 shadow-[0_14px_38px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] pointer-events-none z-0 overflow-hidden will-change-transform transition-opacity duration-200"
-            >
-              <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-[var(--color-accent)] shadow-[0_0_12px_var(--color-accent)]" />
-            </div>
+          <LayoutGroup id="lyrics-spotlight">
+          <div className="relative flex flex-col gap-3.5 pb-40 pt-8">
             {activeIndex === -1 && lines[0]?.time > 3.5 && (
-              <InterludeBadge label="Instrumental Intro" active />
+              <div className="flex items-center gap-2.5 py-3 px-4">
+                <span className="w-3 h-3 rounded-full bg-white animate-pulse" />
+                <span className="w-3 h-3 rounded-full bg-white animate-pulse [animation-delay:200ms]" />
+                <span className="w-3 h-3 rounded-full bg-white animate-pulse [animation-delay:400ms]" />
+                <span className="text-xs font-bold uppercase tracking-widest text-white/50 ml-2">
+                  Instrumental Intro
+                </span>
+              </div>
             )}
 
             {lines.map((line, index) => {
@@ -1114,11 +1040,12 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
                   nextLineTime={nextLineTime}
                   onSelectLine={handleSelectLine}
                   onShareLine={onShareLyric}
-                  registerRow={registerRow}
+                  setRowRef={setRowRef}
                 />
               );
             })}
           </div>
+          </LayoutGroup>
         ) : (
           <div className="flex flex-col items-center justify-center h-full text-center px-6 text-white/50 max-w-sm mx-auto">
             <div className="w-12 h-12 rounded-2xl bg-white/[0.06] border-0 flex items-center justify-center text-xl mb-3 shadow-md">
@@ -1153,7 +1080,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
             </div>
           </div>
         )}
-      </div>
+      </motion.div>
 
       {/* Floating "Resume Live Sync" Pill when user scrolls manually */}
       <AnimatePresence>
@@ -1165,7 +1092,7 @@ export default function LyricsView({ artist, title, onShareLyric, onClose, heade
             transition={{ type: 'spring', stiffness: 360, damping: 26 }}
             onClick={() => {
               setUserScrolling(false);
-              syncLyricsMotion(false);
+              animateScrollToActive();
             }}
             className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-full glass-button-primary text-white text-xs font-extrabold tracking-wide flex items-center gap-2 cursor-pointer hover:scale-105 active:scale-95 transition-transform whitespace-nowrap"
           >
