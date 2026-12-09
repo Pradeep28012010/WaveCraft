@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { Track } from '../types';
 import { usePlayerStore } from './playerStore';
 import { apiUrl, getShareBaseUrl } from '../services/apiConfig';
+import { unlockAudioEngine } from '../services/audioEngine';
 import { jamSyncEngine, type JamAudioAnchor, type JamTransportMode } from '../services/jamSyncEngine';
 import { jamWebRtc, type WebRtcSignalPayload } from '../services/jamWebRtc';
 import { registerJamGuard } from '../services/jamAuthority';
@@ -27,8 +28,17 @@ export interface JamMessage {
   createdAt: number;
 }
 
+interface CompactTrack {
+  id: string;
+  title: string;
+  artist: string;
+  thumbnail?: string;
+  duration?: number;
+}
+
 interface ServerRoomSnapshot {
   roomCode: string;
+  hostId?: string;
   hostName?: string;
   hostSecret?: string;
   hostToken?: string;
@@ -49,6 +59,10 @@ interface ServerRoomSnapshot {
   t1?: number;
   targetUserId?: string;
   userId?: string;
+  member?: JamMember;
+  reaction?: JamReaction;
+  message?: JamMessage;
+  track?: Track;
 }
 
 export interface JamStore {
@@ -84,6 +98,22 @@ export interface JamStore {
 
 const USER_ID_KEY = 'wavecraft_jam_uid';
 const USER_NAME_KEY = 'wavecraft_jam_uname';
+const RELAY_BASE = 'https://ntfy.sh';
+
+function relayTopic(roomCode: string): string {
+  return `wavecraft-jam-v2-${roomCode.trim().toLowerCase().replace(/[^a-z0-9-]/g, '')}`;
+}
+
+function compactTrack(t: Track | null | undefined): CompactTrack | null {
+  if (!t || !t.id) return null;
+  return {
+    id: t.id,
+    title: (t.title || 'Unknown').slice(0, 80),
+    artist: (t.artist || 'Unknown').slice(0, 60),
+    thumbnail: t.thumbnail || t.thumbnailLarge || '',
+    duration: t.duration || 0
+  };
+}
 
 function getOrCreateUserId(): string {
   try {
@@ -115,10 +145,10 @@ function generateRoomCode(): string {
 }
 
 let hostSecret: string | null = null;
+let relaySseSource: EventSource | null = null;
 let serverSseSource: EventSource | null = null;
 let broadcastChannel: BroadcastChannel | null = null;
 let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
-let fallbackPollTimer: ReturnType<typeof setInterval> | null = null;
 let driftSyncTimer: ReturnType<typeof setInterval> | null = null;
 let pingTimer: ReturnType<typeof setInterval> | null = null;
 let hostSyncSeq = 0;
@@ -126,6 +156,7 @@ let isApplyingRemoteState = false;
 let lastAppliedTrackId: string | null = null;
 let lastHostSyncPushAt = 0;
 let playerUnsub: (() => void) | null = null;
+const seenRelayEventIds = new Set<string>();
 
 function postBroadcast(payload: Record<string, unknown>) {
   if (!broadcastChannel) return;
@@ -134,7 +165,56 @@ function postBroadcast(payload: Record<string, unknown>) {
   } catch {}
 }
 
+async function publishRelay(roomCode: string, payload: Record<string, unknown>): Promise<boolean> {
+  try {
+    const res = await fetch(`${RELAY_BASE}/${relayTopic(roomCode)}`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(5000)
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function pollRelayRoomState(roomCode: string): Promise<ServerRoomSnapshot | null> {
+  try {
+    const res = await fetch(`${RELAY_BASE}/${relayTopic(roomCode)}/json?poll=1&since=30m`, {
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!res.ok) return null;
+    const text = await res.text();
+    const lines = text.trim().split('\n').filter(Boolean);
+    let latestState: ServerRoomSnapshot | null = null;
+    for (const line of lines) {
+      try {
+        const wrapper = JSON.parse(line) as { event?: string; message?: string };
+        if (wrapper.event === 'message' && wrapper.message) {
+          const parsed = JSON.parse(wrapper.message) as ServerRoomSnapshot;
+          if (parsed?.roomCode === roomCode) {
+            if (parsed.eventType === 'room-ended') {
+              latestState = null;
+            } else if (!parsed.eventType || parsed.eventType === 'room-state') {
+              latestState = parsed;
+            }
+          }
+        }
+      } catch {}
+    }
+    return latestState;
+  } catch {
+    return null;
+  }
+}
+
 function stopConnections() {
+  if (relaySseSource) {
+    try {
+      relaySseSource.close();
+    } catch {}
+    relaySseSource = null;
+  }
   if (serverSseSource) {
     try {
       serverSseSource.close();
@@ -151,10 +231,6 @@ function stopConnections() {
     clearInterval(heartbeatTimer);
     heartbeatTimer = null;
   }
-  if (fallbackPollTimer) {
-    clearInterval(fallbackPollTimer);
-    fallbackPollTimer = null;
-  }
   if (driftSyncTimer) {
     clearInterval(driftSyncTimer);
     driftSyncTimer = null;
@@ -167,6 +243,7 @@ function stopConnections() {
     playerUnsub();
     playerUnsub = null;
   }
+  seenRelayEventIds.clear();
   jamWebRtc.cleanup();
   jamSyncEngine.reset();
 }
@@ -184,6 +261,27 @@ function buildHostAnchor(): JamAudioAnchor | null {
   };
 }
 
+function buildHostSnapshotPayload(state: JamStore): Record<string, unknown> {
+  const player = usePlayerStore.getState();
+  const anchor = buildHostAnchor();
+  return {
+    eventType: 'room-state',
+    roomCode: state.roomCode,
+    userId: state.userId,
+    hostId: state.userId,
+    hostName: state.hostName || state.userName,
+    currentTrack: compactTrack(player.currentTrack),
+    isPlaying: player.isPlaying,
+    position: player.currentTime || 0,
+    queue: player.queue.slice(0, 20).map(compactTrack).filter(Boolean),
+    members: state.members,
+    reactions: state.reactions.slice(-10),
+    messages: state.messages.slice(-20),
+    syncAnchor: anchor,
+    serverTimestamp: Date.now()
+  };
+}
+
 async function postJamOp(
   op: string,
   roomCode: string,
@@ -196,7 +294,7 @@ async function postJamOp(
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(8000)
+        signal: AbortSignal.timeout(4500)
       }
     );
     const data = (await res.json().catch(() => null)) as ServerRoomSnapshot | null;
@@ -213,8 +311,11 @@ function applyRemoteSnapshot(
 ) {
   const state = get();
   if (!state.roomCode || snapshot.roomCode !== state.roomCode) return;
+  if (snapshot.userId && snapshot.userId === state.userId && snapshot.eventType !== 'room-state') {
+    return;
+  }
 
-  // Handle WebRTC signaling packets routed over SSE
+  // Handle WebRTC signaling packets
   if (snapshot.eventType === 'webrtc-signal' && snapshot.signal) {
     jamWebRtc.handleRemoteSignal(snapshot.signal);
     return;
@@ -225,15 +326,15 @@ function applyRemoteSnapshot(
     const pong = {
       eventType: 'sync-pong',
       roomCode: state.roomCode,
+      userId: state.userId,
       pingId: snapshot.pingId,
       t0: snapshot.t0,
       t1: Date.now(),
       targetUserId: snapshot.userId
     };
-    if (jamWebRtc.isConnected()) {
-      jamWebRtc.send(pong);
-    }
+    if (jamWebRtc.isConnected()) jamWebRtc.send(pong);
     postBroadcast(pong);
+    publishRelay(state.roomCode, pong);
     return;
   }
 
@@ -244,65 +345,94 @@ function applyRemoteSnapshot(
     return;
   }
 
-  // Handle direct P2P / BroadcastChannel reaction, chat, or track add events
-  if (snapshot.eventType === 'reaction' && (snapshot as any).reaction) {
-    const incoming = (snapshot as any).reaction as JamReaction;
+  // Handle reaction
+  if (snapshot.eventType === 'reaction' && snapshot.reaction) {
+    const incoming = snapshot.reaction;
     if (!state.reactions.some((r) => r.id === incoming.id)) {
       set({ reactions: [...state.reactions.slice(-24), incoming] });
     }
     return;
   }
 
-  if (snapshot.eventType === 'chat' && (snapshot as any).message) {
-    const incoming = (snapshot as any).message as JamMessage;
+  // Handle chat
+  if (snapshot.eventType === 'chat' && snapshot.message) {
+    const incoming = snapshot.message;
     if (!state.messages.some((m) => m.id === incoming.id)) {
       set({ messages: [...state.messages.slice(-79), incoming] });
     }
     return;
   }
 
-  if (snapshot.eventType === 'join-probe' && state.isHost) {
+  // Handle guest add-track on Host
+  if (snapshot.eventType === 'add-track' && state.isHost && snapshot.track) {
     const player = usePlayerStore.getState();
-    const joiner = (snapshot as any).member as JamMember | undefined;
-    let nextMembers = state.members;
-    if (joiner && !nextMembers.some((m) => m.id === joiner.id)) {
-      nextMembers = [...nextMembers, joiner];
-      set({ members: nextMembers });
+    if (!player.queue.some((t) => t.id === snapshot.track!.id)) {
+      const nextQueue = [...player.queue, snapshot.track];
+      usePlayerStore.setState({ queue: nextQueue, originalQueue: nextQueue });
+      state.pushHostState();
     }
-    postBroadcast({
-      roomCode: state.roomCode,
-      hostName: state.hostName || state.userName,
-      currentTrack: player.currentTrack,
-      isPlaying: player.isPlaying,
-      position: player.currentTime || 0,
-      queue: player.queue,
-      members: nextMembers,
-      reactions: state.reactions,
-      messages: state.messages,
-      syncAnchor: buildHostAnchor(),
-      serverTimestamp: Date.now()
-    });
     return;
   }
 
-  // Update metadata (members, reactions, messages, hostName)
+  // Handle guest join-probe / heartbeat on Host
+  if ((snapshot.eventType === 'join-probe' || snapshot.eventType === 'heartbeat-member') && state.isHost) {
+    const incomingMember = snapshot.member;
+    const now = Date.now();
+    let nextMembers = state.members.filter((m) => m.isHost || now - m.lastSeen < 50000);
+    if (incomingMember && incomingMember.id !== state.userId) {
+      const idx = nextMembers.findIndex((m) => m.id === incomingMember.id);
+      const updatedMember: JamMember = { ...incomingMember, lastSeen: now, isHost: false };
+      if (idx >= 0) {
+        nextMembers[idx] = updatedMember;
+      } else {
+        nextMembers = [...nextMembers, updatedMember];
+      }
+    }
+    set({ members: nextMembers });
+    const fullState = buildHostSnapshotPayload({ ...get(), members: nextMembers });
+    if (jamWebRtc.isConnected()) jamWebRtc.send(fullState);
+    postBroadcast(fullState);
+    publishRelay(state.roomCode, fullState);
+    return;
+  }
+
+  if (snapshot.eventType === 'room-ended' && !state.isHost) {
+    set({ syncError: 'Host ended the Jam session.' });
+    return;
+  }
+
+  // Apply authoritative room-state snapshot
   const patch: Partial<JamStore> = {
     lastSyncedAt: Date.now(),
     isConnected: true,
     syncError: null
   };
   if (snapshot.hostName) patch.hostName = snapshot.hostName;
-  if (Array.isArray(snapshot.members)) patch.members = snapshot.members;
-  if (Array.isArray(snapshot.reactions)) patch.reactions = snapshot.reactions;
-  if (Array.isArray(snapshot.messages)) patch.messages = snapshot.messages;
+  if (Array.isArray(snapshot.members) && snapshot.members.length > 0) {
+    patch.members = snapshot.members;
+  }
+  if (Array.isArray(snapshot.reactions) && snapshot.reactions.length > 0) {
+    const merged = [...state.reactions];
+    for (const r of snapshot.reactions) {
+      if (!merged.some((x) => x.id === r.id)) merged.push(r);
+    }
+    patch.reactions = merged.slice(-25);
+  }
+  if (Array.isArray(snapshot.messages) && snapshot.messages.length > 0) {
+    const merged = [...state.messages];
+    for (const m of snapshot.messages) {
+      if (!merged.some((x) => x.id === m.id)) merged.push(m);
+    }
+    patch.messages = merged.slice(-80);
+  }
   set(patch);
 
-  // Sync queue to playerStore for both host (guest additions) and guests
+  // Sync queue to playerStore for guests (and host if server had extra tracks)
   const player = usePlayerStore.getState();
   if (Array.isArray(snapshot.queue) && snapshot.queue.length > 0) {
     const curIds = player.queue.map((t) => t.id).join(',');
     const nextIds = snapshot.queue.map((t) => t.id).join(',');
-    if (curIds !== nextIds) {
+    if (curIds !== nextIds && !state.isHost) {
       isApplyingRemoteState = true;
       usePlayerStore.setState({
         queue: snapshot.queue,
@@ -336,15 +466,16 @@ function applyRemoteSnapshot(
   try {
     if (!player.currentTrack || player.currentTrack.id !== remoteTrack.id) {
       lastAppliedTrackId = remoteTrack.id;
-      const queueList = Array.isArray(snapshot.queue) && snapshot.queue.length > 0
-        ? snapshot.queue
-        : [remoteTrack];
+      const queueList =
+        Array.isArray(snapshot.queue) && snapshot.queue.length > 0
+          ? snapshot.queue
+          : [remoteTrack];
       const idx = Math.max(0, queueList.findIndex((t) => t.id === remoteTrack.id));
       player.playTrack(remoteTrack, queueList, idx);
       if (!snapshot.isPlaying) {
-        setTimeout(() => usePlayerStore.getState().pause(), 80);
-      } else if (expectedPos > 2) {
-        setTimeout(() => usePlayerStore.getState().seekTo(expectedPos), 250);
+        setTimeout(() => usePlayerStore.getState().pause(), 120);
+      } else if (expectedPos > 1.5) {
+        setTimeout(() => usePlayerStore.getState().seekTo(expectedPos), 350);
       }
     } else {
       if (snapshot.isPlaying && !player.isPlaying) {
@@ -354,7 +485,7 @@ function applyRemoteSnapshot(
       }
       const driftSec = Math.abs((player.currentTime || 0) - expectedPos);
       jamSyncEngine.recordDrift(player.currentTime || 0, expectedPos);
-      if (driftSec > 1.8 && lastAppliedTrackId === remoteTrack.id) {
+      if (driftSec > 1.6 && lastAppliedTrackId === remoteTrack.id) {
         player.seekTo(expectedPos);
       }
       lastAppliedTrackId = remoteTrack.id;
@@ -362,7 +493,7 @@ function applyRemoteSnapshot(
   } finally {
     setTimeout(() => {
       isApplyingRemoteState = false;
-    }, 150);
+    }, 180);
   }
 }
 
@@ -375,7 +506,7 @@ function startRoomConnections(
 ) {
   stopConnections();
 
-  // 1. WebRTC P2P data channel + signaling
+  // 1. WebRTC P2P DataChannel + Relay Signaling
   jamWebRtc.init(
     userId,
     isHost,
@@ -387,7 +518,7 @@ function startRoomConnections(
     (status) => {
       if (status === 'connected') {
         jamSyncEngine.setTransport('webrtc-p2p');
-        set({ transportMode: 'webrtc-p2p' });
+        set({ transportMode: 'webrtc-p2p', isConnected: true });
         if (!isHost) {
           jamWebRtc.send({
             eventType: 'sync-ping',
@@ -397,17 +528,20 @@ function startRoomConnections(
             t0: Date.now()
           });
         }
-      } else if (serverSseSource && serverSseSource.readyState === EventSource.OPEN) {
+      } else if (relaySseSource && relaySseSource.readyState === EventSource.OPEN) {
         jamSyncEngine.setTransport('server-sse');
         set({ transportMode: 'server-sse' });
       }
     },
     (signal: WebRtcSignalPayload) => {
+      const sigPkt = { eventType: 'webrtc-signal', roomCode, userId, signal };
+      publishRelay(roomCode, sigPkt);
+      postBroadcast(sigPkt);
       postJamOp('webrtc-signal', roomCode, { userId, signal });
     }
   );
 
-  // 1b. Same-device BroadcastChannel sync (0ms latency across tabs, works even offline)
+  // 2. Same-Device BroadcastChannel (0ms latency across tabs)
   if (typeof BroadcastChannel !== 'undefined') {
     try {
       broadcastChannel = new BroadcastChannel('wavecraft_jam_sync');
@@ -424,18 +558,46 @@ function startRoomConnections(
     } catch {}
   }
 
-  // 2. Server-Sent Events (SSE)
+  // 3. Global Real-Time SSE Pub/Sub Relay (works across all devices & serverless hosts)
+  if (typeof EventSource !== 'undefined') {
+    const relayUrl = `${RELAY_BASE}/${relayTopic(roomCode)}/sse?since=10m`;
+    relaySseSource = new EventSource(relayUrl);
+    relaySseSource.onopen = () => {
+      if (!jamWebRtc.isConnected()) {
+        jamSyncEngine.setTransport('server-sse');
+        set({ transportMode: 'server-sse', isConnected: true, syncError: null });
+      }
+      if (!isHost) {
+        const cur = get();
+        publishRelay(roomCode, {
+          eventType: 'join-probe',
+          roomCode,
+          userId,
+          member: { id: userId, name: cur.userName, lastSeen: Date.now(), isHost: false }
+        });
+      }
+    };
+    relaySseSource.onmessage = (ev) => {
+      try {
+        const wrapper = JSON.parse(ev.data) as { id?: string; event?: string; message?: string };
+        if (wrapper.id && seenRelayEventIds.has(wrapper.id)) return;
+        if (wrapper.id) seenRelayEventIds.add(wrapper.id);
+        if (wrapper.event === 'message' && wrapper.message) {
+          const parsed = JSON.parse(wrapper.message) as ServerRoomSnapshot;
+          if (parsed && parsed.roomCode === roomCode) {
+            applyRemoteSnapshot(parsed, set, get);
+          }
+        }
+      } catch {}
+    };
+  }
+
+  // 4. Optional Backend SSE (when single-node backend is available)
   if (typeof EventSource !== 'undefined') {
     const sseUrl = apiUrl(
       `/api/music?action=jam&op=sse&room=${encodeURIComponent(roomCode)}&userId=${encodeURIComponent(userId)}`
     );
     serverSseSource = new EventSource(sseUrl);
-    serverSseSource.onopen = () => {
-      if (!jamWebRtc.isConnected()) {
-        jamSyncEngine.setTransport('server-sse');
-        set({ transportMode: 'server-sse', isConnected: true, syncError: null });
-      }
-    };
     serverSseSource.onmessage = (ev) => {
       try {
         const data = JSON.parse(ev.data) as ServerRoomSnapshot;
@@ -444,64 +606,36 @@ function startRoomConnections(
         }
       } catch {}
     };
-    serverSseSource.onerror = () => {
-      if (!jamWebRtc.isConnected()) {
-        jamSyncEngine.setTransport('relay');
-        set({ transportMode: 'relay' });
-      }
-    };
   }
 
-  // 3. Heartbeat (every 6s) + Self-healing host re-hydration if cold-started (404)
+  // 5. Heartbeat every 10s (keeps members alive & syncs state)
   heartbeatTimer = setInterval(async () => {
     const cur = get();
     if (!cur.roomCode) return;
     if (cur.isHost) {
-      const player = usePlayerStore.getState();
-      const res = await postJamOp('heartbeat', cur.roomCode, {
-        userId: cur.userId,
-        userName: cur.userName,
-        isHost: true,
-        hostSecret,
-        position: player.currentTime || 0,
-        isPlaying: player.isPlaying
-      });
-      if (res.status === 404) {
-        await cur.pushHostState();
-      } else if (res.data) {
-        applyRemoteSnapshot(res.data, set, get);
+      const now = Date.now();
+      const activeMembers = cur.members.filter((m) => m.isHost || now - m.lastSeen < 50000);
+      if (activeMembers.length !== cur.members.length) {
+        set({ members: activeMembers });
       }
+      const pkt = buildHostSnapshotPayload({ ...cur, members: activeMembers });
+      if (jamWebRtc.isConnected()) jamWebRtc.send(pkt);
+      postBroadcast(pkt);
+      publishRelay(cur.roomCode, pkt);
     } else {
-      const res = await postJamOp('heartbeat', cur.roomCode, {
+      const hb = {
+        eventType: 'heartbeat-member',
+        roomCode: cur.roomCode,
         userId: cur.userId,
-        userName: cur.userName,
-        isHost: false
-      });
-      if (res.data) {
-        applyRemoteSnapshot(res.data, set, get);
-      }
+        member: { id: cur.userId, name: cur.userName, lastSeen: Date.now(), isHost: false }
+      };
+      if (jamWebRtc.isConnected()) jamWebRtc.send(hb);
+      postBroadcast(hb);
+      publishRelay(cur.roomCode, hb);
     }
-  }, 6000);
+  }, 10000);
 
-  // 4. Fallback poll (every 4s, active only when SSE is closed and WebRTC is not connected)
-  fallbackPollTimer = setInterval(async () => {
-    const cur = get();
-    if (!cur.roomCode) return;
-    const sseOpen = serverSseSource && serverSseSource.readyState === EventSource.OPEN;
-    if (sseOpen || jamWebRtc.isConnected()) return;
-    try {
-      const res = await fetch(
-        apiUrl(`/api/music?action=jam&op=get&room=${encodeURIComponent(cur.roomCode)}`),
-        { signal: AbortSignal.timeout(6000) }
-      );
-      if (res.ok) {
-        const data = (await res.json()) as ServerRoomSnapshot;
-        if (data?.roomCode) applyRemoteSnapshot(data, set, get);
-      }
-    } catch {}
-  }, 4000);
-
-  // 5. Continuous guest drift correction (every 2s) & clock ping calibration (every 8s)
+  // 6. Continuous guest drift correction (every 2s) & clock calibration ping (every 8s)
   if (!isHost) {
     driftSyncTimer = setInterval(() => {
       const cur = get();
@@ -534,14 +668,12 @@ function startRoomConnections(
         pingId: `${Date.now()}`,
         t0: Date.now()
       };
-      if (jamWebRtc.isConnected()) {
-        jamWebRtc.send(ping);
-      }
+      if (jamWebRtc.isConnected()) jamWebRtc.send(ping);
       postBroadcast(ping);
     }, 8000);
   }
 
-  // 6. Host playerStore subscription: auto-push track/play/pause changes
+  // 7. Host playerStore subscription: auto-push track/play/pause/seek changes
   if (isHost) {
     playerUnsub = usePlayerStore.subscribe((next, prev) => {
       if (isApplyingRemoteState) return;
@@ -552,7 +684,7 @@ function startRoomConnections(
       const seekJumped = Math.abs((next.currentTime || 0) - (prev.currentTime || 0)) > 2.2;
       if (trackChanged || playChanged || seekJumped) {
         const now = Date.now();
-        if (trackChanged || playChanged || now - lastHostSyncPushAt > 500) {
+        if (trackChanged || playChanged || now - lastHostSyncPushAt > 450) {
           lastHostSyncPushAt = now;
           cur.pushHostState();
         }
@@ -585,63 +717,58 @@ export const useJamStore = create<JamStore>((set, get) => ({
   },
 
   createRoom: async (customName?: string) => {
+    unlockAudioEngine();
     const code = generateRoomCode();
     const state = get();
-    const cleanName = (customName || state.userName || 'Host DJ').trim().slice(0, 24);
+    const cleanName = (customName || state.userName || 'Host DJ').trim().slice(0, 24) || 'Host DJ';
     hostSecret = null;
     lastAppliedTrackId = null;
+
+    const hostMember: JamMember = {
+      id: state.userId,
+      name: cleanName,
+      lastSeen: Date.now(),
+      isHost: true
+    };
 
     set({
       roomCode: code,
       isHost: true,
       userName: cleanName,
       hostName: cleanName,
-      members: [{ id: state.userId, name: cleanName, lastSeen: Date.now(), isHost: true }],
+      members: [hostMember],
       reactions: [],
       messages: [],
-      isConnected: false,
-      isJoining: true,
-      syncError: null
-    });
-
-    const player = usePlayerStore.getState();
-    const anchor = buildHostAnchor();
-    const { data } = await postJamOp('sync', code, {
-      userId: state.userId,
-      userName: cleanName,
-      hostName: cleanName,
-      isHost: true,
-      currentTrack: player.currentTrack,
-      isPlaying: player.isPlaying,
-      position: player.currentTime || 0,
-      queue: player.queue,
-      syncAnchor: anchor
-    });
-
-    if (data?.hostSecret || data?.hostToken) {
-      hostSecret = data.hostSecret || data.hostToken || null;
-    }
-
-    set({
+      isConnected: true,
       isJoining: false,
-      isConnected: Boolean(data),
-      transportMode: data ? 'server-sse' : 'broadcast',
-      syncError: data ? null : 'Cloud relay unavailable — room active for same-device tab sync.',
-      members: data?.members || [{ id: state.userId, name: cleanName, lastSeen: Date.now(), isHost: true }]
+      syncError: null,
+      transportMode: 'server-sse'
     });
 
     startRoomConnections(code, true, state.userId, set, get);
-    if (!data) {
-      jamSyncEngine.setTransport('broadcast');
-    }
+
+    const hostPayload = buildHostSnapshotPayload(get());
+    await publishRelay(code, hostPayload);
+    postBroadcast(hostPayload);
+    postJamOp('sync', code, {
+      ...hostPayload,
+      userName: cleanName,
+      isHost: true
+    }).then(({ data }) => {
+      if (data?.hostSecret || data?.hostToken) {
+        hostSecret = data.hostSecret || data.hostToken || null;
+      }
+    });
+
     return code;
   },
 
   joinRoom: async (code: string, customName?: string) => {
+    unlockAudioEngine();
     const normalized = code.trim().toUpperCase();
     if (!normalized) return;
     const state = get();
-    const cleanName = (customName || state.userName || 'Listener').trim().slice(0, 24);
+    const cleanName = (customName || state.userName || 'Listener').trim().slice(0, 24) || 'Listener';
     hostSecret = null;
     lastAppliedTrackId = null;
 
@@ -653,15 +780,15 @@ export const useJamStore = create<JamStore>((set, get) => ({
       syncError: null
     });
 
-    const { status, data } = await postJamOp('join', normalized, {
-      userId: state.userId,
-      userName: cleanName,
-      isHost: false
-    });
-
-    if (!data || status === 404 || status >= 400 || status === 0) {
-      // Check if a local tab is hosting this room via BroadcastChannel before failing
-      const localFound = await new Promise<ServerRoomSnapshot | null>((resolve) => {
+    // Check global relay history, backend API, and local BroadcastChannel in parallel
+    const [relaySnapshot, apiRes, localSnapshot] = await Promise.all([
+      pollRelayRoomState(normalized),
+      postJamOp('join', normalized, {
+        userId: state.userId,
+        userName: cleanName,
+        isHost: false
+      }),
+      new Promise<ServerRoomSnapshot | null>((resolve) => {
         if (typeof BroadcastChannel === 'undefined') {
           resolve(null);
           return;
@@ -674,10 +801,10 @@ export const useJamStore = create<JamStore>((set, get) => ({
             try { probeChannel.close(); } catch {}
             resolve(null);
           }
-        }, 450);
+        }, 350);
         probeChannel.onmessage = (ev) => {
           const msg = ev.data as ServerRoomSnapshot | null;
-          if (!resolved && msg && msg.roomCode === normalized && !msg.eventType) {
+          if (!resolved && msg && msg.roomCode === normalized && msg.eventType === 'room-state') {
             resolved = true;
             clearTimeout(timeout);
             try { probeChannel.close(); } catch {}
@@ -690,38 +817,52 @@ export const useJamStore = create<JamStore>((set, get) => ({
           userId: state.userId,
           member: { id: state.userId, name: cleanName, lastSeen: Date.now(), isHost: false }
         });
-      });
+      })
+    ]);
 
-      if (localFound) {
-        set({ isJoining: false, isConnected: true, transportMode: 'broadcast', syncError: null });
-        applyRemoteSnapshot(localFound, set, get);
-        startRoomConnections(normalized, false, state.userId, set, get);
-        jamSyncEngine.setTransport('broadcast');
-        return;
-      }
+    const initialSnapshot = localSnapshot || relaySnapshot || (apiRes.data?.roomCode ? apiRes.data : null);
 
+    if (!initialSnapshot) {
       set({
         roomCode: null,
         isHost: false,
         isJoining: false,
         isConnected: false,
-        syncError:
-          status === 404
-            ? 'Jam room not found or expired.'
-            : 'Jam relay server is currently unavailable. Try again shortly.'
+        syncError: 'Jam room not found or expired. Check the room code and ask the Host to confirm the room is active.'
       });
       return;
     }
 
-    set({ isJoining: false, isConnected: true });
-    applyRemoteSnapshot(data, set, get);
+    set({
+      isJoining: false,
+      isConnected: true,
+      transportMode: localSnapshot ? 'broadcast' : 'server-sse',
+      syncError: null
+    });
+
+    applyRemoteSnapshot(initialSnapshot, set, get);
     startRoomConnections(normalized, false, state.userId, set, get);
+
+    // Announce presence to Host immediately
+    const joinProbe = {
+      eventType: 'join-probe',
+      roomCode: normalized,
+      userId: state.userId,
+      member: { id: state.userId, name: cleanName, lastSeen: Date.now(), isHost: false }
+    };
+    publishRelay(normalized, joinProbe);
+    postBroadcast(joinProbe);
   },
 
   leaveRoom: () => {
     const state = get();
     const oldCode = state.roomCode;
     if (oldCode) {
+      if (state.isHost) {
+        const endPkt = { eventType: 'room-ended', roomCode: oldCode, userId: state.userId };
+        publishRelay(oldCode, endPkt);
+        postBroadcast(endPkt);
+      }
       postJamOp('leave', oldCode, {
         userId: state.userId,
         isHost: state.isHost,
@@ -749,34 +890,24 @@ export const useJamStore = create<JamStore>((set, get) => ({
   pushHostState: async () => {
     const state = get();
     if (!state.roomCode || !state.isHost) return;
-    const player = usePlayerStore.getState();
-    const anchor = buildHostAnchor();
-    const payload: Record<string, unknown> = {
-      userId: state.userId,
-      userName: state.userName,
-      hostName: state.hostName || state.userName,
-      isHost: true,
-      hostSecret,
-      currentTrack: player.currentTrack,
-      isPlaying: player.isPlaying,
-      position: player.currentTime || 0,
-      queue: player.queue,
-      syncAnchor: anchor,
-      serverTimestamp: Date.now()
-    };
-
+    const pkt = buildHostSnapshotPayload(state);
     if (jamWebRtc.isConnected()) {
-      jamWebRtc.send({ ...payload, roomCode: state.roomCode, hostSecret: undefined });
+      jamWebRtc.send(pkt);
     }
-    postBroadcast({ ...payload, roomCode: state.roomCode, hostSecret: undefined });
+    postBroadcast(pkt);
+    await publishRelay(state.roomCode, pkt);
+    set({ lastSyncedAt: Date.now(), isConnected: true, syncError: null });
 
-    const { data } = await postJamOp('sync', state.roomCode, payload);
-    if (data?.hostSecret || data?.hostToken) {
-      hostSecret = data.hostSecret || data.hostToken || null;
-    }
-    if (data) {
-      set({ lastSyncedAt: Date.now(), isConnected: true, syncError: null });
-    }
+    postJamOp('sync', state.roomCode, {
+      ...pkt,
+      userName: state.userName,
+      isHost: true,
+      hostSecret
+    }).then(({ data }) => {
+      if (data?.hostSecret || data?.hostToken) {
+        hostSecret = data.hostSecret || data.hostToken || null;
+      }
+    });
   },
 
   sendReaction: async (emoji: string) => {
@@ -792,15 +923,7 @@ export const useJamStore = create<JamStore>((set, get) => ({
     const pkt = { eventType: 'reaction', roomCode: state.roomCode, userId: state.userId, reaction };
     if (jamWebRtc.isConnected()) jamWebRtc.send(pkt);
     postBroadcast(pkt);
-
-    const { data } = await postJamOp('react', state.roomCode, {
-      userId: state.userId,
-      sender: state.userName,
-      emoji
-    });
-    if (data?.reactions) {
-      set({ reactions: data.reactions });
-    }
+    publishRelay(state.roomCode, pkt);
   },
 
   sendMessage: async (text: string) => {
@@ -817,15 +940,7 @@ export const useJamStore = create<JamStore>((set, get) => ({
     const pkt = { eventType: 'chat', roomCode: state.roomCode, userId: state.userId, message };
     if (jamWebRtc.isConnected()) jamWebRtc.send(pkt);
     postBroadcast(pkt);
-
-    const { data } = await postJamOp('chat', state.roomCode, {
-      userId: state.userId,
-      sender: state.userName,
-      text: clean
-    });
-    if (data?.messages) {
-      set({ messages: data.messages });
-    }
+    publishRelay(state.roomCode, pkt);
   },
 
   addTrackToJam: async (track: Track, playNow = false) => {
@@ -835,41 +950,32 @@ export const useJamStore = create<JamStore>((set, get) => ({
       await state.playTrackInJam(track);
       return;
     }
-    // Optimistically append to local queue if not already present
     const player = usePlayerStore.getState();
     if (!player.queue.some((t) => t.id === track.id)) {
       const nextQueue = [...player.queue, track];
       isApplyingRemoteState = true;
       usePlayerStore.setState({ queue: nextQueue, originalQueue: nextQueue });
       isApplyingRemoteState = false;
-      if (state.isHost) {
-        get().pushHostState();
-      } else {
-        const pkt = {
-          roomCode: state.roomCode,
-          userId: state.userId,
-          queue: nextQueue,
-          currentTrack: player.currentTrack
-        };
-        if (jamWebRtc.isConnected()) jamWebRtc.send(pkt);
-        postBroadcast(pkt);
-      }
     }
-    const { data } = await postJamOp('add-track', state.roomCode, {
-      userId: state.userId,
-      isHost: state.isHost,
-      hostSecret: state.isHost ? hostSecret : undefined,
-      track,
-      playNow: false
-    });
-    if (data) {
-      applyRemoteSnapshot(data, set, get);
+    if (state.isHost) {
+      await state.pushHostState();
+    } else {
+      const pkt = {
+        eventType: 'add-track',
+        roomCode: state.roomCode,
+        userId: state.userId,
+        track: compactTrack(track)
+      };
+      if (jamWebRtc.isConnected()) jamWebRtc.send(pkt);
+      postBroadcast(pkt);
+      await publishRelay(state.roomCode, pkt);
     }
   },
 
   playTrackInJam: async (track: Track) => {
     const state = get();
     if (!state.roomCode || !state.isHost) return;
+    unlockAudioEngine();
     const player = usePlayerStore.getState();
     const existingIdx = player.queue.findIndex((t) => t.id === track.id);
     const nextQueue = existingIdx >= 0 ? player.queue : [...player.queue, track];
@@ -881,6 +987,7 @@ export const useJamStore = create<JamStore>((set, get) => ({
   togglePlayInJam: async () => {
     const state = get();
     if (!state.roomCode || !state.isHost) return;
+    unlockAudioEngine();
     usePlayerStore.getState().togglePlay();
     await get().pushHostState();
   },
@@ -923,6 +1030,7 @@ export const useJamStore = create<JamStore>((set, get) => ({
   },
 
   syncNow: () => {
+    unlockAudioEngine();
     const state = get();
     if (!state.roomCode) return;
     if (state.isHost) {
@@ -932,16 +1040,18 @@ export const useJamStore = create<JamStore>((set, get) => ({
     const expected = jamSyncEngine.getExpectedPositionSec();
     const player = usePlayerStore.getState();
     if (player.currentTrack && expected >= 0) {
+      isApplyingRemoteState = true;
       player.seekTo(expected);
+      if (jamSyncEngine.getActiveAnchor()?.isPlaying && !player.isPlaying) {
+        player.resume();
+      }
+      setTimeout(() => {
+        isApplyingRemoteState = false;
+      }, 150);
     }
-    fetch(apiUrl(`/api/music?action=jam&op=get&room=${encodeURIComponent(state.roomCode)}`), {
-      signal: AbortSignal.timeout(6000)
-    })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: ServerRoomSnapshot | null) => {
-        if (data?.roomCode) applyRemoteSnapshot(data, set, get);
-      })
-      .catch(() => {});
+    pollRelayRoomState(state.roomCode).then((snap) => {
+      if (snap?.roomCode) applyRemoteSnapshot(snap, set, get);
+    });
   }
 }));
 
