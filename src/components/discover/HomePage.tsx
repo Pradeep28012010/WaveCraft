@@ -788,11 +788,14 @@ export default function HomePage() {
           <div className="relative z-10 flex flex-col gap-5">
             <div className="w-full min-w-0 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
               <div className="min-w-0">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.06] ring-1 ring-white/[0.1] text-[10px] sm:text-[11px] font-bold tracking-[0.14em] uppercase text-white/65 mb-3">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse" />
-                  <span className="text-white/85">{todayFormatted}</span>
-                  <span className="text-white/25">•</span>
-                  <span className="text-white/90">{greetingInfo.vibeBadge}</span>
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 mb-3">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.07] ring-1 ring-white/[0.12] text-[10px] sm:text-[11px] font-bold tracking-[0.14em] uppercase text-white/85 whitespace-nowrap">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse flex-shrink-0" />
+                    <span>{todayFormatted}</span>
+                  </span>
+                  <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.1em] uppercase text-white/60">
+                    {greetingInfo.vibeBadge}
+                  </span>
                 </div>
 
                 <h1 className="text-3xl sm:text-5xl font-black tracking-[-0.035em] leading-[1.06] break-words text-white">
