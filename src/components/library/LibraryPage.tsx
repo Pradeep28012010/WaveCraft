@@ -160,41 +160,32 @@ export default function LibraryPage() {
 
   return (
     <div className="pb-48 sm:pb-32 pt-2 text-white min-h-screen">
-      {/* Editorial VisionOS Spatial Header Stage */}
-      <div className="relative overflow-hidden rounded-[28px] bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] p-5 sm:p-6 mb-6 shadow-[0_24px_64px_rgba(0,0,0,0.45)]">
-        {/* Top specular edge highlight */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
-        {/* Subtle ambient accent glow */}
+      {/* Open Editorial Library Header */}
+      <div className="relative mb-6 pt-1">
         <div
-          className="pointer-events-none absolute -right-16 -top-16 w-64 h-64 rounded-full blur-3xl opacity-20"
+          className="pointer-events-none absolute -right-16 -top-20 w-72 h-56 rounded-full blur-[110px] opacity-20"
           style={{ background: 'radial-gradient(circle, var(--color-accent), transparent 70%)' }}
         />
 
-        <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div className="relative z-10 flex flex-col xl:flex-row xl:items-end justify-between gap-4">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/[0.06] ring-1 ring-white/12 text-[10px] font-bold uppercase tracking-[0.18em] text-white/65 mb-2.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse" />
-              <span>Your Collection</span>
-              <span className="text-white/25">•</span>
+            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-white/50 mb-1.5">
               <span>{playlists.length} {playlists.length === 1 ? 'Mix' : 'Mixes'}</span>
               {folders.length > 0 && (
                 <>
-                  <span className="text-white/25">•</span>
+                  <span>•</span>
                   <span>{folders.length} {folders.length === 1 ? 'Folder' : 'Folders'}</span>
                 </>
               )}
             </div>
-            <h1 className="text-3xl sm:text-4xl font-black tracking-[-0.03em] leading-tight text-white">
+            <h1 className="text-3xl sm:text-5xl font-black tracking-[-0.035em] leading-none text-white">
               Your Library
             </h1>
-            <p className="text-xs sm:text-sm text-white/55 mt-1 font-medium">
-              Liked songs, smart shelves, offline vault, and live auto-syncing mixes
-            </p>
           </div>
 
-          {/* Unified Single-Row Liquid Glass Action Dock */}
+          {/* Unified Single-Row Action Dock */}
           <div
-            className="flex items-center gap-1.5 p-1.5 rounded-full bg-black/25 backdrop-blur-xl ring-1 ring-white/15 shadow-inner overflow-x-auto no-scrollbar max-w-full flex-shrink-0 self-start xl:self-auto"
+            className="flex items-center gap-1.5 p-1.5 rounded-full bg-white/[0.05] backdrop-blur-2xl ring-1 ring-white/[0.12] overflow-x-auto no-scrollbar max-w-full flex-shrink-0 self-start xl:self-auto"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {livePlaylistsCount > 0 && (

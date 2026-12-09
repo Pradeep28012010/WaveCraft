@@ -531,81 +531,84 @@ export default function StatsPage() {
   return (
     <div className="w-full max-w-6xl mx-auto p-2 md:p-6 flex flex-col gap-8 pb-32 text-white">
       {/* WaveCraft Wrapped / Listener Aura Passport Hero */}
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-[28px] bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] p-6 sm:p-9 shadow-[0_24px_64px_rgba(0,0,0,0.48)]"
-      >
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
-        <div
-          className="absolute -right-20 -top-24 w-96 h-96 rounded-full blur-3xl opacity-35 pointer-events-none"
-          style={{
-            background: `radial-gradient(circle, ${auraProfile.colors[0]}, ${auraProfile.colors[1]}, transparent)`
-          }}
-        />
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="max-w-2xl">
+      {/* Bento Replay Header: 7-col Aura Passport + 5-col 2x2 Metric Tiles */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="lg:col-span-7 relative overflow-hidden rounded-[28px] bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] p-6 sm:p-8 shadow-[0_24px_64px_rgba(0,0,0,0.48)] flex flex-col justify-between gap-6"
+        >
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+          <div
+            className="absolute -right-20 -top-24 w-96 h-96 rounded-full blur-3xl opacity-35 pointer-events-none"
+            style={{
+              background: `radial-gradient(circle, ${auraProfile.colors[0]}, ${auraProfile.colors[1]}, transparent)`
+            }}
+          />
+          <div className="relative z-10">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--color-accent)]/15 ring-1 ring-[var(--color-accent)]/30 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--color-accent)] mb-3">
               <span>WaveCraft Replay • Listener Passport</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-black tracking-[-0.03em] text-white">
+            <h1 className="text-3xl sm:text-4xl font-black tracking-[-0.03em] text-white leading-tight">
               Your Audio Aura: <span className="gradient-text">{auraProfile.title}</span>
             </h1>
-            <p className="text-xs sm:text-sm text-white/60 mt-2 leading-relaxed font-medium">
-              {auraProfile.subtitle}. You have unlocked{' '}
+            <p className="text-xs sm:text-sm text-white/60 mt-2 leading-relaxed font-medium max-w-xl">
+              {auraProfile.subtitle}. Unlocked{' '}
               <strong className="text-white">
-                {unlockedCount} of {badges.length} Studio Achievements
+                {unlockedCount} of {badges.length} Milestones
               </strong>{' '}
-              ({overallCompletionPct}% overall mastery).
+              ({overallCompletionPct}% mastery).
             </p>
           </div>
 
-          <motion.button
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.96 }}
-            onClick={handleDownloadWrappedPoster}
-            disabled={isExportingPoster}
-            className="px-6 py-3 rounded-full glass-button-primary ring-1 ring-white/25 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer flex-shrink-0 shadow-[0_12px_28px_rgba(250,45,72,0.32)]"
-          >
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            <span>{isExportingPoster ? 'Rendering Poster...' : 'Download Passport'}</span>
-          </motion.button>
-        </div>
-      </motion.div>
+          <div className="relative z-10 flex items-center gap-3 flex-wrap">
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
+              onClick={handleDownloadWrappedPoster}
+              disabled={isExportingPoster}
+              className="px-6 py-3 rounded-full glass-button-primary ring-1 ring-white/25 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer shadow-[0_12px_28px_rgba(250,45,72,0.32)]"
+            >
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>{isExportingPoster ? 'Rendering Poster...' : 'Download Passport'}</span>
+            </motion.button>
+          </div>
+        </motion.div>
 
-      {/* Bento Stats Row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4">
-        <div className="rounded-[24px] bg-white/[0.045] backdrop-blur-2xl ring-1 ring-white/[0.1] p-5 flex flex-col gap-1.5">
-          <span className="text-[11px] uppercase tracking-[0.12em] text-white/45 font-bold">
-            Stream Time
-          </span>
-          <span className="text-2xl sm:text-3xl font-black text-white tabular-nums">
-            {formatListeningTime(totalMinutes)}
-          </span>
-        </div>
-        <div className="rounded-[24px] bg-white/[0.045] backdrop-blur-2xl ring-1 ring-white/[0.1] p-5 flex flex-col gap-1.5">
-          <span className="text-[11px] uppercase tracking-[0.12em] text-white/45 font-bold">
-            Tracks Streamed
-          </span>
-          <span className="text-2xl sm:text-3xl font-black text-white tabular-nums">{totalListens}</span>
-        </div>
-        <div className="rounded-[24px] bg-white/[0.045] backdrop-blur-2xl ring-1 ring-white/[0.1] p-5 flex flex-col gap-1.5">
-          <span className="text-[11px] uppercase tracking-[0.12em] text-white/45 font-bold">
-            Unique Artists
-          </span>
-          <span className="text-2xl sm:text-3xl font-black text-white tabular-nums">{uniqueArtists}</span>
-        </div>
-        <div className="rounded-[24px] bg-white/[0.045] backdrop-blur-2xl ring-1 ring-white/[0.1] p-5 flex flex-col gap-1.5">
-          <span className="text-[11px] uppercase tracking-[0.12em] text-white/45 font-bold">
-            Badges Unlocked
-          </span>
-          <span className="text-2xl sm:text-3xl font-black text-[var(--color-accent)] tabular-nums">
-            {unlockedCount} / {badges.length}
-          </span>
+        {/* 2x2 Bento Metric Tiles */}
+        <div className="lg:col-span-5 grid grid-cols-2 gap-3.5">
+          <div className="rounded-[24px] bg-white/[0.045] backdrop-blur-2xl ring-1 ring-white/[0.1] p-5 flex flex-col justify-between gap-2">
+            <span className="text-[11px] uppercase tracking-[0.12em] text-white/45 font-bold">
+              Stream Time
+            </span>
+            <span className="text-2xl sm:text-3xl font-black text-white tabular-nums">
+              {formatListeningTime(totalMinutes)}
+            </span>
+          </div>
+          <div className="rounded-[24px] bg-white/[0.045] backdrop-blur-2xl ring-1 ring-white/[0.1] p-5 flex flex-col justify-between gap-2">
+            <span className="text-[11px] uppercase tracking-[0.12em] text-white/45 font-bold">
+              Tracks Streamed
+            </span>
+            <span className="text-2xl sm:text-3xl font-black text-white tabular-nums">{totalListens}</span>
+          </div>
+          <div className="rounded-[24px] bg-white/[0.045] backdrop-blur-2xl ring-1 ring-white/[0.1] p-5 flex flex-col justify-between gap-2">
+            <span className="text-[11px] uppercase tracking-[0.12em] text-white/45 font-bold">
+              Unique Artists
+            </span>
+            <span className="text-2xl sm:text-3xl font-black text-white tabular-nums">{uniqueArtists}</span>
+          </div>
+          <div className="rounded-[24px] bg-white/[0.045] backdrop-blur-2xl ring-1 ring-white/[0.1] p-5 flex flex-col justify-between gap-2">
+            <span className="text-[11px] uppercase tracking-[0.12em] text-white/45 font-bold">
+              Badges Unlocked
+            </span>
+            <span className="text-2xl sm:text-3xl font-black text-[var(--color-accent)] tabular-nums">
+              {unlockedCount} / {badges.length}
+            </span>
+          </div>
         </div>
       </div>
 

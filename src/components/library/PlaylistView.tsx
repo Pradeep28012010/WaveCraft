@@ -398,11 +398,10 @@ export default function PlaylistView() {
         />
       </div>
 
-      {/* Editorial VisionOS Spatial Playlist Stage */}
-      <div className="relative z-20 rounded-[28px] bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] p-5 sm:p-7 mb-6 overflow-visible shadow-[0_24px_64px_rgba(0,0,0,0.45)]">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+      {/* Open Editorial Album/Playlist Stage */}
+      <div className="relative z-20 mb-7 pt-1 overflow-visible">
         <div
-          className="pointer-events-none absolute -top-16 -left-16 w-64 h-64 rounded-full blur-[110px] opacity-25"
+          className="pointer-events-none absolute -top-20 -left-16 w-[380px] h-[260px] rounded-full blur-[120px] opacity-25"
           style={{
             background: playlist.isLiveSync
               ? 'radial-gradient(circle, #10b981, transparent 70%)'
@@ -410,10 +409,10 @@ export default function PlaylistView() {
           }}
         />
 
-        <div className="relative z-10 flex flex-col sm:flex-row gap-5 sm:gap-7 items-start sm:items-center">
+        <div className="relative z-10 flex flex-col sm:flex-row gap-6 sm:gap-8 items-center sm:items-end text-center sm:text-left">
           {/* Compact Squircle Cover Artwork with Specular Sheen */}
           {smartMatch ? (
-            <div className={`relative w-36 h-36 sm:w-44 sm:h-44 flex-shrink-0 rounded-3xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.75)] ring-1 ring-white/15 bg-gradient-to-br ${smartMatch.gradient} p-4 sm:p-5 flex flex-col justify-between select-none`}>
+            <div className={`relative w-44 h-44 sm:w-48 sm:h-48 flex-shrink-0 rounded-[28px] overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.75)] ring-1 ring-white/20 bg-gradient-to-br ${smartMatch.gradient} p-4 sm:p-5 flex flex-col justify-between select-none`}>
               <div className="flex items-center justify-between">
                 <span className="px-2.5 py-0.5 rounded-full bg-black/50 text-[10px] font-black uppercase tracking-wider text-white">
                   {smartMatch.badge}
@@ -428,7 +427,7 @@ export default function PlaylistView() {
               </div>
             </div>
           ) : (
-            <div className="relative w-36 h-36 sm:w-44 sm:h-44 flex-shrink-0 rounded-3xl overflow-hidden shadow-[0_20px_48px_rgba(0,0,0,0.65)] ring-1 ring-white/15 bg-white/10 group/cover">
+            <div className="relative w-44 h-44 sm:w-48 sm:h-48 flex-shrink-0 rounded-[28px] overflow-hidden shadow-[0_24px_56px_rgba(0,0,0,0.68)] ring-1 ring-white/20 bg-white/10 group/cover">
               <PlaylistArtwork
                 playlist={playlist}
                 imgClassName="group-hover/cover:scale-105 transition-transform duration-700"
