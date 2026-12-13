@@ -830,7 +830,7 @@ export default function SearchResults() {
               <span className="text-[11px] font-black uppercase tracking-widest text-[var(--color-accent)] block mb-1">
                 {selectedAlbum ? 'Album Inspection' : 'Search Results'}
               </span>
-              <h1 className="text-2xl sm:text-4xl font-black text-white truncate tracking-tight">
+              <h1 className="text-2xl sm:text-4xl font-black text-white truncate tracking-tight leading-[1.22] pb-1">
                 {selectedAlbum ? selectedAlbum.title || selectedAlbum.name : `“${query}”`}
               </h1>
             </div>
