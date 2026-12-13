@@ -659,8 +659,10 @@ export default function SearchResults() {
               </p>
             </div>
 
-            {/* Inline Hero Liquid Glass Search Bar */}
-            {renderInlineSearchBar()}
+            {/* Mobile-only inline search bar (desktop uses sticky TopBar) */}
+            <div className="sm:hidden">
+              {renderInlineSearchBar()}
+            </div>
 
             {/* Quick Inspiration Tags Strip */}
             <div
