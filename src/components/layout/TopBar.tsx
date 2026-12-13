@@ -850,10 +850,7 @@ export default function TopBar() {
           </button>
         </div>
 
-        {/* Liquid Glass Search Pill (hidden on /search where the dedicated page search bar is shown) */}
-        {location.pathname.startsWith('/search') ? (
-          <div className="flex-1" />
-        ) : (
+        {/* Liquid Glass Search Pill (always visible on desktop, including /search) */}
         <div className="flex-1 max-w-xl mx-2.5 lg:mx-6 min-w-0 relative" ref={desktopSearchRef}>
           <div className="relative flex items-center">
             <div className="absolute left-4 pointer-events-none text-white/45">
@@ -942,7 +939,6 @@ export default function TopBar() {
             </div>
           </div>
         </div>
-        )}
 
         {/* Right Actions: Active Status Pills + 2 Clean Grouped Dropdowns (Studio & App) */}
         <div ref={topMenuContainerRef} className="relative flex items-center gap-1.5 lg:gap-2 flex-shrink-0">

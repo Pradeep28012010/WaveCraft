@@ -821,8 +821,10 @@ export default function SearchResults() {
         /* ACTIVE SEARCH RESULTS STATE (query.trim() exists)              */
         /* ============================================================== */
         <div className="space-y-8">
-          {/* Single Dedicated Inline Search Bar on /search */}
-          {renderInlineSearchBar()}
+          {/* Mobile-only inline search bar on /search (desktop uses sticky TopBar) */}
+          <div className="sm:hidden">
+            {renderInlineSearchBar()}
+          </div>
 
           {/* Header & Liquid-Glass Filter Pill Dock */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-0 pb-5">
