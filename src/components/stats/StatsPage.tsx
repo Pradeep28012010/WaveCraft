@@ -536,7 +536,7 @@ export default function StatsPage() {
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          className="lg:col-span-7 relative overflow-hidden rounded-[28px] bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] p-6 sm:p-8 shadow-[0_24px_64px_rgba(0,0,0,0.48)] flex flex-col justify-between gap-6"
+          className="lg:col-span-7 relative overflow-hidden rounded-[28px] bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] p-6 sm:p-8 shadow-[0_10px_22px_rgba(0,0,0,0.38)] flex flex-col justify-between gap-6"
         >
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
           <div

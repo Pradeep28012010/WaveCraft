@@ -265,7 +265,7 @@ export default function LibraryPage() {
       {/* Quick Access Liquid Glass Deck */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6 sm:mb-7 items-stretch">
         <Link to="/liked" className="group block h-full">
-          <div className="relative flex items-center gap-3.5 h-full overflow-hidden p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent backdrop-blur-2xl ring-1 ring-white/15 hover:ring-rose-400/45 hover:bg-white/[0.08] shadow-[0_14px_34px_rgba(0,0,0,0.28)] transition-all">
+          <div className="relative flex items-center gap-3.5 h-full overflow-hidden p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent backdrop-blur-2xl ring-1 ring-white/15 hover:ring-rose-400/45 hover:bg-white/[0.08] shadow-[0_8px_20px_rgba(0,0,0,0.26)] transition-all">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
             <div
               className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full blur-2xl opacity-25 group-hover:opacity-50 transition-opacity"
@@ -292,7 +292,7 @@ export default function LibraryPage() {
         </Link>
 
         <Link to="/recent" className="group block h-full">
-          <div className="relative flex items-center gap-3.5 h-full overflow-hidden p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent backdrop-blur-2xl ring-1 ring-white/15 hover:ring-cyan-400/45 hover:bg-white/[0.08] shadow-[0_14px_34px_rgba(0,0,0,0.28)] transition-all">
+          <div className="relative flex items-center gap-3.5 h-full overflow-hidden p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent backdrop-blur-2xl ring-1 ring-white/15 hover:ring-cyan-400/45 hover:bg-white/[0.08] shadow-[0_8px_20px_rgba(0,0,0,0.26)] transition-all">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
             <div
               className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full blur-2xl opacity-25 group-hover:opacity-50 transition-opacity"
@@ -319,7 +319,7 @@ export default function LibraryPage() {
         </Link>
 
         <Link to="/downloads" className="group block h-full">
-          <div className="relative flex items-center gap-3.5 h-full overflow-hidden p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent backdrop-blur-2xl ring-1 ring-white/15 hover:ring-emerald-400/45 hover:bg-white/[0.08] shadow-[0_14px_34px_rgba(0,0,0,0.28)] transition-all">
+          <div className="relative flex items-center gap-3.5 h-full overflow-hidden p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-white/[0.07] via-white/[0.025] to-transparent backdrop-blur-2xl ring-1 ring-white/15 hover:ring-emerald-400/45 hover:bg-white/[0.08] shadow-[0_8px_20px_rgba(0,0,0,0.26)] transition-all">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
             <div
               className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full blur-2xl opacity-25 group-hover:opacity-50 transition-opacity"
@@ -444,7 +444,7 @@ export default function LibraryPage() {
       )}
 
       {/* Library View Toolbar: Search Filter, Sort, View Toggle */}
-      <div className="relative overflow-hidden flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-8 p-2.5 sm:p-3 rounded-2xl bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] shadow-[0_14px_34px_rgba(0,0,0,0.28)]">
+      <div className="relative overflow-hidden flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-8 p-2.5 sm:p-3 rounded-2xl bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] shadow-[0_8px_20px_rgba(0,0,0,0.26)]">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
         {/* Search within Library */}
         <div className="relative flex-1 max-w-md">

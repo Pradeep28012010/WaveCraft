@@ -146,7 +146,7 @@ export default function JamRoomPage() {
   if (!roomCode) {
     return (
       <div className="max-w-lg mx-auto pt-8 sm:pt-12 pb-36 px-2 text-white">
-        <div className="relative overflow-hidden rounded-[28px] bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] p-6 sm:p-8 shadow-[0_24px_64px_rgba(0,0,0,0.48)] space-y-6">
+        <div className="relative overflow-hidden rounded-[28px] bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] p-6 sm:p-8 shadow-[0_10px_22px_rgba(0,0,0,0.38)] space-y-6">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
           <div
             className="pointer-events-none absolute -right-20 -top-20 w-72 h-72 rounded-full blur-3xl opacity-20"
@@ -310,7 +310,7 @@ export default function JamRoomPage() {
       {/* Balanced Two-Column Studio */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* LEFT STAGE: Immersive Artwork, Scrubber, Controls & Reactions */}
-        <div className="lg:col-span-7 relative rounded-[28px] bg-white/[0.04] backdrop-blur-3xl ring-1 ring-white/[0.12] p-6 sm:p-7 shadow-[0_24px_64px_rgba(0,0,0,0.45)] overflow-hidden flex flex-col justify-between min-h-[430px]">
+        <div className="lg:col-span-7 relative rounded-[28px] bg-white/[0.04] backdrop-blur-3xl ring-1 ring-white/[0.12] p-6 sm:p-7 shadow-[0_10px_22px_rgba(0,0,0,0.36)] overflow-hidden flex flex-col justify-between min-h-[430px]">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent z-20" />
 
           {/* Blurred Ambient Backdrop */}
@@ -486,7 +486,7 @@ export default function JamRoomPage() {
         </div>
 
         {/* RIGHT PANEL: Segmented Queue | Chat | Listeners */}
-        <div className="lg:col-span-5 relative overflow-hidden rounded-[28px] bg-white/[0.04] backdrop-blur-3xl ring-1 ring-white/[0.12] p-5 flex flex-col justify-between shadow-[0_24px_64px_rgba(0,0,0,0.42)] min-h-[430px] max-h-[540px]">
+        <div className="lg:col-span-5 relative overflow-hidden rounded-[28px] bg-white/[0.04] backdrop-blur-3xl ring-1 ring-white/[0.12] p-5 flex flex-col justify-between shadow-[0_10px_22px_rgba(0,0,0,0.34)] min-h-[430px] max-h-[540px]">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
 
           {/* Segmented Control */}

@@ -409,7 +409,7 @@ export default function SettingsPage() {
       {/* ===================================================================== */}
       {/* STUDIO CONTROL CENTER — COMPACT COMMAND DECK                          */}
       {/* ===================================================================== */}
-      <div className="relative rounded-[28px] bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] p-5 sm:p-6 overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,0.45)]">
+      <div className="relative rounded-[28px] bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] p-5 sm:p-6 overflow-hidden shadow-[0_10px_22px_rgba(0,0,0,0.36)]">
         {/* Specular Top Rim */}
         <div className="absolute inset-x-8 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none" />
         {/* Ambient Accent Glow */}

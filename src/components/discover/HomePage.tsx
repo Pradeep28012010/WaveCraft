@@ -776,7 +776,7 @@ export default function HomePage() {
 
       {/* ================= EDITORIAL VISIONOS SPATIAL HERO ================= */}
       <div className="px-1 mb-6 w-full min-w-0 max-w-full">
-        <div className="relative overflow-hidden rounded-[28px] bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] p-5 sm:p-7 shadow-[0_24px_64px_rgba(0,0,0,0.42)] w-full min-w-0 max-w-full">
+        <div className="relative overflow-hidden rounded-[28px] bg-white/[0.045] backdrop-blur-3xl ring-1 ring-white/[0.12] p-5 sm:p-7 shadow-[0_10px_22px_rgba(0,0,0,0.36)] w-full min-w-0 max-w-full">
           {/* Top Specular Rim Hairline */}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
           {/* Ambient Greeting Aura */}
@@ -908,7 +908,7 @@ export default function HomePage() {
           onMouseEnter={() => setIsSpotlightPaused(true)}
           onMouseLeave={() => setIsSpotlightPaused(false)}
         >
-          <div className="relative rounded-[28px] bg-white/[0.04] ring-1 ring-white/[0.12] backdrop-blur-3xl p-5 sm:p-7 shadow-[0_24px_64px_rgba(0,0,0,0.48)] overflow-hidden group w-full min-w-0">
+          <div className="relative rounded-[28px] bg-white/[0.04] ring-1 ring-white/[0.12] backdrop-blur-3xl p-5 sm:p-7 shadow-[0_10px_22px_rgba(0,0,0,0.38)] overflow-hidden group w-full min-w-0">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent z-20" />
             {/* Blurred Backdrop */}
             <div className="absolute inset-0 rounded-[28px] overflow-hidden pointer-events-none z-0">
@@ -1252,7 +1252,7 @@ export default function HomePage() {
             <div
               key={pl.id}
               onClick={() => handlePlaySmartPlaylist(pl, false)}
-              className="min-w-[210px] max-w-[210px] sm:min-w-[235px] sm:max-w-[235px] flex-shrink-0 snap-start rounded-[24px] p-4.5 bg-white/[0.045] hover:bg-white/[0.075] backdrop-blur-2xl ring-1 ring-white/[0.1] hover:ring-white/[0.22] flex flex-col justify-between group cursor-pointer relative overflow-hidden active:scale-[0.98] transition-all duration-300 shadow-[0_16px_40px_rgba(0,0,0,0.34)]"
+              className="min-w-[210px] max-w-[210px] sm:min-w-[235px] sm:max-w-[235px] flex-shrink-0 snap-start rounded-[24px] p-4.5 bg-white/[0.045] hover:bg-white/[0.075] backdrop-blur-2xl ring-1 ring-white/[0.1] hover:ring-white/[0.22] flex flex-col justify-between group cursor-pointer relative overflow-hidden active:scale-[0.98] transition-all duration-300 shadow-[0_8px_20px_rgba(0,0,0,0.3)]"
             >
               <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
 
@@ -1317,7 +1317,7 @@ export default function HomePage() {
             <div
               key={mix.id}
               onClick={() => handlePlayDailyMix(mix)}
-              className="min-w-[210px] max-w-[210px] sm:min-w-[235px] sm:max-w-[235px] flex-shrink-0 snap-start rounded-[24px] p-4.5 bg-white/[0.045] hover:bg-white/[0.075] backdrop-blur-2xl ring-1 ring-white/[0.1] hover:ring-white/[0.22] flex flex-col justify-between group cursor-pointer relative overflow-hidden active:scale-[0.98] transition-all duration-300 shadow-[0_16px_40px_rgba(0,0,0,0.34)]"
+              className="min-w-[210px] max-w-[210px] sm:min-w-[235px] sm:max-w-[235px] flex-shrink-0 snap-start rounded-[24px] p-4.5 bg-white/[0.045] hover:bg-white/[0.075] backdrop-blur-2xl ring-1 ring-white/[0.1] hover:ring-white/[0.22] flex flex-col justify-between group cursor-pointer relative overflow-hidden active:scale-[0.98] transition-all duration-300 shadow-[0_8px_20px_rgba(0,0,0,0.3)]"
             >
               <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
               <div>
@@ -1383,7 +1383,7 @@ export default function HomePage() {
               <div
                 key={chart.key}
                 onClick={() => handlePlayChart(chart.key, chart.name)}
-                className={`min-w-[210px] max-w-[210px] sm:min-w-[235px] sm:max-w-[235px] flex-shrink-0 snap-start rounded-[24px] p-4.5 backdrop-blur-2xl transition-all duration-300 cursor-pointer relative overflow-hidden flex flex-col justify-between group active:scale-[0.98] shadow-[0_16px_40px_rgba(0,0,0,0.34)] ${
+                className={`min-w-[210px] max-w-[210px] sm:min-w-[235px] sm:max-w-[235px] flex-shrink-0 snap-start rounded-[24px] p-4.5 backdrop-blur-2xl transition-all duration-300 cursor-pointer relative overflow-hidden flex flex-col justify-between group active:scale-[0.98] shadow-[0_8px_20px_rgba(0,0,0,0.3)] ${
                   isChartActive
                     ? 'bg-white/[0.1] ring-1 ring-emerald-400/50 shadow-[0_16px_40px_rgba(16,185,129,0.2)]'
                     : 'bg-white/[0.045] hover:bg-white/[0.075] ring-1 ring-white/[0.1] hover:ring-white/[0.22]'
@@ -1472,7 +1472,7 @@ export default function HomePage() {
             <div
               key={radio.id}
               onClick={() => handlePlayRadioStation(radio)}
-              className="min-w-[215px] max-w-[215px] sm:min-w-[240px] sm:max-w-[240px] flex-shrink-0 snap-start rounded-[24px] p-4.5 bg-white/[0.045] hover:bg-white/[0.075] backdrop-blur-2xl ring-1 ring-white/[0.1] hover:ring-white/[0.22] flex flex-col justify-between group cursor-pointer relative overflow-hidden active:scale-[0.98] transition-all duration-300 shadow-[0_16px_40px_rgba(0,0,0,0.34)]"
+              className="min-w-[215px] max-w-[215px] sm:min-w-[240px] sm:max-w-[240px] flex-shrink-0 snap-start rounded-[24px] p-4.5 bg-white/[0.045] hover:bg-white/[0.075] backdrop-blur-2xl ring-1 ring-white/[0.1] hover:ring-white/[0.22] flex flex-col justify-between group cursor-pointer relative overflow-hidden active:scale-[0.98] transition-all duration-300 shadow-[0_8px_20px_rgba(0,0,0,0.3)]"
             >
               <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
               <div>
@@ -1544,7 +1544,7 @@ export default function HomePage() {
               <div
                 key={era.era}
                 onClick={() => handlePlayEra(era)}
-                className="group relative p-4 rounded-[24px] bg-white/[0.045] hover:bg-white/[0.075] backdrop-blur-2xl ring-1 ring-white/[0.1] hover:ring-white/[0.22] transition-all duration-300 cursor-pointer overflow-hidden flex flex-col justify-between active:scale-[0.98] shadow-[0_16px_40px_rgba(0,0,0,0.34)]"
+                className="group relative p-4 rounded-[24px] bg-white/[0.045] hover:bg-white/[0.075] backdrop-blur-2xl ring-1 ring-white/[0.1] hover:ring-white/[0.22] transition-all duration-300 cursor-pointer overflow-hidden flex flex-col justify-between active:scale-[0.98] shadow-[0_8px_20px_rgba(0,0,0,0.3)]"
               >
                 <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
                 <div>
@@ -1586,7 +1586,7 @@ export default function HomePage() {
       {/* ================= 3D SONIC GALAXY OBSERVATORY PORTAL BANNER ================= */}
       {(activeFilter === 'all' || activeFilter === 'music') && (
         <section className="mb-10 px-1 w-full min-w-0 max-w-full relative">
-          <div className="relative rounded-[28px] bg-white/[0.045] ring-1 ring-white/[0.12] backdrop-blur-3xl p-5 sm:p-7 shadow-[0_24px_64px_rgba(0,0,0,0.48)] overflow-hidden group w-full min-w-0">
+          <div className="relative rounded-[28px] bg-white/[0.045] ring-1 ring-white/[0.12] backdrop-blur-3xl p-5 sm:p-7 shadow-[0_10px_22px_rgba(0,0,0,0.38)] overflow-hidden group w-full min-w-0">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent z-20" />
 
             <div className="absolute inset-0 rounded-[28px] overflow-hidden pointer-events-none z-0">
