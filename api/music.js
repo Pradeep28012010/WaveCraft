@@ -475,9 +475,16 @@ export default async function handler(req, res) {
         const upstreamHeaders = {
           'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
         };
-        // Forward HTTP Range header if requested by audio element for seamless buffering and seeking
+        // Forward HTTP Range header; cap open-ended ranges to 2MB chunks so serverless responses never hit 4.5MB/10s limits
         if (req.headers && req.headers.range) {
-          upstreamHeaders['Range'] = req.headers.range;
+          const openRangeMatch = /^bytes=(\d+)-$/i.exec(req.headers.range.trim());
+          if (openRangeMatch) {
+            const startByte = parseInt(openRangeMatch[1], 10);
+            const endByte = startByte + 2 * 1024 * 1024 - 1;
+            upstreamHeaders['Range'] = `bytes=${startByte}-${endByte}`;
+          } else {
+            upstreamHeaders['Range'] = req.headers.range;
+          }
         }
 
         while (true) {

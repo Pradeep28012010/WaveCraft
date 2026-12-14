@@ -157,8 +157,8 @@ export default function YouTubeEmbed() {
   const shortDurationRetriedRef = useRef<Set<string>>(new Set());
   const eagerPreloadedNextTrackIdRef = useRef<string | null>(null);
   const hasCheckedLookaheadRef = useRef<boolean>(false);
-  const searchAndPlayYouTubeRef = useRef<((track: Track, shouldPlay: boolean) => void) | null>(null);
-  const fallbackToYouTubeRef = useRef<((track: Track, ytId: string, shouldPlay: boolean) => void) | null>(null);
+  const searchAndPlayYouTubeRef = useRef<((track: Track, shouldPlay: boolean, startSeconds?: number) => void) | null>(null);
+  const fallbackToYouTubeRef = useRef<((track: Track, ytId: string, shouldPlay: boolean, startSeconds?: number) => void) | null>(null);
 
   const currentTrack = usePlayerStore((s) => s.currentTrack);
   const queue = usePlayerStore((s) => s.queue);
@@ -529,6 +529,14 @@ export default function YouTubeEmbed() {
     const onCanPlay = () => {
       if (getActiveEngine() === 'audio') {
         clearNativeAudioTimers();
+        if (pendingNativeSeekRef.current > 0 && audio.readyState >= 1) {
+          try {
+            if (Math.abs(audio.currentTime - pendingNativeSeekRef.current) > 0.5) {
+              audio.currentTime = pendingNativeSeekRef.current;
+            }
+          } catch {}
+          pendingNativeSeekRef.current = 0;
+        }
         setIsLoading(false);
         if (audio) {
           if (isCrossfadeTransitionRef.current && crossfadeDurationRef.current > 0) {
@@ -698,16 +706,20 @@ export default function YouTubeEmbed() {
         }, 1200);
       }
 
-      // Adaptive bitrate step-down (320kbps -> 160kbps) or stream recovery if waiting persists > 3.0s
+      // Adaptive bitrate step-down (320kbps -> 160kbps) or stream recovery if waiting persists > 10.0s
       if (!audioStallHardRecoveryTimerRef.current) {
         audioStallHardRecoveryTimerRef.current = setTimeout(() => {
           audioStallHardRecoveryTimerRef.current = null;
           if (getActiveEngine() === 'audio' && usePlayerStore.getState().isPlaying && audio.readyState < 3) {
             const curSrc = audio.currentSrc || audio.src || '';
+            const resumePos = Math.max(
+              audio.currentTime || 0,
+              usePlayerStore.getState().currentTime || 0,
+              pendingNativeSeekRef.current || 0
+            );
             if (curSrc.includes('saavncdn.com') && /_320\.mp4\b/i.test(curSrc)) {
               const downgradedUrl = curSrc.replace(/_320\.mp4\b/i, '_160.mp4');
-              const resumePos = audio.currentTime || 0;
-              console.warn('[WaveCraft] 320kbps stream buffering > 3.0s, stepping down to 160kbps for smooth playback');
+              console.warn('[WaveCraft] 320kbps stream buffering > 10s, stepping down to 160kbps for smooth playback');
               const curId = usePlayerStore.getState().currentTrack?.id;
               if (curId) patchTrackInStore(curId, { audioUrl: downgradedUrl, quality: '160kbps Adaptive AAC' });
               playNativeAudio(downgradedUrl, true, resumePos);
@@ -715,7 +727,7 @@ export default function YouTubeEmbed() {
             }
             onError();
           }
-        }, 5500);
+        }, 10000);
       }
     };
 
@@ -781,7 +793,11 @@ export default function YouTubeEmbed() {
     };
 
     const onError = () => {
-      const savedPos = Math.max(audio.currentTime || 0, usePlayerStore.getState().currentTime || 0);
+      const savedPos = Math.max(
+        audio.currentTime || 0,
+        usePlayerStore.getState().currentTime || 0,
+        pendingNativeSeekRef.current || 0
+      );
       clearNativeAudioTimers();
       if (getActiveEngine() !== 'audio') return;
       const errToken = resolvingTokenRef.current;
@@ -791,6 +807,10 @@ export default function YouTubeEmbed() {
         return;
       }
       const expectedTrackId = cur.id;
+      // Clear stale/failed audioUrl so re-clicking the track resolves a fresh stream instead of failing again
+      if (!cur.isLocal && !cur.id.startsWith('local_') && cur.audioUrl) {
+        patchTrackInStore(expectedTrackId, { audioUrl: undefined });
+      }
 
       // Local / Offline vault tracks: recover fresh blob URL from IndexedDB instead of searching online
       if ((cur.isLocal || cur.id.startsWith('local_') || isTrackOffline(cur.id)) && !localIdbRetriedIdsRef.current.has(cur.id)) {
@@ -1311,38 +1331,67 @@ export default function YouTubeEmbed() {
               }
             };
 
-            // Smart automatic fallback: retry alternative YouTube stream before skipping
+            // Smart automatic fallback: try direct audio stream first, then alternative YouTube stream, preserving playback position
             if (cur && fallbackEnabled && retryAttemptRef.current < 2) {
-              retryAttemptRef.current++;
+              const attempt = ++retryAttemptRef.current;
+              const savedPos = Math.max(
+                typeof e.target?.getCurrentTime === 'function' ? e.target.getCurrentTime() || 0 : 0,
+                usePlayerStore.getState().currentTime || 0
+              );
               console.warn(
-                `[WaveCraft] Stream playback error (code ${errCode}), executing fallback match #${retryAttemptRef.current}...`
+                `[WaveCraft] Stream playback error (code ${errCode}), executing fallback #${attempt} at ${savedPos.toFixed(1)}s...`
               );
               setIsLoading(true);
 
               const errToken = resolvingTokenRef.current;
               const errTrackId = cur.id;
-              const retryQuery = `${cur.title} ${cur.artist} audio`;
-              searchTracks(retryQuery)
-                .then((results) => {
-                  if (errToken !== resolvingTokenRef.current) return;
-                  if (usePlayerStore.getState().currentTrack?.id !== errTrackId) return;
-                  const failedId = cur.youtubeId || '';
-                  const alt = results.find((r) => r.youtubeId && r.youtubeId !== failedId);
-                  if (alt?.youtubeId) {
-                    patchTrackInStore(errTrackId, { youtubeId: alt.youtubeId });
-                    const shouldAutoPlay = Boolean(
-                      usePlayerStore.getState().isPlaying && !userInitiatedPauseRef.current
-                    );
-                    fallbackToYouTube({ ...cur, youtubeId: alt.youtubeId }, alt.youtubeId, shouldAutoPlay);
-                  } else {
+              const shouldAutoPlay = Boolean(
+                usePlayerStore.getState().isPlaying && !userInitiatedPauseRef.current
+              );
+
+              const tryAlternateYouTube = () => {
+                const retryQuery = `${cur.title} ${cur.artist} audio`;
+                searchTracks(retryQuery)
+                  .then((results) => {
+                    if (errToken !== resolvingTokenRef.current) return;
+                    if (usePlayerStore.getState().currentTrack?.id !== errTrackId) return;
+                    const failedId = cur.youtubeId || '';
+                    const alt = results.find((r) => r.youtubeId && r.youtubeId !== failedId);
+                    if (alt?.youtubeId) {
+                      patchTrackInStore(errTrackId, { youtubeId: alt.youtubeId });
+                      fallbackToYouTube({ ...cur, youtubeId: alt.youtubeId }, alt.youtubeId, shouldAutoPlay, savedPos);
+                    } else {
+                      skipOnError();
+                    }
+                  })
+                  .catch(() => {
+                    if (errToken !== resolvingTokenRef.current) return;
+                    if (usePlayerStore.getState().currentTrack?.id !== errTrackId) return;
                     skipOnError();
-                  }
-                })
-                .catch(() => {
-                  if (errToken !== resolvingTokenRef.current) return;
-                  if (usePlayerStore.getState().currentTrack?.id !== errTrackId) return;
-                  skipOnError();
-                });
+                  });
+              };
+
+              if (attempt === 1 && audioRef.current) {
+                resolveDirectAudio(cur.title, cur.artist, cur.duration, cur.youtubeId || '')
+                  .then((directUrl) => {
+                    if (errToken !== resolvingTokenRef.current) return;
+                    if (usePlayerStore.getState().currentTrack?.id !== errTrackId) return;
+                    if (directUrl && isPlayableAudioStreamUrl(directUrl)) {
+                      const qUrl = applyAudioQualityToUrl(directUrl, audioQualityRef.current);
+                      patchTrackInStore(errTrackId, { audioUrl: qUrl });
+                      playNativeAudio(qUrl, shouldAutoPlay, savedPos);
+                    } else {
+                      tryAlternateYouTube();
+                    }
+                  })
+                  .catch(() => {
+                    if (errToken !== resolvingTokenRef.current) return;
+                    if (usePlayerStore.getState().currentTrack?.id !== errTrackId) return;
+                    tryAlternateYouTube();
+                  });
+              } else {
+                tryAlternateYouTube();
+              }
               return;
             }
 
@@ -1589,7 +1638,7 @@ export default function YouTubeEmbed() {
       pendingNativeSeekRef.current = startTimeSec > 0 ? startTimeSec : 0;
       audio.src = effectiveStreamUrl;
     } else {
-      pendingNativeSeekRef.current = 0;
+      pendingNativeSeekRef.current = startTimeSec > 0 ? startTimeSec : 0;
     }
     if (startTimeSec > 0 && audio.readyState >= 1) {
       try {
@@ -1756,6 +1805,7 @@ export default function YouTubeEmbed() {
 
     if (isNewTrack) {
       retryAttemptRef.current = 0;
+      failedTrackIdsInPassRef.current.delete(track.id);
       isCrossfadingRef.current = false;
       isCrossfadeTransitionRef.current = crossfadeDurationRef.current > 0 && shouldPlay && !isNewTrack ? isCrossfadeTransitionRef.current : isCrossfadeTransitionRef.current;
       clearNativeAudioTimers();
@@ -2063,7 +2113,7 @@ export default function YouTubeEmbed() {
     }
   };
 
-  const searchAndPlayYouTube = (track: Track, _shouldPlay: boolean) => {
+  const searchAndPlayYouTube = (track: Track, _shouldPlay: boolean, startSeconds = 0) => {
     isSwitchingTrackRef.current = true;
     trackTransitionIntentRef.current = true;
     const ytPlayer = getPlayer();
@@ -2077,7 +2127,9 @@ export default function YouTubeEmbed() {
     }
     activeLoadedYtIdRef.current = null;
     setIsLoading(true);
-    setProgress(0, 0);
+    if (startSeconds <= 0) {
+      setProgress(0, 0);
+    }
 
     const token = ++resolvingTokenRef.current;
     const { cleanTitle, cleanArtist } = cleanTrackQuery(track.title, track.artist);
@@ -2160,7 +2212,7 @@ export default function YouTubeEmbed() {
             const qualityUrl = applyAudioQualityToUrl(cachedDirectAudio, audioQualityRef.current);
             const qualityLabel = formatQualityLabel(qualityUrl);
             patchTrackInStore(track.id, { audioUrl: qualityUrl, quality: qualityLabel });
-            playNativeAudio(qualityUrl, getLiveShouldPlay());
+            playNativeAudio(qualityUrl, getLiveShouldPlay(), startSeconds);
             return;
           }
 
@@ -2175,15 +2227,15 @@ export default function YouTubeEmbed() {
                   const qualityUrl = applyAudioQualityToUrl(bgUrl, audioQualityRef.current);
                   const qualityLabel = formatQualityLabel(qualityUrl);
                   patchTrackInStore(track.id, { audioUrl: qualityUrl, quality: qualityLabel });
-                  playNativeAudio(qualityUrl, livePlay);
+                  playNativeAudio(qualityUrl, livePlay, startSeconds);
                 } else {
-                  fallbackToYouTube(updatedTrack, ytid, livePlay);
+                  fallbackToYouTube(updatedTrack, ytid, livePlay, startSeconds);
                 }
               })
               .catch(() => {
                 if (token !== resolvingTokenRef.current) return;
                 if (usePlayerStore.getState().currentTrack?.id !== track.id) return;
-                fallbackToYouTube(updatedTrack, ytid, getLiveShouldPlay());
+                fallbackToYouTube(updatedTrack, ytid, getLiveShouldPlay(), startSeconds);
               });
             return;
           }
@@ -2202,9 +2254,9 @@ export default function YouTubeEmbed() {
                 const qualityUrl = applyAudioQualityToUrl(directUrl, audioQualityRef.current);
                 const qualityLabel = formatQualityLabel(qualityUrl);
                 patchTrackInStore(track.id, { audioUrl: qualityUrl, quality: qualityLabel });
-                playNativeAudio(qualityUrl, livePlay);
+                playNativeAudio(qualityUrl, livePlay, startSeconds);
               } else {
-                fallbackToYouTube(updatedTrack, ytid, livePlay);
+                fallbackToYouTube(updatedTrack, ytid, livePlay, startSeconds);
                 directPromise
                   .then((bgUrl) => {
                     if (token !== resolvingTokenRef.current) return;
@@ -3004,9 +3056,10 @@ export default function YouTubeEmbed() {
                 console.warn(
                   `[WaveCraft] Stream stalled > 8s for "${curTrack.title}". Attempting automatic alternative search #${retryAttemptRef.current}...`
                 );
+                const savedPos = Math.max(ytPlayer.getCurrentTime?.() || 0, usePlayerStore.getState().currentTime || 0);
                 patchTrackInStore(curTrack.id, { youtubeId: undefined });
                 const livePlay = Boolean(usePlayerStore.getState().isPlaying && !userInitiatedPauseRef.current);
-                searchAndPlayYouTubeRef.current?.({ ...curTrack, youtubeId: undefined }, livePlay);
+                searchAndPlayYouTubeRef.current?.({ ...curTrack, youtubeId: undefined }, livePlay, savedPos);
               } else if (curTrack) {
                 console.warn(`[WaveCraft] Skipping unplayable track after stall: "${curTrack.title}"`);
                 skipFailedTrack(curTrack.id);
