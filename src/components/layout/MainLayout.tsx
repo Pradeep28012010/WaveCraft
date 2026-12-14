@@ -218,7 +218,7 @@ export default function MainLayout() {
             <TopBar />
           </RouteErrorBoundary>
 
-          <div className="relative flex-1 overflow-hidden min-h-0">
+          <div className="relative flex-1 min-h-0">
             <motion.main
               ref={mainRef}
               layoutScroll

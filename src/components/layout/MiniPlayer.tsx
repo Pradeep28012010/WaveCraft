@@ -558,7 +558,7 @@ export default function MiniPlayer() {
             backdropFilter: 'blur(42px) saturate(195%) brightness(0.92)',
             WebkitBackdropFilter: 'blur(42px) saturate(195%) brightness(0.92)'
           }}
-          className="pointer-events-auto w-full max-w-6xl h-[76px] rounded-[26px] bg-[#0c0e1a]/56 bg-gradient-to-br from-white/[0.12] via-white/[0.03] to-white/[0.07] border border-white/[0.2] shadow-[0_20px_56px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(255,255,255,0.08)] flex items-center px-5 relative overflow-visible"
+          className="pointer-events-auto w-full max-w-6xl h-[76px] rounded-[26px] bg-[#0c0e1a]/56 bg-gradient-to-br from-white/[0.12] via-white/[0.03] to-white/[0.07] border border-white/[0.2] shadow-[0_16px_40px_rgba(0,0,0,0.44),inset_0_1px_0_rgba(255,255,255,0.3),inset_0_-1px_0_rgba(255,255,255,0.08)] flex items-center px-5 relative overflow-visible"
         >
           {/* Specular Top Glass Rim */}
           <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/45 to-transparent" />
