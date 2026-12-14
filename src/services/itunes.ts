@@ -579,7 +579,8 @@ export async function searchArtists(query: string, signal?: AbortSignal): Promis
             return item.artistId && !artByArtistId.has(item.artistId) && !artByArtistName.has(nameKey);
           })
           .slice(0, 6)
-          .map((item) => item.artistId);
+          .map((item) => item.artistId)
+          .filter((id): id is number => typeof id === 'number');
 
         if (missingIds.length > 0) {
           await Promise.allSettled(
