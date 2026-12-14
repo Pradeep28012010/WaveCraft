@@ -535,26 +535,85 @@ export async function searchArtists(query: string, signal?: AbortSignal): Promis
   if (artistsCache.has(key)) return artistsCache.get(key)!;
 
   try {
-    // 1. Direct Apple iTunes Artist search (verified artist profiles with high reliability)
-    const itunesUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=musicArtist&limit=10`;
+    // 1. Direct Apple iTunes Artist search + song artwork lookup in parallel
+    const itunesArtistUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=musicArtist&limit=10`;
+    const itunesSongUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=song&limit=25`;
     const timeoutSignal = AbortSignal.timeout(4500);
-    const res = await fetch(itunesUrl, {
-      signal: combineSignals(signal, timeoutSignal)
-    }).catch(() => null);
+
+    const [artistRes, songRes] = await Promise.all([
+      fetch(itunesArtistUrl, { signal: combineSignals(signal, timeoutSignal) }).catch(() => null),
+      fetch(itunesSongUrl, { signal: combineSignals(signal, timeoutSignal) }).catch(() => null)
+    ]);
+
     if (signal?.aborted) return [];
-    if (res?.ok) {
-      const data = await res.json();
+
+    const artByArtistId = new Map<number, string>();
+    const artByArtistName = new Map<string, string>();
+
+    if (songRes?.ok) {
+      try {
+        const songData = await songRes.json();
+        for (const s of songData?.results || []) {
+          if (!s?.artworkUrl100) continue;
+          const hiRes = String(s.artworkUrl100).replace('100x100bb', '300x300bb');
+          if (s.artistId && !artByArtistId.has(s.artistId)) {
+            artByArtistId.set(s.artistId, hiRes);
+          }
+          if (s.artistName) {
+            const k = String(s.artistName).trim().toLowerCase();
+            if (k && !artByArtistName.has(k)) artByArtistName.set(k, hiRes);
+          }
+        }
+      } catch {}
+    }
+
+    if (artistRes?.ok) {
+      const data = await artistRes.json();
       if (signal?.aborted) return [];
       const results: RawItunesArtist[] = data?.results || [];
       if (results.length > 0) {
+        // Resolve missing artist avatars via batch iTunes album lookup for top results
+        const missingIds = results
+          .filter((item) => {
+            const nameKey = (item.artistName || '').trim().toLowerCase();
+            return item.artistId && !artByArtistId.has(item.artistId) && !artByArtistName.has(nameKey);
+          })
+          .slice(0, 6)
+          .map((item) => item.artistId);
+
+        if (missingIds.length > 0) {
+          await Promise.allSettled(
+            missingIds.map(async (aid) => {
+              try {
+                const lr = await fetch(
+                  `https://itunes.apple.com/lookup?id=${aid}&entity=album&limit=1`,
+                  { signal: combineSignals(signal, AbortSignal.timeout(2500)) }
+                );
+                if (!lr.ok) return;
+                const ldata = await lr.json();
+                const albumHit = (ldata?.results || []).find((r: any) => r.artworkUrl100);
+                if (albumHit?.artworkUrl100) {
+                  artByArtistId.set(aid, String(albumHit.artworkUrl100).replace('100x100bb', '300x300bb'));
+                }
+              } catch {}
+            })
+          );
+        }
+
+        if (signal?.aborted) return [];
+
         const artists: ArtistResult[] = results.map((item) => {
           const name = item.artistName || 'Unknown Artist';
+          const art =
+            (item.artistId ? artByArtistId.get(item.artistId) : undefined) ||
+            artByArtistName.get(name.trim().toLowerCase()) ||
+            '';
           return {
             id: `itunes_artist_${item.artistId}`,
             name,
             genre: item.primaryGenreName || 'Music',
-            thumbnail: DEFAULT_THUMBNAIL,
-            imageUrl: DEFAULT_THUMBNAIL
+            thumbnail: art,
+            imageUrl: art
           };
         });
         setBoundedCache(artistsCache, key, artists);
