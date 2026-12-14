@@ -224,7 +224,7 @@ const FluidLiquidMeshCanvas = memo(({
   return (
     <canvas
       ref={canvasRef}
-      className="absolute inset-0 w-full h-full pointer-events-none will-change-transform mix-blend-screen transition-opacity duration-1000"
+      className="absolute -inset-20 w-[calc(100%+10rem)] h-[calc(100%+10rem)] pointer-events-none will-change-transform mix-blend-screen transition-opacity duration-[1400ms]"
       style={{
         filter: 'blur(52px) saturate(1.8) contrast(1.15)',
         opacity: isPlaying ? 0.36 : 0.22,
@@ -319,7 +319,7 @@ const AnimatedBackground = memo(({ colors, palette }: AnimatedBackgroundProps) =
 
   const renderAuroraLayer = (buf: BufferState, isVisible: boolean) => (
     <div
-      className={`absolute inset-0 transition-opacity duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none will-change-opacity ${
+      className={`absolute inset-0 transition-opacity duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none will-change-opacity ${
         isVisible ? 'opacity-100' : 'opacity-0'
       }`}
       style={{
@@ -331,7 +331,7 @@ const AnimatedBackground = memo(({ colors, palette }: AnimatedBackgroundProps) =
         `
       }}
     >
-      {isVisible && shouldAnimateNodes && (
+      {shouldAnimateNodes && (
       <>
         {/* Radiant Floating Node 1: Primary Dominant Glow (Top Left) */}
         <div
